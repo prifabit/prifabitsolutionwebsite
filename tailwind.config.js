@@ -25,11 +25,11 @@ export default {
           300: '#A9B6BB',
         },
         paper: {
-          DEFAULT: '#F6F5F1',
-          dark: '#EDEBE4',
+          DEFAULT: '#F4F6F7',
+          dark: '#E9EDEF',
         },
         line: {
-          DEFAULT: '#E2E0D8',
+          DEFAULT: '#E1E6E8',
           dark: '#2A3E46',
         },
         brand: {
@@ -48,19 +48,20 @@ export default {
           100: '#DDF3EA',
           300: '#81CFC1',
           500: '#49BF93',
-          700: '#2C8A66',
+          700: '#21704F',
         },
       },
       fontFamily: {
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
+        // Headings use the same family as body text, set in semibold.
+        display: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       fontSize: {
-        'display-xl': ['clamp(2.5rem, 4vw + 1rem, 4.5rem)', { lineHeight: '1.02', letterSpacing: '-0.025em' }],
-        'display-lg': ['clamp(2.25rem, 3.2vw + 1rem, 3.75rem)', { lineHeight: '1.06', letterSpacing: '-0.02em' }],
-        'display-md': ['clamp(1.75rem, 1.8vw + 1rem, 2.625rem)', { lineHeight: '1.12', letterSpacing: '-0.015em' }],
-        'display-sm': ['clamp(1.375rem, 0.8vw + 1rem, 1.75rem)', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+        'display-xl': ['clamp(2.25rem, 2.4vw + 1.25rem, 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.022em', fontWeight: '600' }],
+        'display-lg': ['clamp(2rem, 1.8vw + 1.25rem, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-md': ['clamp(1.625rem, 1.1vw + 1.125rem, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.016em', fontWeight: '600' }],
+        'display-sm': ['clamp(1.25rem, 0.5vw + 1rem, 1.5rem)', { lineHeight: '1.25', letterSpacing: '-0.01em', fontWeight: '600' }],
       },
       maxWidth: {
         shell: '80rem',
@@ -68,7 +69,14 @@ export default {
         measure: '36rem',
       },
       spacing: {
-        section: 'clamp(4.5rem, 8vw, 8rem)',
+        section: 'clamp(4rem, 7vw, 7rem)',
+      },
+      boxShadow: {
+        // The only shadow in the system: raised panels on tinted backgrounds.
+        panel: '0 1px 2px rgba(15, 30, 36, 0.06), 0 12px 32px -16px rgba(15, 30, 36, 0.28)',
+      },
+      borderRadius: {
+        DEFAULT: '4px',
       },
       transitionTimingFunction: {
         calm: 'cubic-bezier(0.2, 0.7, 0.2, 1)',

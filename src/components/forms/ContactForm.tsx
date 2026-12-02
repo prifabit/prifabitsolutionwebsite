@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, useRef } from 'react';
 import { Send } from 'lucide-react';
 import { isValidEmail, submitEnquiry } from '../../lib/enquiries';
 import { trackEvent } from '../../lib/analytics';
@@ -28,6 +28,8 @@ const EMPTY: Fields = { name: '', email: '', company: '', phone: '', service: ''
 export default function ContactForm({ defaultService: requested = '' }: { defaultService?: string }) {
   const defaultService = SERVICE_OPTIONS.some((o) => o.value === requested) ? requested : '';
   const [fields, setFields] = useState<Fields>({ ...EMPTY, service: defaultService });
+  // Second spam signal alongside the honeypot: forms completed faster than a person could type are dropped.
+  const renderedAt = useRef(Date.now());
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [state, setState] = useState<SubmitState>('idle');
 
@@ -56,6 +58,7 @@ export default function ContactForm({ defaultService: requested = '' }: { defaul
       trackEvent('form_validation_error', { form: 'contact' });
       return;
     }
+    if (Date.now() - renderedAt.current < 2500) return; // completed faster than a person could type: ignore
     setState('submitting');
     const result = await submitEnquiry({
       name: fields.name,
@@ -78,7 +81,7 @@ export default function ContactForm({ defaultService: requested = '' }: { defaul
     return (
       <SuccessPanel
         title="Thank you. Your enquiry has been received."
-        body="A member of our team will reply by email within one business day. If your request is urgent, call or message us on WhatsApp."
+        body="A member of our team will reply by email. If your request is urgent, call or message us on WhatsApp."
         onReset={() => {
           setFields({ ...EMPTY, service: defaultService });
           setState('idle');

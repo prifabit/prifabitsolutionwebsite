@@ -43,10 +43,10 @@ export default function ServiceDetail() {
       />
       <PageHero eyebrow="Service" title={service.name} breadcrumbs={crumbs} lede={<p>{service.intro}</p>}>
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} track={`service-${service.slug}`} arrow>
-          Discuss Your Project
+          Discuss your project
         </ButtonLink>
         <ButtonLink to="/staff-augmentation" variant="secondary">
-          Hire Dedicated Developers
+          Hire dedicated engineers
         </ButtonLink>
       </PageHero>
 
@@ -74,7 +74,7 @@ export default function ServiceDetail() {
             <ol className="mt-6">
               {service.howItWorks.map((step, i) => (
                 <li key={step} className="grid grid-cols-[2.5rem_1fr] border-t border-ink-900/15 py-4">
-                  <span className="font-mono text-xs leading-7 text-brand-700">0{i + 1}</span>
+                  <span className="text-sm font-semibold leading-7 text-brand-700">{i + 1}.</span>
                   <span className="leading-7 text-ink-800">{step}</span>
                 </li>
               ))}
@@ -153,7 +153,7 @@ export default function ServiceDetail() {
         </section>
       )}
 
-      <CtaBand location={`service-${service.slug}-final`} primary={{ label: 'Request a Development Proposal', to: `/contact?service=${service.slug}` }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location={`service-${service.slug}-final`} primary={{ label: 'Discuss your project', to: `/contact?service=${service.slug}` }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
     </>
   );
 }

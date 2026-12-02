@@ -6,16 +6,15 @@ import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
 import CaseVisual from '../components/CaseVisual';
 import NotFound from './NotFound';
-import { ATTRIBUTION_NOTE, getCaseStudy, getRelatedCaseStudies } from '../data/caseStudies';
+import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, getCaseStudy, getRelatedCaseStudies } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
 
-function Block({ id, number, title, children }: { id: string; number: string; title: string; children: React.ReactNode }) {
+function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-28 border-t border-line py-10 first:border-t-0 first:pt-0 sm:py-12">
       <div className="grid gap-4 md:grid-cols-12 md:gap-10">
         <div className="md:col-span-4">
-          <p className="font-mono text-xs text-brand-700">{number}</p>
-          <h2 id={`${id}-h`} className="mt-2 text-xl font-medium text-ink-900">
+          <h2 id={`${id}-h`} className="text-xl font-semibold text-ink-900">
             {title}
           </h2>
         </div>
@@ -64,7 +63,8 @@ export default function CaseStudyDetail() {
     { label: 'Industry', value: study.industry },
     { label: 'End customer', value: study.client },
     ...(study.deliveryPartner ? [{ label: 'Delivery partner', value: study.deliveryPartner }] : []),
-    { label: 'Engagement model', value: study.engagementModel },
+    { label: 'Attribution', value: ATTRIBUTION_LABELS[study.attribution] },
+    { label: 'Engagement', value: study.engagementModel },
     { label: 'PriFab role', value: study.role },
     { label: 'Platform', value: study.platform },
   ];
@@ -110,14 +110,14 @@ export default function CaseStudyDetail() {
             <aside className="lg:col-span-5" aria-label="Project facts">
               {study.metric && (
                 <div className="mb-6 bg-ink-900 p-6 text-white">
-                  <p className="meta !text-ink-400">Documented result</p>
-                  <p className="mt-3 font-display text-5xl text-brand-300">{study.metric.value}</p>
+                  <p className="text-sm text-ink-300">Documented result</p>
+                  <p className="mt-3 text-5xl font-semibold tracking-tight text-brand-300">{study.metric.value}</p>
                   <p className="mt-2 text-ink-300">{study.metric.label}</p>
                 </div>
               )}
               <dl className="divide-y divide-line border-y border-line bg-white px-5">
                 {facts.map((f) => (
-                  <div key={f.label} className="grid grid-cols-[8.5rem_1fr] gap-4 py-3.5">
+                  <div key={f.label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 py-3.5">
                     <dt className="meta pt-0.5">{f.label}</dt>
                     <dd className="text-[0.95rem] text-ink-800">{f.value}</dd>
                   </div>
@@ -134,32 +134,27 @@ export default function CaseStudyDetail() {
 
       <article className="shell py-section">
         <div className="mx-auto max-w-5xl">
-          <Block id="context" number="01" title="Industry context">
+          <Block id="overview" title="Project overview">
             <p className="text-lg leading-relaxed text-ink-700">{study.industryContext}</p>
-          </Block>
-
-          <Block id="engagement" number="02" title="Engagement context">
-            <p className="text-lg leading-relaxed text-ink-700">{study.engagementContext}</p>
+            <p className="mt-4 text-lg leading-relaxed text-ink-700">{study.engagementContext}</p>
             <p className="mt-4 text-sm leading-relaxed text-ink-500">
               This case study covers the PriFab engineer's documented contribution. It does not claim ownership of the wider platform, which was delivered by a larger team.
             </p>
           </Block>
 
-          <Block id="challenge" number="03" title="Business challenge">
+          <Block id="challenge" title="Business challenge">
             <List items={study.challenge} />
           </Block>
 
-          <Block id="contribution" number="04" title="PriFab engineering contribution">
-            <p className="mb-5 font-mono text-xs uppercase tracking-wider text-ink-500">Role: {study.role}</p>
+          <Block id="contribution" title="PriFab contribution">
+            <p className="mb-5 text-sm text-ink-500">Role: {study.role}</p>
             <List items={study.contribution} marker="check" />
           </Block>
 
-          <Block id="implementation" number="05" title="Technical implementation">
+          <Block id="implementation" title="Technical implementation">
             <List items={study.implementation} />
-          </Block>
-
-          <Block id="stack" number="06" title="Technology stack">
-            <ul className="flex flex-wrap gap-2">
+            <h3 className="mt-8 text-sm font-semibold text-ink-900">Technology</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
               {study.stack.map((t) => (
                 <li key={t} className="chip !text-[0.8125rem]">
                   {t}
@@ -168,12 +163,12 @@ export default function CaseStudyDetail() {
             </ul>
           </Block>
 
-          <Block id="results" number="07" title="Results and impact">
+          <Block id="results" title="Documented results">
             <List items={study.results} marker="check" />
-            <p className="mt-5 text-sm text-ink-500">Results as recorded in the project documentation. No figures have been added.</p>
+            <p className="mt-5 text-sm text-ink-500">As recorded in the project documentation. No figures have been added or estimated.</p>
           </Block>
 
-          <Block id="value" number="08" title="Business value">
+          <Block id="value" title="Business value">
             <List items={study.businessValue} />
           </Block>
         </div>
@@ -212,9 +207,9 @@ export default function CaseStudyDetail() {
       <CtaBand
         location={`case-study-${study.slug}`}
         title="Looking for engineers with similar experience?"
-        body={`We can provide ${study.role.split("/")[0].trim()}s and related specialists who work as part of your team. Tell us what you need.`}
-        primary={{ label: 'Hire Dedicated Developers', to: '/staff-augmentation#hire' }}
-        secondary={{ label: 'Discuss Your Project', to: '/contact' }}
+        body={`We provide engineers with ${study.stack.slice(0, 3).join(', ')} experience who work as part of your team. Tell us what you need.`}
+        primary={{ label: 'Discuss your project', to: '/contact' }}
+        secondary={{ label: 'Hire dedicated engineers', to: '/staff-augmentation#hire' }}
       />
     </>
   );

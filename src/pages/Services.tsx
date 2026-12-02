@@ -34,7 +34,7 @@ export default function Services() {
         lede={<p>Most clients start with one of two needs: experienced engineers to strengthen their team, or a partner to deliver a defined piece of software. We do both, and engagements often move from one to the other.</p>}
       >
         <ButtonLink to="/staff-augmentation" track="services-hero" arrow>
-          Hire Dedicated Developers
+          Hire dedicated engineers
         </ButtonLink>
         <ButtonLink to="/contact" variant="secondary">
           Request a Development Proposal
@@ -45,8 +45,7 @@ export default function Services() {
         <section key={g.key} id={g.key} className={`section ${gi % 2 === 1 ? 'border-y border-line bg-paper' : ''}`}>
           <div className="shell grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-xs text-brand-700">0{gi + 1}</p>
-              <h2 className="mt-3 font-display text-display-md">{g.title}</h2>
+              <h2 className="font-display text-display-md">{g.title}</h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-600">{g.intro}</p>
             </div>
             <ul className="lg:col-span-8">
@@ -89,7 +88,7 @@ export default function Services() {
         </div>
       </section>
 
-      <CtaBand location="services" primary={{ label: 'Book a Consultation', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location="services" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
     </>
   );
 }

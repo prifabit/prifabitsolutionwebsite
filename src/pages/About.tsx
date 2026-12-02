@@ -17,7 +17,7 @@ const principles = [
   },
   {
     title: 'Continuity is planned, not hoped for',
-    body: 'Engineers stay dedicated to one client. Knowledge is written down as the work happens, and notice periods are agreed before anyone starts.',
+    body: 'Knowledge is written down as the work happens, so a product does not depend on one person, and notice periods are agreed before anyone starts.',
   },
   {
     title: 'Plain commercial terms',
@@ -30,7 +30,7 @@ export default function About() {
     <>
       <Seo
         title="About PriFab IT Solutions"
-        description="PriFab IT Solutions is an IT services company providing dedicated developers, engineering teams and custom software to businesses in the UK, US, UAE, Europe and India."
+        description="PriFab IT Solutions is an IT services company providing dedicated developers, engineering teams and custom software development. Based in India, working with international clients."
         path="/about"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -39,7 +39,7 @@ export default function About() {
       />
       <PageHero
         eyebrow="About PriFab"
-        title="A dependable technology partner for companies building and scaling digital products."
+        title="Engineering capacity and software delivery for companies building digital products"
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'About', href: '/about' },
@@ -54,7 +54,7 @@ export default function About() {
       <section className="section">
         <div className="shell grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionHeading eyebrow="What we do" title="Three things, done properly" />
+            <SectionHeading eyebrow="What we do" title="Our three lines of work" />
           </div>
           <div className="space-y-10 lg:col-span-7">
             {[
@@ -72,7 +72,7 @@ export default function About() {
               },
             ].map((b) => (
               <div key={b.h} className="border-t border-line pt-6">
-                <h3 className="text-xl font-medium">{b.h}</h3>
+                <h3 className="text-xl font-semibold">{b.h}</h3>
                 <p className="mt-3 text-lg leading-relaxed text-ink-600">{b.p}</p>
               </div>
             ))}
@@ -82,12 +82,11 @@ export default function About() {
 
       <section className="section border-y border-line bg-paper">
         <div className="shell">
-          <SectionHeading eyebrow="How we work" title="Principles we hold ourselves to" />
+          <SectionHeading eyebrow="How we work" title="Working principles" />
           <div className="mt-12 grid gap-px bg-line md:grid-cols-2">
-            {principles.map((p, i) => (
+            {principles.map((p) => (
               <div key={p.title} className="bg-paper p-8 lg:p-10">
-                <span className="font-display text-3xl text-brand-600">{i + 1}</span>
-                <h3 className="mt-4 text-xl font-medium">{p.title}</h3>
+                <h3 className="text-xl font-semibold">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-ink-600">{p.body}</p>
               </div>
             ))}

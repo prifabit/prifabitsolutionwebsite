@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, useRef } from 'react';
 import { isValidEmail, submitEnquiry } from '../../lib/enquiries';
 import { trackEvent } from '../../lib/analytics';
 import { ErrorBanner, SuccessPanel, type SubmitState } from './FormStatus';
@@ -28,6 +28,8 @@ const EMPTY: Fields = { name: '', email: '', company: '', technology: '', headco
 /** Staff augmentation enquiry form. Stored in Supabase contact_submissions with service = "staff-augmentation". */
 export default function HiringForm() {
   const [fields, setFields] = useState<Fields>(EMPTY);
+  // Second spam signal alongside the honeypot: forms completed faster than a person could type are dropped.
+  const renderedAt = useRef(Date.now());
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [state, setState] = useState<SubmitState>('idle');
 
@@ -61,11 +63,12 @@ export default function HiringForm() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (fields.website) return;
+    if (fields.website) return; // honeypot: silently ignore bots
     if (!validate()) {
       trackEvent('form_validation_error', { form: 'hiring' });
       return;
     }
+    if (Date.now() - renderedAt.current < 2500) return; // completed faster than a person could type: ignore
     setState('submitting');
     const result = await submitEnquiry({
       name: fields.name,
@@ -87,7 +90,7 @@ export default function HiringForm() {
     return (
       <SuccessPanel
         title="Thanks. We have your request."
-        body="We will review the role and reply within one business day, usually with a few questions and an outline of suitable profiles."
+        body="We will review the role and reply by email, usually with a few questions and an outline of suitable profiles."
         onReset={() => {
           setFields(EMPTY);
           setState('idle');

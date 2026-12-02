@@ -125,7 +125,7 @@ export default function Careers() {
           { label: 'Home', href: '/' },
           { label: 'Careers', href: '/careers' },
         ]}
-        lede={<p>PriFab engineers work inside client teams in the UK, Europe, the Gulf and beyond, on platforms people use every day. If you want responsibility and good engineering habits, we would like to hear from you.</p>}
+        lede={<p>PriFab engineers work inside client and partner teams on platforms used in Europe, North America and the Middle East. If you want responsibility and good engineering habits, we would like to hear from you.</p>}
       />
 
       <section className="section">
@@ -160,7 +160,7 @@ export default function Careers() {
             )}
             {status === 'ready' && jobs.length === 0 && (
               <div className="border border-line bg-paper p-8">
-                <h3 className="text-xl font-medium">No open positions right now</h3>
+                <h3 className="text-xl font-semibold">No open positions right now</h3>
                 <p className="mt-3 leading-relaxed text-ink-600">We are always glad to hear from experienced engineers. Send us your CV and we will keep it on file for upcoming roles.</p>
                 <a
                   href={`mailto:${CONTACT.careersEmail}?subject=${encodeURIComponent('Career enquiry')}&body=${encodeURIComponent('I am interested in joining PriFab IT Solutions. My CV is attached (PDF or DOC).')}`}

@@ -37,7 +37,7 @@ export default function Contact() {
             <p className="eyebrow">Contact</p>
             <h1 className="mt-5 font-display text-display-lg text-balance">Discuss your project with our team.</h1>
             <p className="lede mt-6">
-              Whether you need one engineer next month or a team for a new product, start here. We reply to every enquiry within one business day.
+              Whether you need one engineer next month or a team for a new product, start here. Every enquiry is read by someone who can discuss the technical detail.
             </p>
 
             <div className="mt-10 space-y-5">

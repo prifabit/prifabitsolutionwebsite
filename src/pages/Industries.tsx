@@ -102,13 +102,12 @@ export default function Industries() {
 
       <section className="pb-section pt-8">
         <div className="shell">
-          {INDUSTRIES.map((ind, i) => {
+          {INDUSTRIES.map((ind) => {
             const studies = ind.filter ? CASE_STUDIES.filter((c) => c.filters.includes(ind.filter!)) : [];
             return (
               <article key={ind.id} id={ind.id} className="grid scroll-mt-28 gap-6 border-b border-line py-12 lg:grid-cols-12 lg:gap-12">
                 <div className="lg:col-span-4">
-                  <p className="font-mono text-xs text-ink-500">{String(i + 1).padStart(2, '0')}</p>
-                  <h2 className="mt-2 font-display text-display-sm">{ind.name}</h2>
+                  <h2 className="font-display text-display-sm">{ind.name}</h2>
                 </div>
                 <div className="lg:col-span-5">
                   <p className="text-lg leading-relaxed text-ink-700">{ind.body}</p>
@@ -149,7 +148,7 @@ export default function Industries() {
         </div>
       </section>
 
-      <CtaBand location="industries" primary={{ label: 'Discuss Your Project', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location="industries" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
     </>
   );
 }

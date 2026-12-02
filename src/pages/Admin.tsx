@@ -5,6 +5,26 @@ import { supabase } from '../lib/supabase';
 import AdminLogin from '../components/AdminLogin';
 import AdminDashboard from '../components/AdminDashboard';
 
+/**
+ * Client-side role check. The real protection is Row Level Security (see
+ * supabase/migrations/20261202120000_harden_admin_and_enquiries.sql); this
+ * only stops a signed-in non-admin from seeing an empty dashboard.
+ * If the is_admin() function is unavailable we fall back to the session so
+ * that existing admins are not locked out before the migration is applied.
+ */
+async function hasAdminRole(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_admin');
+  if (error) {
+    console.warn('is_admin() check unavailable:', error.message);
+    return true;
+  }
+  if (data === false) {
+    await supabase.auth.signOut();
+    return false;
+  }
+  return true;
+}
+
 const Admin = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -15,7 +35,7 @@ const Admin = () => {
     const checkSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        setIsAuthenticated(!!session);
+        setIsAuthenticated(!!session && (await hasAdminRole()));
       } catch (error) {
         console.error('Error checking session:', error);
         setIsAuthenticated(false);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { isEditorialImage } from '../lib/sanitize';
 import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import CtaBand from '../components/ui/CtaBand';
@@ -107,7 +108,7 @@ export default function Blog() {
                   type="button"
                   aria-pressed={category === c}
                   onClick={() => setCategory(c)}
-                  className={`shrink-0 rounded-[3px] px-3.5 py-2 text-sm transition-colors ${category === c ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-paper hover:text-ink-900'}`}
+                  className={`shrink-0 rounded px-3.5 py-2 text-sm transition-colors ${category === c ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-paper hover:text-ink-900'}`}
                 >
                   {c}
                 </button>
@@ -119,8 +120,8 @@ export default function Blog() {
         <div className="shell pt-12">
           {showFeatured && featured && (
             <article className="grid gap-8 border-b border-line pb-12 lg:grid-cols-12">
-              {featured.image && (
-                <Link to={`/blog/${featured.slug}`} className="block lg:col-span-7" tabIndex={-1}>
+              {isEditorialImage(featured.image) && (
+                <Link to={`/blog/${featured.slug}`} className="block lg:col-span-7" tabIndex={-1} aria-hidden="true">
                   <img src={featured.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover grayscale-[30%]" />
                 </Link>
               )}
@@ -145,13 +146,13 @@ export default function Blog() {
             {list.map((post) => (
               <li key={post.id}>
                 <article>
-                  {post.image && (
-                    <Link to={`/blog/${post.slug}`} tabIndex={-1} className="block">
+                  {isEditorialImage(post.image) && (
+                    <Link to={`/blog/${post.slug}`} tabIndex={-1} className="block" aria-hidden="true">
                       <img src={post.image} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover grayscale-[30%]" />
                     </Link>
                   )}
                   <p className="meta mt-5">{post.category}</p>
-                  <h2 className="mt-2 text-xl font-medium leading-snug">
+                  <h2 className="mt-2 text-xl font-semibold leading-snug">
                     <Link to={`/blog/${post.slug}`} className="hover:text-brand-700" onClick={() => trackEvent('article_click', { slug: post.slug })}>
                       {post.title}
                     </Link>

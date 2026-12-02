@@ -54,7 +54,8 @@ export const OFFICES: Office[] = [
   {
     label: 'United Kingdom',
     city: 'Coventry, UK',
-    address: 'Manfield Avenue, Coventry, United Kingdom',
+    // Street address withheld until a full, verified address is supplied.
+    address: 'Coventry, United Kingdom. Contact by phone or email.',
     phone: '+44 7799 517086',
     phoneHref: 'tel:+447799517086',
   },

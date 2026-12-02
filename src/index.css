@@ -13,7 +13,7 @@
   }
   body {
     @apply bg-white font-sans text-ink-800 antialiased;
-    font-feature-settings: 'ss01' on;
+    
   }
   ::selection {
     @apply bg-brand-100 text-ink-900;
@@ -47,17 +47,18 @@
     padding-top: theme('spacing.section');
     padding-bottom: theme('spacing.section');
   }
+  /* Section label: sentence case, never tracked uppercase. */
   .eyebrow {
-    @apply font-mono text-[0.75rem] font-medium uppercase tracking-[0.14em] text-brand-700;
+    @apply text-sm font-semibold text-brand-700;
   }
   .eyebrow-light {
-    @apply font-mono text-[0.75rem] font-medium uppercase tracking-[0.14em] text-brand-300;
+    @apply text-sm font-semibold text-brand-300;
   }
   .lede {
     @apply text-lg leading-relaxed text-ink-600 sm:text-xl;
   }
   .meta {
-    @apply font-mono text-xs uppercase tracking-[0.1em] text-ink-500;
+    @apply text-sm text-ink-500;
   }
   .rule {
     @apply border-t border-line;
@@ -65,7 +66,7 @@
 
   /* Buttons */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[3px] px-5 py-3 text-[0.95rem] font-medium transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded px-5 py-3 text-[0.95rem] font-semibold transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply btn bg-ink-900 text-white hover:bg-brand-800;
@@ -88,7 +89,7 @@
     @apply mb-1.5 block text-sm font-medium text-ink-800;
   }
   .field {
-    @apply block w-full rounded-[3px] border border-ink-300 bg-white px-3.5 py-3 text-[0.95rem] text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    @apply block w-full rounded border border-ink-300 bg-white px-3.5 py-3 text-[0.95rem] text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
   }
   .field[aria-invalid='true'] {
     @apply border-red-600 focus:ring-red-100;
@@ -102,10 +103,10 @@
 
   /* Chips used for technology stacks */
   .chip {
-    @apply inline-flex items-center rounded-[3px] border border-line bg-white px-2.5 py-1 font-mono text-[0.75rem] text-ink-700;
+    @apply inline-flex items-center rounded border border-line bg-white px-2.5 py-1 text-[0.8125rem] text-ink-700;
   }
   .chip-dark {
-    @apply inline-flex items-center rounded-[3px] border border-white/15 px-2.5 py-1 font-mono text-[0.75rem] text-ink-300;
+    @apply inline-flex items-center rounded border border-white/15 px-2.5 py-1 text-[0.8125rem] text-ink-300;
   }
 
   /* Long-form article content (blog posts, legal pages) */
@@ -137,7 +138,7 @@
     @apply border-l-2 border-brand-500 pl-5 italic text-ink-600;
   }
   .article-body img {
-    @apply rounded-[3px];
+    @apply rounded;
   }
 }
 
@@ -147,17 +148,5 @@
   }
   .text-pretty {
     text-wrap: pretty;
-  }
-  .grid-lines {
-    background-image:
-      linear-gradient(to right, rgba(15, 30, 36, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 30, 36, 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  .grid-lines-dark {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
   }
 }

@@ -54,7 +54,23 @@ export type CaseVisualKind =
   | 'trade-dashboard'
   | 'insurance-api';
 
+/**
+ * How the work reached PriFab, in public-safe terms.
+ * - 'direct': PriFab contracted directly with the named client (none confirmed yet).
+ * - 'partner': PriFab engineer worked through a delivery/technology partner named in the source.
+ * - 'withheld': individual contribution by a PriFab engineer; contracting route and client
+ *   identity not approved for publication.
+ */
+export type Attribution = 'direct' | 'partner' | 'withheld';
+
+export const ATTRIBUTION_LABELS: Record<Attribution, string> = {
+  direct: 'Direct client engagement',
+  partner: 'Delivered through a technology partner. End customer not named.',
+  withheld: 'Individual engineer contribution. Client identity withheld.',
+};
+
 export interface CaseStudy {
+  attribution: Attribution;
   /** Row in the internal approval register. */
   ref: string;
   slug: string;
@@ -90,12 +106,13 @@ export interface CaseStudy {
   source: 'Portfolio A' | 'Portfolio B';
 }
 
-const DEDICATED_ENGINEER = 'Dedicated engineer, embedded in the delivery team';
+const DEDICATED_ENGINEER = 'PriFab engineer working within the project team';
 
 export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ B1
   {
     ref: 'CS-09',
+    attribution: 'withheld',
     slug: 'enterprise-analytics-performance',
     title: 'Recovering performance on an enterprise analytics platform',
     shortTitle: 'Enterprise analytics performance',
@@ -113,7 +130,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Large automotive manufacturers rely on internal analytics to support business decisions across the organisation. When dashboards are slow, people stop using them and decisions fall back on spreadsheets and email.',
     engagementContext:
-      'PriFab provided a front-end lead through a dedicated engineering engagement. The engineer worked inside the wider project team alongside backend and data teams, and was responsible for front-end performance and stability across the data visualisation, analysis and preparation modules.',
+      'PriFab provided a front-end lead. The engineer worked inside the wider project team alongside backend and data teams, and was responsible for front-end performance and stability across the data visualisation, analysis and preparation modules.',
     challenge: [
       'Tableau dashboards in the data visualisation module took up to 40 seconds to load.',
       'Performance bottlenecks in the data analysis and data preparation modules.',
@@ -156,6 +173,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A1
   {
     ref: 'CS-01',
+    attribution: 'withheld',
     slug: 'real-estate-property-platform',
     title: 'Property owner app for a UAE real estate developer',
     shortTitle: 'Real estate property platform',
@@ -173,7 +191,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Property owners deal with payments, paperwork and service requests over many years of ownership. When those processes are spread across separate systems, owners lose visibility and the developer carries the support load.',
     engagementContext:
-      'PriFab provided a senior mobile consultant through a dedicated engineering engagement. The consultant worked within the wider mobile delivery team on application architecture, integrations, security-sensitive flows and build automation.',
+      'PriFab provided a senior mobile consultant. The consultant worked within the wider mobile delivery team on application architecture, integrations, security-sensitive flows and build automation.',
     challenge: [
       'Property management workflows were fragmented across multiple systems.',
       'No real-time view of property status and transactions.',
@@ -228,6 +246,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ B2
   {
     ref: 'CS-10',
+    attribution: 'partner',
     slug: 'ai-shopping-platform',
     title: 'AI shopping assistant with agentic purchasing',
     shortTitle: 'AI shopping assistant',
@@ -284,6 +303,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ B5
   {
     ref: 'CS-13',
+    attribution: 'withheld',
     slug: 'vehicle-insurance-platform',
     title: 'Backend services for a B2C vehicle insurance platform',
     shortTitle: 'Vehicle insurance platform',
@@ -301,7 +321,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Insurance journeys are traditionally slow and paperwork-heavy. Moving purchase, claims and payouts into one digital system reduces manual handling for both customers and operations teams.',
     engagementContext:
-      'PriFab provided a backend developer through a dedicated engineering engagement. The developer built backend services within the wider team and worked closely with front-end and business teams to match real insurance processes.',
+      'PriFab provided a backend developer. The developer built backend services within the wider team and worked closely with front-end and business teams to match real insurance processes.',
     challenge: [
       'Buying a new vehicle policy needed to be simpler.',
       'Customers needed an easy way to apply for claims.',
@@ -341,6 +361,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ B3
   {
     ref: 'CS-11',
+    attribution: 'partner',
     slug: 'ai-ecommerce-platform',
     title: 'AI-enabled fashion e-commerce storefront',
     shortTitle: 'AI e-commerce storefront',
@@ -397,6 +418,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ B4
   {
     ref: 'CS-12',
+    attribution: 'withheld',
     slug: 'trade-management-dashboard',
     title: 'Simplified trade management dashboard for a pension fund',
     shortTitle: 'Trade management dashboard',
@@ -414,7 +436,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'In institutional finance, trade and infrastructure data is often only readable by technical teams. Making it accessible to business users reduces bottlenecks and dependency on engineers.',
     engagementContext:
-      'PriFab provided a front-end developer through a dedicated engineering engagement. The developer built the dashboard UI and worked with stakeholders to align it with business needs.',
+      'PriFab provided a front-end developer. The developer built the dashboard UI and worked with stakeholders to align it with business needs.',
     challenge: [
       'Trade and infrastructure data was complex and technical, comparable to a data-centre-level setup.',
       'Non-technical users found it difficult to understand and operate.',
@@ -453,6 +475,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A8
   {
     ref: 'CS-08',
+    attribution: 'withheld',
     slug: 'fashion-ecommerce-mobile-app',
     title: 'High-traffic fashion e-commerce app for a retail group',
     shortTitle: 'Fashion e-commerce app',
@@ -470,7 +493,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Fashion e-commerce sees heavy traffic peaks and very large catalogues. App performance and checkout reliability have a direct effect on sales.',
     engagementContext:
-      'PriFab provided a React Native developer, later working as senior mobile consultant, through a dedicated engineering engagement within the retailer\'s mobile delivery team.',
+      'PriFab provided a React Native developer, later working as senior mobile consultant, within the retailer\'s mobile delivery team.',
     challenge: ['Scalability under high traffic.', 'A complex product catalogue.', 'Secure payments and a secure mobile platform.'],
     contribution: [
       'Worked on a modular application architecture.',
@@ -492,6 +515,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A2
   {
     ref: 'CS-02',
+    attribution: 'withheld',
     slug: 'rental-management-platform',
     title: 'Multi-role rental management app',
     shortTitle: 'Rental management app',
@@ -509,7 +533,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Rental management involves many parties and recurring transactions. Without a shared system, rent tracking and documents are handled by hand and disputes are harder to resolve.',
     engagementContext:
-      'PriFab provided a React Native developer, working as lead React developer, through a dedicated engineering engagement within the platform\'s delivery team.',
+      'PriFab provided a React Native developer, working as lead React developer, within the platform\'s delivery team.',
     challenge: ['Rent was tracked manually.', 'No central place for communication.', 'Document management problems.', 'App performance issues.'],
     contribution: [
       'Developed the cross-platform app with payments, documents and multi-role support.',
@@ -532,6 +556,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A6
   {
     ref: 'CS-06',
+    attribution: 'withheld',
     slug: 'healthcare-appointment-platform',
     title: 'Appointment and patient management app',
     shortTitle: 'Healthcare appointments',
@@ -549,7 +574,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Clinics lose time to manual scheduling and records held in separate places. Real-time sync between staff dashboards and patient-facing apps keeps everyone working from the same information.',
     engagementContext:
-      'PriFab provided a React Native developer, working as lead React developer, through a dedicated engineering engagement within the provider\'s delivery team.',
+      'PriFab provided a React Native developer, working as lead React developer, within the provider\'s delivery team.',
     challenge: ['Appointments were handled manually.', 'Patient data was fragmented.', 'No real-time synchronisation.'],
     contribution: [
       'Built the healthcare app with dashboard and mobile synchronisation.',
@@ -566,6 +591,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A3
   {
     ref: 'CS-03',
+    attribution: 'withheld',
     slug: 'ott-streaming-android-app',
     title: 'OTT video streaming app for Android',
     shortTitle: 'OTT streaming app',
@@ -583,7 +609,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Streaming apps are judged on start-up time and buffering. Viewers drop off quickly when playback stalls, so player performance and caching matter commercially.',
     engagementContext:
-      'PriFab provided an Android developer through a dedicated engineering engagement within the platform\'s app team.',
+      'PriFab provided an Android developer within the platform\'s app team.',
     challenge: ['Streaming performance.', 'Handling a large content library.', 'User engagement.', 'App stability.'],
     contribution: [
       'Built the OTT app with ExoPlayer, offline playback and analytics.',
@@ -601,6 +627,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A4
   {
     ref: 'CS-04',
+    attribution: 'withheld',
     slug: 'food-ordering-delivery-app',
     title: 'Food ordering app with multiple delivery modes',
     shortTitle: 'Food ordering app',
@@ -618,7 +645,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Food delivery customers expect quick ordering and accurate tracking. Each extra step or unclear status update costs orders.',
     engagementContext:
-      'PriFab provided a React Native developer, working as lead React developer, through a dedicated engineering engagement within the platform\'s app team.',
+      'PriFab provided a React Native developer, working as lead React developer, within the platform\'s app team.',
     challenge: ['Complex ordering.', 'Multiple delivery modes.', 'Secure payments.', 'A tracking system.'],
     contribution: [
       'Developed the full ordering app with tracking and payment integration.',
@@ -636,6 +663,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A5
   {
     ref: 'CS-05',
+    attribution: 'partner',
     slug: 'membership-dining-rewards-app',
     title: 'Membership-based dining and rewards app',
     shortTitle: 'Dining membership app',
@@ -673,6 +701,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   // ------------------------------------------------------------------ A7
   {
     ref: 'CS-07',
+    attribution: 'withheld',
     slug: 'live-delivery-tracking-app',
     title: 'Live order tracking for food delivery',
     shortTitle: 'Live delivery tracking',
@@ -690,7 +719,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     industryContext:
       'Live tracking has become a baseline expectation in food delivery. It reduces "where is my order" contacts and helps operations see delivery performance.',
     engagementContext:
-      'PriFab provided a React Native developer through a dedicated engineering engagement within the platform\'s app team.',
+      'PriFab provided a React Native developer within the platform\'s app team.',
     challenge: ['No real-time tracking.', 'Poor visibility for customers.', 'Delayed status updates.'],
     contribution: ['Built the real-time tracking system.', 'Implemented live GPS tracking.', 'Delivered real-time updates over WebSockets.', 'Optimised the tracking UI.'],
     implementation: ['React Native (Expo) with Redux Toolkit.', 'Node.js with WebSockets for live updates.', 'Google Maps API.'],

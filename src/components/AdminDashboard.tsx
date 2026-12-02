@@ -486,7 +486,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const handleEmailConfigSubmit = (configData: EmailConfig) => {
     setEmailConfig(configData);
     setShowEmailForm(false);
-    alert('Email configuration saved successfully!');
+    // Not persisted anywhere: SMTP credentials must never be stored in the
+    // browser or sent from client-side code. See docs/PROFESSIONAL_WEBSITE_REMEDIATION.md.
+    alert('Settings kept for this session only. Email notifications are not connected yet.');
   };
 
   const handleDeleteJob = async (id: string) => {
@@ -926,6 +928,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                 </button>
               </div>
 
+              <div role="note" className="mb-6 rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                <strong>Not connected.</strong> Enquiries are stored in the Enquiries tab, but no notification emails are sent and
+                these settings are not saved. Do not enter a real mailbox password here. Email alerts should be set up server-side
+                (for example a Supabase Edge Function or database webhook) with credentials kept in server secrets.
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-3 bg-gray-50 rounded border border-gray-200">
                   <p className="text-sm text-gray-600">SMTP Host</p>

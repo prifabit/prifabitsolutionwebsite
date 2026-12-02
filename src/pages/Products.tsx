@@ -141,7 +141,7 @@ export default function Products() {
         title="Want to see a product in use?"
         body="Tell us which product you are interested in and how your team works today. We will arrange a walkthrough."
         primary={{ label: 'Request a demo', to: '/contact?service=products' }}
-        secondary={{ label: 'Explore Our Capabilities', to: '/services' }}
+        secondary={{ label: 'Explore our capabilities', to: '/services' }}
       />
     </>
   );

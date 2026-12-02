@@ -6,6 +6,7 @@ import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
 import { BLOG_CONTENT, type Article } from '../data/blogContent';
 import { DEFAULT_BLOG_POSTS } from '../lib/blogStorage';
+import { isEditorialImage, sanitizeHtml } from '../lib/sanitize';
 
 type LoadState = 'loading' | 'ready' | 'missing';
 
@@ -134,7 +135,7 @@ export default function BlogPost() {
         description={description}
         path={path}
         type="article"
-        image={post.image}
+        image={isEditorialImage(post.image) ? post.image : undefined}
         breadcrumbs={crumbs}
         jsonLd={[
           {
@@ -144,7 +145,7 @@ export default function BlogPost() {
             datePublished: post.date,
             author: { '@type': 'Person', name: post.author },
             publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: 'https://prifabit.com/prifab-logo@2x.png' } },
-            image: post.image,
+            image: isEditorialImage(post.image) ? post.image : undefined,
             mainEntityOfPage: `https://prifabit.com${path}`,
           },
         ]}
@@ -166,14 +167,14 @@ export default function BlogPost() {
             </div>
           </div>
         </header>
-        {post.image && (
+        {isEditorialImage(post.image) && (
           <div className="shell max-w-5xl pt-10">
             <img src={post.image} alt="" className="aspect-[2/1] w-full object-cover grayscale-[30%]" />
           </div>
         )}
         <div className="shell max-w-3xl py-14">
           {/* Content comes from the admin-managed blog (Supabase) or built-in articles. */}
-          <div className="article-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+          <div className="article-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }} />
         </div>
       </article>
 

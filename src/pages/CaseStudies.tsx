@@ -5,7 +5,7 @@ import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import CtaBand from '../components/ui/CtaBand';
 import CaseVisual from '../components/CaseVisual';
-import { ATTRIBUTION_NOTE, CASE_FILTERS, CASE_STUDIES, type CaseFilter, type CaseStudy } from '../data/caseStudies';
+import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_FILTERS, CASE_STUDIES, type CaseFilter, type CaseStudy } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
 
 const validKeys = new Set(CASE_FILTERS.map((f) => f.key));
@@ -26,7 +26,7 @@ function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
       <Link
         to={`/case-studies/${study.slug}`}
         className={`block lg:col-span-6 ${flip ? 'lg:order-2' : ''}`}
-        aria-label={`Read case study: ${study.title}`}
+        aria-hidden="true"
         tabIndex={-1}
       >
         <CaseVisual kind={study.visual} className="aspect-[16/10]" />
@@ -42,15 +42,15 @@ function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
         </h2>
         {study.metric && (
           <p className="mt-5 flex items-baseline gap-3">
-            <span className="font-display text-3xl text-brand-700">{study.metric.value}</span>
+            <span className="text-3xl font-semibold tracking-tight text-brand-700">{study.metric.value}</span>
             <span className="text-sm text-ink-500">{study.metric.label}</span>
           </p>
         )}
         <p className="mt-5 leading-relaxed text-ink-600">{study.summary}</p>
-        {study.statusNote && <p className="mt-4 border-l-2 border-ink-300 pl-3 text-sm text-ink-500">Project later discontinued by the client.</p>}
+        {study.statusNote && <p className="mt-4 border-l-2 border-ink-300 pl-3 text-sm text-ink-500">Discontinued by the client after a change in priorities.</p>}
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
           <Meta label="Role" value={study.role} />
-          <Meta label="Engagement" value={study.engagementModel} />
+          <Meta label="Attribution" value={ATTRIBUTION_LABELS[study.attribution]} />
         </dl>
         <ul className="mt-5 flex flex-wrap gap-1.5">
           {study.stack.slice(0, 5).map((t) => (
@@ -73,20 +73,20 @@ function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
 function CompactEntry({ study }: { study: CaseStudy }) {
   return (
     <article className="flex flex-col border-t border-line pt-8">
-      <Link to={`/case-studies/${study.slug}`} tabIndex={-1} aria-label={`Read case study: ${study.title}`}>
+      <Link to={`/case-studies/${study.slug}`} tabIndex={-1} aria-hidden="true">
         <CaseVisual kind={study.visual} className="aspect-[16/10]" />
       </Link>
       <p className="meta mt-6">{study.industry}</p>
-      <h2 className="mt-2 text-xl font-medium leading-snug text-ink-900">
+      <h2 className="mt-2 text-xl font-semibold leading-snug text-ink-900">
         <Link to={`/case-studies/${study.slug}`} className="hover:text-brand-700">
           {study.title}
         </Link>
       </h2>
       <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{study.summary}</p>
-      {study.statusNote && <p className="mt-3 border-l-2 border-ink-300 pl-3 text-sm text-ink-500">Project later discontinued by the client.</p>}
+      {study.statusNote && <p className="mt-3 border-l-2 border-ink-300 pl-3 text-sm text-ink-500">Discontinued by the client after a change in priorities.</p>}
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
         <Meta label="Role" value={study.role} />
-        <Meta label="Engagement" value={study.engagementModel} />
+        <Meta label="Attribution" value={ATTRIBUTION_LABELS[study.attribution]} />
       </dl>
       <ul className="mt-4 flex flex-wrap gap-1.5">
         {study.stack.slice(0, 4).map((t) => (
@@ -194,12 +194,12 @@ export default function CaseStudies() {
                     type="button"
                     onClick={() => setFilter(f.key)}
                     aria-pressed={selected}
-                    className={`shrink-0 rounded-[3px] px-3.5 py-2 text-sm transition-colors ${
+                    className={`shrink-0 rounded px-3.5 py-2 text-sm transition-colors ${
                       selected ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-paper hover:text-ink-900'
                     }`}
                   >
                     {f.label}
-                    <span className={`ml-2 font-mono text-[11px] ${selected ? 'text-ink-300' : 'text-ink-400'}`}>{count}</span>
+                    <span className={`ml-2 text-[11px] ${selected ? 'text-ink-300' : 'text-ink-400'}`}>{count}</span>
                   </button>
                 );
               })}
@@ -230,8 +230,8 @@ export default function CaseStudies() {
         location="case-studies"
         title="Need engineers with this kind of experience?"
         body="Tell us about the product and the roles you need. We will come back with suitable profiles and a proposed engagement model."
-        primary={{ label: 'Hire Dedicated Developers', to: '/staff-augmentation#hire' }}
-        secondary={{ label: 'Discuss Your Project', to: '/contact' }}
+        primary={{ label: 'Hire dedicated engineers', to: '/staff-augmentation#hire' }}
+        secondary={{ label: 'Discuss your project', to: '/contact' }}
       />
     </>
   );

@@ -46,11 +46,11 @@ const Footer = () => {
     <footer className="border-t border-line-dark bg-ink-900 text-ink-300">
       <div className="shell grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-4">
-          <Link to="/" className="inline-block rounded-[3px] bg-white px-3 py-2" aria-label="PriFab IT Solutions home">
+          <Link to="/" className="inline-block rounded bg-white px-3 py-2" aria-label="PriFab IT Solutions home">
             <img src="/prifab-logo.png" srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x" alt="PriFab IT Solutions" width={130} height={36} className="h-8 w-auto" loading="lazy" />
           </Link>
           <p className="mt-6 max-w-sm leading-relaxed">
-            PriFab IT Solutions provides dedicated developers, engineering teams and custom software development for businesses in the UK, US, UAE, Europe and India.
+            PriFab IT Solutions provides dedicated engineers, engineering teams and custom software development. Based in India, working with international clients.
           </p>
           <dl className="mt-8 space-y-3 text-sm">
             <div>

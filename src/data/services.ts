@@ -47,12 +47,12 @@ export const SERVICES: Service[] = [
       'A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.',
     seoTitle: 'Dedicated Development Teams',
     seoDescription:
-      'Build a dedicated remote development team with PriFab: engineers, QA and delivery leadership working exclusively on your product.',
+      'Build a dedicated remote development team with PriFab: engineers, QA and delivery leadership working on your product over the long term.',
     intro:
       'A dedicated team suits companies that have more product work than their in-house team can handle and want continuity rather than a rotating cast of contractors. We put together a team around your stack and roadmap, and it stays with your product.',
     whatWeDo: [
       { title: 'Team design', body: 'We agree the roles, seniority mix and ramp-up plan with you, starting from what the roadmap actually needs.' },
-      { title: 'Exclusive allocation', body: 'Team members work only on your product. You meet them before they start, and they stay assigned as long as the engagement runs.' },
+      { title: 'Stable allocation', body: 'You meet team members before they start. Allocation and any changes of personnel are agreed with you in the contract.' },
       { title: 'Delivery leadership', body: 'Where useful, a delivery lead handles sprint planning, reporting and day-to-day coordination with your product owner.' },
       { title: 'Continuity planning', body: 'We document knowledge as the team works and plan handovers early, so a change of personnel does not set the product back.' },
     ],

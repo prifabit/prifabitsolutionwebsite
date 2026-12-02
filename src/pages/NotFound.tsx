@@ -6,7 +6,7 @@ const NotFound = () => (
     <Seo title="Page not found" description="The page you are looking for could not be found." path="/404" noindex />
     <section className="bg-paper">
       <div className="shell flex min-h-[65vh] flex-col justify-center py-20">
-        <p className="font-mono text-sm text-brand-700">404</p>
+        <p className="text-sm text-brand-700">404</p>
         <h1 className="mt-4 max-w-2xl font-display text-display-lg text-balance">We could not find that page.</h1>
         <p className="lede mt-5 max-w-xl">It may have moved during our recent redesign. These links should get you where you need to go.</p>
         <ul className="mt-10 grid max-w-2xl gap-px bg-line sm:grid-cols-2">

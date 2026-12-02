@@ -112,7 +112,7 @@ function Inner({ kind }: { kind: CaseVisualKind }) {
               ))}
             </div>
             <div className="rounded-md bg-leaf-700 p-2 text-white">
-              <div className="text-[7px] opacity-80">Rent due</div>
+              <div className="text-[7px]">Rent due</div>
               <div className="mt-1 h-2 w-1/2 rounded-sm bg-white/90" />
             </div>
             {[0, 1, 2, 3].map((i) => (
@@ -428,11 +428,14 @@ export default function CaseVisual({ kind, className = '', label = true, tone }:
   const t = tone ?? defaultTone[kind];
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${toneBg[t]} ${className}`}>
-      <Inner kind={kind} />
+      {/* Decorative mock-up: hidden from assistive technology, labelled below. */}
+      <div aria-hidden="true" className="contents">
+        <Inner kind={kind} />
+      </div>
       {label && (
         <span
-          className={`absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-[0.12em] ${
-            t === 'ink' ? 'text-ink-400' : 'text-ink-500'
+          className={`absolute bottom-2 right-2 rounded px-1.5 py-0.5 text-[11px] font-medium ${
+            t === 'ink' ? 'bg-ink-900/80 text-ink-300' : 'bg-white/85 text-ink-700'
           }`}
         >
           Illustrative

@@ -65,8 +65,8 @@ export default function Technologies() {
         location="technologies"
         title="Need a specific skill set?"
         body="Tell us the stack and seniority you need. We will tell you honestly whether we can staff it well."
-        primary={{ label: 'Hire Dedicated Developers', to: '/staff-augmentation#hire' }}
-        secondary={{ label: 'Discuss Your Project', to: '/contact' }}
+        primary={{ label: 'Hire dedicated engineers', to: '/staff-augmentation#hire' }}
+        secondary={{ label: 'Discuss your project', to: '/contact' }}
       />
     </>
   );

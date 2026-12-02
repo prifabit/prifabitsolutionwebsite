@@ -100,7 +100,7 @@ const Header = () => {
                               }`}
                             >
                               <span>{child.label}</span>
-                              {child.note && <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-400">{child.note}</span>}
+                              {child.note && <span className="text-[0.6875rem] text-ink-400">{child.note}</span>}
                             </Link>
                           </li>
                         ))}
@@ -120,8 +120,8 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to="/contact" className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta('Discuss Your Project', 'header')}>
-            Discuss Your Project
+          <Link to="/contact" className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta('Discuss your project', 'header')}>
+            Discuss your project
           </Link>
           <button
             type="button"
@@ -167,11 +167,11 @@ const Header = () => {
               ))}
             </ul>
             <div className="mt-8 grid gap-3">
-              <Link to="/contact" className="btn-primary w-full" onClick={() => trackCta('Discuss Your Project', 'mobile-menu')}>
-                Discuss Your Project
+              <Link to="/contact" className="btn-primary w-full" onClick={() => trackCta('Discuss your project', 'mobile-menu')}>
+                Discuss your project
               </Link>
               <Link to="/staff-augmentation#hire" className="btn-secondary w-full">
-                Hire Dedicated Developers
+                Hire dedicated engineers
               </Link>
             </div>
           </nav>
