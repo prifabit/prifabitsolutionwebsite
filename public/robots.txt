@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://prifabit.com/sitemap.xml
+
+# Disallow admin areas
+Disallow: /admin
+Disallow: /admin/
+
+# Allow important pages
+Allow: /
+Allow: /about
+Allow: /services
+Allow: /products
+Allow: /staff-augmentation
+Allow: /industries
+Allow: /technologies
+Allow: /careers
+Allow: /blog
+Allow: /contact
+
+# Crawl delay
+Crawl-delay: 1

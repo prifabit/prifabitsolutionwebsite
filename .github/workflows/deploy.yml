@@ -1,0 +1,45 @@
+name: Deploy Website to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  web-deploy:
+    name: 🎉 Build & Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🏗️ Build Project (Injecting Secrets)
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
+
+      - name: 🚀 Sync Files to Hostinger via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          # Destination path on the FTP server.
+          # If your FTP account is already restricted to 'public_html/', use './' (default).
+          # If using the main hosting FTP account (starts in root /), set the GitHub secret FTP_SERVER_DIR to 'public_html/'
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          # Set dangerous-clean-slate to false to prevent deleting other existing files
+          # or folders (such as SSL files or subdirectories) on Hostinger
+          dangerous-clean-slate: false
