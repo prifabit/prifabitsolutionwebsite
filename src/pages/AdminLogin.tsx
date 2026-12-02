@@ -40,7 +40,7 @@ const AdminLogin = () => {
       if (data.user) {
         navigate('/admin');
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);

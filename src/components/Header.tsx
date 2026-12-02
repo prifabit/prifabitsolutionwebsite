@@ -1,246 +1,182 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { PRIMARY_NAV } from '../lib/site';
+import { trackCta } from '../lib/analytics';
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isServicesOpen, setIsServicesOpen] = useState(false);
-  const [isProductsOpen, setIsProductsOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const dropdownRef = useRef<HTMLLIElement>(null);
 
-  // Scroll to top when location changes
+  // Close menus on navigation.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    setMobileOpen(false);
+    setServicesOpen(false);
   }, [location.pathname]);
 
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'About', href: '/about' },
-    { 
-      name: 'Services', 
-      href: '/services',
-      dropdown: [
-        { name: 'Custom Software Development', href: '/services#custom-development' },
-        { name: 'AI & Machine Learning', href: '/services#ai-ml' },
-        { name: 'Digital Transformation', href: '/services#digital-transformation' },
-        { name: 'Staff Augmentation', href: '/services#staff-augmentation' },
-        { name: 'IT Consulting', href: '/services#it-consulting' },
-        { name: 'Digital Marketing', href: '/services#digital-marketing' }
-      ]
-    },
-    { 
-      name: 'Products', 
-      href: '/products',
-      dropdown: [
-        { name: 'VanSales - AI Mobile Sales', href: '/products#vansales' },
-        { name: 'Merchandising Platform', href: '/products#merchandising' },
-        { name: 'HRMS Solution', href: '/products#hrms' },
-        { name: 'Admission & Fees Management', href: '/products#admission-fees' },
-        { name: 'CRM Platform', href: '/products#crm' },
-        { name: 'Billing Software', href: '/products#billing' }
-      ]
-    },
-    { name: 'Industries', href: '/industries' },
-    { name: 'Technologies', href: '/technologies' },
-    { name: 'Careers', href: '/careers' },
-    { name: 'Blog', href: '/blog' },
-    { name: 'Contact', href: '/contact' },
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const isActive = (path: string) => location.pathname === path;
+  // Lock page scroll while the mobile menu is open.
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
-  const handleLinkClick = (e?: React.MouseEvent<HTMLAnchorElement>) => {
-    setIsMenuOpen(false);
-    setIsServicesOpen(false);
-    setIsProductsOpen(false);
-    
-    // Get the href from the clicked element
-    const href = e?.currentTarget?.getAttribute('href');
-    
-    // Only scroll to top if it's not an anchor link
-    if (!href || !href.includes('#')) {
-      window.scrollTo(0, 0);
-    } else {
-      // For anchor links, wait a moment then scroll to the element
-      setTimeout(() => {
-        const id = href.split('#')[1];
-        const element = document.getElementById(id);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    }
-  };
+  // Close the services dropdown on outside click or Escape.
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setServicesOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setServicesOpen(false);
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [servicesOpen]);
+
+  const isSection = (href: string) =>
+    location.pathname === href || (href !== '/' && location.pathname.startsWith(`${href}/`)) ||
+    (href === '/services' && location.pathname === '/staff-augmentation');
+
+  const linkCls = (active: boolean) =>
+    `relative py-2 text-[0.9375rem] transition-colors ${
+      active ? 'text-ink-900 after:absolute after:-bottom-[1px] after:left-0 after:right-0 after:h-[2px] after:bg-brand-500' : 'text-ink-600 hover:text-ink-900'
+    }`;
 
   return (
-    <header className="bg-white/95 backdrop-blur-md shadow-lg sticky top-0 z-50 border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-4">
-          {/* Logo */}
-          <Link to="/" className="flex items-center group" onClick={handleLinkClick}>
-            <div className="relative">
-              {/* Custom PriFab Logo */}
-              <div className="flex items-center space-x-2">
-                {/* Logo Icon - Stylized PF */}
-                <div className="relative w-12 h-12 group-hover:scale-105 transition-all duration-300">
-                  {/* Background gradient circle */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 rounded-xl shadow-lg"></div>
-                  
-                  {/* PF Letters */}
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    <svg viewBox="0 0 48 48" className="w-10 h-10">
-                      {/* P Letter */}
-                      <path
-                        d="M8 8 L8 40 M8 8 L20 8 Q26 8 26 16 Q26 24 20 24 L8 24"
-                        stroke="white"
-                        strokeWidth="3"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      {/* F Letter */}
-                      <path
-                        d="M30 8 L30 40 M30 8 L42 8 M30 24 L38 24"
-                        stroke="white"
-                        strokeWidth="3"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                  
-                  {/* Animated dot */}
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-orange-400 to-pink-500 rounded-full animate-pulse"></div>
-                </div>
-                
-                {/* Text Logo */}
-                <div className="flex flex-col">
-                  <div className="flex items-baseline">
-                    <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-blue-600 to-purple-600 tracking-tight">
-                      Pri
-                    </span>
-                    <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 tracking-tight">
-                      Fab
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider -mt-1">
-                    IT Solutions
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Link>
+    <header className={`sticky top-0 z-50 border-b bg-white transition-shadow ${scrolled ? 'border-line shadow-[0_1px_0_rgba(15,30,36,0.04)]' : 'border-transparent'}`}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-ink-900 focus:px-3 focus:py-2 focus:text-white">
+        Skip to content
+      </a>
+      <div className="shell flex h-[4.5rem] items-center justify-between gap-6">
+        <Link to="/" className="flex shrink-0 items-center" aria-label="PriFab IT Solutions home">
+          <img
+            src="/prifab-logo.png"
+            srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x"
+            alt="PriFab IT Solutions"
+            width={145}
+            height={40}
+            className="h-9 w-auto sm:h-10"
+          />
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1">
-            {navigation.map((item) => (
-              <div key={item.name} className="relative group">
-                <Link
-                  to={item.href}
-                  onClick={handleLinkClick}
-                  className={`flex items-center px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 ${
-                    isActive(item.href)
-                      ? 'text-blue-600 bg-blue-50'
-                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {item.name}
-                  {item.dropdown && <ChevronDown className="ml-1 h-4 w-4" />}
-                </Link>
-                
-                {item.dropdown && (
-                  <div className="absolute left-0 mt-2 w-64 bg-white rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-100">
-                    <div className="py-2">
-                      {item.dropdown.map((dropdownItem) => (
-                        <Link
-                          key={dropdownItem.name}
-                          to={dropdownItem.href}
-                          onClick={handleLinkClick}
-                          className="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-150"
-                        >
-                          {dropdownItem.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
-
-          {/* Mobile menu button */}
-          <div className="lg:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-700 hover:text-blue-600 focus:outline-none focus:text-blue-600 p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200"
-            >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="lg:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-50/80 backdrop-blur-sm rounded-xl mb-4 border border-gray-100">
-              {navigation.map((item) => (
-                <div key={item.name}>
-                  <div className="flex items-center justify-between">
-                    <Link
-                      to={item.href}
-                      className={`block px-4 py-3 text-base font-semibold transition-colors duration-200 rounded-lg flex-1 ${
-                        isActive(item.href)
-                          ? 'text-blue-600 bg-blue-50'
-                          : 'text-gray-700 hover:text-blue-600 hover:bg-white'
-                      }`}
-                      onClick={handleLinkClick}
-                    >
-                      {item.name}
-                    </Link>
-                    {item.dropdown && (
-                      <button
-                        onClick={() => {
-                          if (item.name === 'Services') {
-                            setIsServicesOpen(!isServicesOpen);
-                          } else if (item.name === 'Products') {
-                            setIsProductsOpen(!isProductsOpen);
-                          }
-                        }}
-                        className="p-2 text-gray-500 hover:text-blue-600"
-                      >
-                        <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${
-                          (item.name === 'Services' && isServicesOpen) || (item.name === 'Products' && isProductsOpen) 
-                            ? 'rotate-180' 
-                            : ''
-                        }`} />
-                      </button>
-                    )}
-                  </div>
-                  {item.dropdown && (
-                    <div className={`ml-4 space-y-1 mt-2 transition-all duration-200 ${
-                      (item.name === 'Services' && isServicesOpen) || (item.name === 'Products' && isProductsOpen)
-                        ? 'block' 
-                        : 'hidden'
-                    }`}>
-                      {item.dropdown.map((dropdownItem) => (
-                        <Link
-                          key={dropdownItem.name}
-                          to={dropdownItem.href}
-                          className="block px-4 py-2 text-sm text-gray-600 hover:text-blue-600 hover:bg-white rounded-lg transition-colors duration-150"
-                          onClick={handleLinkClick}
-                        >
-                          {dropdownItem.name}
-                        </Link>
-                      ))}
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-7 xl:gap-8">
+            {PRIMARY_NAV.map((item) =>
+              item.children ? (
+                <li key={item.href} className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    className={`${linkCls(isSection(item.href))} inline-flex items-center gap-1`}
+                    aria-expanded={servicesOpen}
+                    aria-controls="services-menu"
+                    onClick={() => setServicesOpen((o) => !o)}
+                  >
+                    {item.label}
+                    <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${servicesOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {servicesOpen && (
+                    <div id="services-menu" className="absolute left-1/2 top-full mt-3 w-[22rem] -translate-x-1/2 animate-rise border border-line bg-white p-2 shadow-[0_24px_48px_-24px_rgba(15,30,36,0.35)]">
+                      <ul>
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <Link
+                              to={child.href}
+                              className={`flex items-baseline justify-between gap-4 px-3 py-2.5 text-[0.9375rem] hover:bg-paper ${
+                                child.href === '/services' ? 'mt-1 border-t border-line pt-3 font-medium text-brand-700' : 'text-ink-800'
+                              }`}
+                            >
+                              <span>{child.label}</span>
+                              {child.note && <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-400">{child.note}</span>}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                </li>
+              ) : (
+                <li key={item.href}>
+                  <NavLink to={item.href} className={() => linkCls(isSection(item.href))}>
+                    {item.label}
+                  </NavLink>
+                </li>
+              ),
+            )}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link to="/contact" className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta('Discuss Your Project', 'header')}>
+            Discuss Your Project
+          </Link>
+          <button
+            type="button"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center text-ink-900 lg:hidden"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMobileOpen((o) => !o)}
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
+
+      {mobileOpen && (
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 overflow-y-auto border-t border-line bg-white lg:hidden">
+          <nav aria-label="Mobile" className="shell py-6">
+            <ul className="divide-y divide-line">
+              <li>
+                <Link to="/" className="block py-4 text-xl text-ink-900">
+                  Home
+                </Link>
+              </li>
+              {PRIMARY_NAV.map((item) => (
+                <li key={item.href}>
+                  <Link to={item.href} className="block py-4 text-xl text-ink-900">
+                    {item.label}
+                  </Link>
+                  {item.children && (
+                    <ul className="-mt-1 mb-4 grid grid-cols-1 gap-1 pl-4 sm:grid-cols-2">
+                      {item.children
+                        .filter((c) => c.href !== '/services')
+                        .map((child) => (
+                          <li key={child.href}>
+                            <Link to={child.href} className="block py-2 text-[0.95rem] text-ink-600">
+                              {child.label}
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 grid gap-3">
+              <Link to="/contact" className="btn-primary w-full" onClick={() => trackCta('Discuss Your Project', 'mobile-menu')}>
+                Discuss Your Project
+              </Link>
+              <Link to="/staff-augmentation#hire" className="btn-secondary w-full">
+                Hire Dedicated Developers
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

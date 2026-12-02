@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
-import { Briefcase, MapPin, Clock, IndianRupee, Users, Share2, Copy, Check } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Check, MapPin, Clock, Share2, X } from 'lucide-react';
+import Seo from '../components/Seo';
+import PageHero from '../components/ui/PageHero';
+import { CONTACT } from '../lib/site';
+import { trackEvent } from '../lib/analytics';
 
 interface JobPosting {
   id: string;
@@ -16,55 +19,81 @@ interface JobPosting {
   created_at: string;
 }
 
+type LoadState = 'loading' | 'ready' | 'error';
+
 export default function Careers() {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<LoadState>('loading');
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [copied, setCopied] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
+  // Jobs are managed in the admin dashboard and stored in Supabase (job_postings).
   useEffect(() => {
-    fetchJobs();
+    let cancelled = false;
+    (async () => {
+      try {
+        const { supabase } = await import('../lib/supabase');
+        const { data, error } = await supabase
+          .from('job_postings')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        if (cancelled) return;
+        const fetched = (data || []) as JobPosting[];
+        setJobs(fetched);
+        setStatus('ready');
+        const jobId = searchParams.get('job');
+        if (jobId) {
+          const job = fetched.find((j) => j.id === jobId);
+          if (job) setSelectedJob(job);
+        }
+      } catch (error) {
+        console.error('Error fetching jobs:', error);
+        if (!cancelled) setStatus('error');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Deep link is read once on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const fetchJobs = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('job_postings')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      const fetchedJobs = data || [];
-      setJobs(fetchedJobs);
-
-      // Handle deep linking
-      const jobId = searchParams.get('job');
-      if (jobId) {
-        const job = fetchedJobs.find(j => j.id === jobId);
-        if (job) {
-          setSelectedJob(job);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching jobs:', error);
-    } finally {
-      setLoading(false);
-    }
+  const openJob = (job: JobPosting) => {
+    setSelectedJob(job);
+    setSearchParams({ job: job.id }, { preventScrollReset: true });
+    trackEvent('job_view', { job_title: job.title });
   };
+
+  const closeJob = useCallback(() => {
+    setSelectedJob(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete('job');
+    setSearchParams(next, { preventScrollReset: true });
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (!selectedJob) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeJob();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [selectedJob, closeJob]);
 
   const handleShare = async (job: JobPosting) => {
     const url = `${window.location.origin}/careers?job=${job.id}`;
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: `Job Opening: ${job.title} at PriFab IT Solutions`,
-          text: `Check out this job opening for ${job.title} at PriFab IT Solutions!`,
-          url: url,
-        });
-      } catch (error) {
-        console.log('Error sharing:', error);
+        await navigator.share({ title: `${job.title} at PriFab IT Solutions`, text: `Job opening: ${job.title} at PriFab IT Solutions`, url });
+      } catch {
+        /* share cancelled */
       }
     } else {
       await navigator.clipboard.writeText(url);
@@ -73,210 +102,156 @@ export default function Careers() {
     }
   };
 
-  const closeJobModal = () => {
-    setSelectedJob(null);
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete('job');
-    setSearchParams(newParams);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
+  const applyHref = (job: JobPosting) =>
+    `mailto:${CONTACT.careersEmail}?subject=${encodeURIComponent(`Job application: ${job.title}`)}&body=${encodeURIComponent(
+      `I would like to apply for the ${job.title} position. My CV is attached (PDF or DOC).`,
+    )}`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              Join Our Team
-            </h1>
-            <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
-              Build the future of technology with us. We're looking for passionate individuals to join our growing team.
+    <>
+      <Seo
+        title="Careers at PriFab IT Solutions"
+        description="Engineering jobs at PriFab IT Solutions: work on international client products in React, React Native, Node.js, Python, DevOps and QA."
+        path="/careers"
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Careers', href: '/careers' },
+        ]}
+      />
+      <PageHero
+        eyebrow="Careers"
+        title="Work on real products for international clients."
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Careers', href: '/careers' },
+        ]}
+        lede={<p>PriFab engineers work inside client teams in the UK, Europe, the Gulf and beyond, on platforms people use every day. If you want responsibility and good engineering habits, we would like to hear from you.</p>}
+      />
+
+      <section className="section">
+        <div className="shell grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="font-display text-display-md">Open positions</h2>
+            <p className="mt-4 leading-relaxed text-ink-600">
+              {status === 'ready' && jobs.length > 0 && `${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}.`} Applications go to{' '}
+              <a href={`mailto:${CONTACT.careersEmail}`} className="text-brand-700 underline underline-offset-4">
+                {CONTACT.careersEmail}
+              </a>
+              .
             </p>
-            <div className="flex items-center justify-center space-x-8 text-lg">
-              <div className="flex items-center">
-                <Users className="w-6 h-6 mr-2" />
-                <span>Remote-First</span>
-              </div>
-              <div className="flex items-center">
-                <Briefcase className="w-6 h-6 mr-2" />
-                <span>Growth Opportunities</span>
-              </div>
-              <div className="flex items-center">
-                <IndianRupee className="w-6 h-6 mr-2" />
-                <span>Competitive Benefits</span>
-              </div>
-            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Job Listings */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Open Positions</h2>
-          <p className="text-lg text-gray-600">
-            {jobs.length > 0
-              ? `We have ${jobs.length} open position${jobs.length > 1 ? 's' : ''} available`
-              : 'No open positions at the moment. Check back soon!'
-            }
-          </p>
-        </div>
-
-        {jobs.length > 0 ? (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {jobs.map((job) => (
-              <div
-                key={job.id}
-                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6 cursor-pointer"
-                onClick={() => {
-                  setSelectedJob(job);
-                  setSearchParams({ job: job.id });
-                }}
-              >
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-xl font-semibold text-gray-900">{job.title}</h3>
-                  <span className="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">
-                    {job.department}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-4 mb-4 text-sm text-gray-600">
-                  <div className="flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    {job.location}
-                  </div>
-                  <div className="flex items-center">
-                    <Clock className="w-4 h-4 mr-1" />
-                    {job.type}
-                  </div>
-                  {job.salary && (
-                    <div className="flex items-center">
-                      <IndianRupee className="w-4 h-4 mr-1" />
-                      {job.salary}
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-gray-700 mb-4 line-clamp-3">{job.description}</p>
-
-                <button className="text-blue-600 hover:text-blue-800 font-medium">
-                  View Details →
-                </button>
+          <div className="lg:col-span-8">
+            {status === 'loading' && (
+              <p role="status" className="text-ink-500">
+                Loading open positions…
+              </p>
+            )}
+            {status === 'error' && (
+              <div role="alert" className="border border-line bg-paper p-6">
+                <p className="text-ink-800">We could not load open positions right now.</p>
+                <p className="mt-2 text-ink-600">
+                  Please email your CV to{' '}
+                  <a href={`mailto:${CONTACT.careersEmail}`} className="text-brand-700 underline underline-offset-4">
+                    {CONTACT.careersEmail}
+                  </a>{' '}
+                  and tell us which role interests you.
+                </p>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <Briefcase className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-2">No Open Positions</h3>
-            <p className="text-gray-600 mb-6">
-              We're not actively hiring right now, but we're always interested in meeting talented people.
-            </p>
-            <a
-              href="mailto:hr@prifabit.com?subject=Inquiry: Career Opportunities&body=I am interested in joining PriFab IT Solutions. Please find my resume attached in PDF/DOC format."
-              className="bg-blue-600 inline-block text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Send Us Your Resume
-            </a>
-          </div>
-        )}
-      </div>
-
-      {/* Job Detail Modal */}
-      {selectedJob && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">{selectedJob.title}</h2>
-                  <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-                    <div className="flex items-center">
-                      <MapPin className="w-4 h-4 mr-1" />
-                      {selectedJob.location}
-                    </div>
-                    <div className="flex items-center">
-                      <Clock className="w-4 h-4 mr-1" />
-                      {selectedJob.type}
-                    </div>
-                    <div className="flex items-center">
-                      <Briefcase className="w-4 h-4 mr-1" />
-                      {selectedJob.department}
-                    </div>
-                    {selectedJob.salary && (
-                      <div className="flex items-center">
-                        <IndianRupee className="w-4 h-4 mr-1" />
-                        {selectedJob.salary}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <button
-                  onClick={closeJobModal}
-                  className="text-gray-400 hover:text-gray-600 text-2xl"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Job Description</h3>
-                <p className="text-gray-700 whitespace-pre-line">{selectedJob.description}</p>
-              </div>
-
-              {selectedJob.requirements.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Requirements</h3>
-                  <ul className="list-disc list-inside space-y-2 text-gray-700">
-                    {selectedJob.requirements.map((req, index) => (
-                      <li key={index}>{req}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row gap-4">
+            )}
+            {status === 'ready' && jobs.length === 0 && (
+              <div className="border border-line bg-paper p-8">
+                <h3 className="text-xl font-medium">No open positions right now</h3>
+                <p className="mt-3 leading-relaxed text-ink-600">We are always glad to hear from experienced engineers. Send us your CV and we will keep it on file for upcoming roles.</p>
                 <a
-                  href={`mailto:hr@prifabit.com?subject=Job Application: ${selectedJob.title}&body=I would like to apply for the ${selectedJob.title} position. Please find my resume attached in PDF/DOC format.`}
-                  className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium text-center"
+                  href={`mailto:${CONTACT.careersEmail}?subject=${encodeURIComponent('Career enquiry')}&body=${encodeURIComponent('I am interested in joining PriFab IT Solutions. My CV is attached (PDF or DOC).')}`}
+                  className="btn-primary mt-6"
                 >
-                  Apply via Email
+                  Send us your CV
                 </a>
-                <button
-                  onClick={() => handleShare(selectedJob)}
-                  className="flex-1 flex items-center justify-center gap-2 border border-blue-600 text-blue-600 py-3 px-6 rounded-lg hover:bg-blue-50 transition-colors font-medium"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-5 h-5" />
-                      Link Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-5 h-5" />
-                      Share Post
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={closeJobModal}
-                  className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Close
-                </button>
               </div>
+            )}
+            {status === 'ready' && jobs.length > 0 && (
+              <ul className="border-t border-ink-900/15">
+                {jobs.map((job) => (
+                  <li key={job.id} className="border-b border-line">
+                    <button type="button" onClick={() => openJob(job)} className="group grid w-full gap-2 py-6 text-left sm:grid-cols-[1fr_auto] sm:items-center">
+                      <span>
+                        <span className="block text-xl font-medium text-ink-900 group-hover:text-brand-700">{job.title}</span>
+                        <span className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-500">
+                          <span>{job.department}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                            {job.location}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+                            {job.type}
+                          </span>
+                          {job.salary && <span>{job.salary}</span>}
+                        </span>
+                      </span>
+                      <span className="text-sm font-medium text-brand-700">View role →</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {selectedJob && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-900/60 p-0 sm:items-center sm:p-6" onClick={closeJob}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="job-title"
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto bg-white p-6 sm:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-6">
+              <div>
+                <p className="meta">{selectedJob.department}</p>
+                <h2 id="job-title" className="mt-2 font-display text-display-sm">
+                  {selectedJob.title}
+                </h2>
+                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-500">
+                  <span>{selectedJob.location}</span>
+                  <span>{selectedJob.type}</span>
+                  {selectedJob.salary && <span>{selectedJob.salary}</span>}
+                </p>
+              </div>
+              <button ref={closeRef} type="button" onClick={closeJob} className="-mr-2 -mt-2 p-2 text-ink-500 hover:text-ink-900" aria-label="Close">
+                <X className="h-5 w-5" />
+              </button>
             </div>
+            <div className="mt-8">
+              <h3 className="font-medium">About the role</h3>
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-ink-700">{selectedJob.description}</p>
+            </div>
+            {selectedJob.requirements.length > 0 && (
+              <div className="mt-8">
+                <h3 className="font-medium">Requirements</h3>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-700">
+                  {selectedJob.requirements.map((req) => (
+                    <li key={req}>{req}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <a href={applyHref(selectedJob)} className="btn-primary" onClick={() => trackEvent('job_apply_click', { job_title: selectedJob.title })}>
+                Apply by email
+              </a>
+              <button type="button" onClick={() => handleShare(selectedJob)} className="btn-secondary">
+                {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
+                {copied ? 'Link copied' : 'Share role'}
+              </button>
+            </div>
+            <p className="mt-4 text-sm text-ink-500">Your email app will open with the subject filled in. Please attach your CV before sending.</p>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

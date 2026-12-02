@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Plus, Edit, Trash2, Briefcase, FileText, Users, Building2, Globe, Settings } from 'lucide-react';
-import { signOut, supabase } from '../lib/supabase';
+import { LogOut, Plus, Edit, Trash2, Briefcase, FileText, Users, Globe, Settings, Inbox } from 'lucide-react';
+import { signOut, supabase, type ContactSubmission } from '../lib/supabase';
 import JobForm from './JobForm';
 import BlogForm from './BlogForm';
 import ClientForm from './ClientForm';
@@ -32,6 +32,7 @@ interface BlogPost {
   author: string;
   category: string;
   image: string;
+  slug: string;
   createdAt: string;
 }
 
@@ -62,7 +63,7 @@ interface EmailConfig {
 
 const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'jobs' | 'blog' | 'clients' | 'social' | 'email'>('jobs');
+  const [activeTab, setActiveTab] = useState<'enquiries' | 'jobs' | 'blog' | 'clients' | 'social' | 'email'>('enquiries');
   const [showJobForm, setShowJobForm] = useState(false);
   const [showBlogForm, setShowBlogForm] = useState(false);
   const [showClientForm, setShowClientForm] = useState(false);
@@ -78,6 +79,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [socialMedia, setSocialMedia] = useState<SocialMedia[]>([]);
+  const [enquiries, setEnquiries] = useState<ContactSubmission[]>([]);
+  const [enquiryError, setEnquiryError] = useState<string | null>(null);
   const [emailConfig, setEmailConfig] = useState<EmailConfig>({
     smtpHost: '',
     smtpPort: '587',
@@ -98,12 +101,30 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         loadJobs(),
         loadBlogPosts(),
         loadClients(),
-        loadSocialMedia()
+        loadSocialMedia(),
+        loadEnquiries()
       ]);
     } catch (error) {
       console.error('Error loading data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Website enquiries (contact and hiring forms) from contact_submissions.
+  const loadEnquiries = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      setEnquiries((data || []) as ContactSubmission[]);
+      setEnquiryError(null);
+    } catch (error) {
+      console.error('Error loading enquiries:', error);
+      setEnquiryError(error instanceof Error ? error.message : 'Could not load enquiries');
     }
   };
 
@@ -299,7 +320,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             category: blogData.category,
             image: blogData.image,
             slug: blogData.slug,
-            is_published: true
+            published: true
           })
           .eq('id', editingBlog.id);
 
@@ -316,7 +337,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             category: blogData.category,
             image: blogData.image,
             slug: blogData.slug,
-            is_published: true
+            published: true
           }]);
 
         if (error) throw error;
@@ -352,7 +373,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         
         if (editingBlog) {
           // Update existing post in localStorage
-          posts = posts.map(post => 
+          posts = posts.map((post: BlogPost) => 
             post.id === editingBlog.id 
               ? { ...post, ...blogData, createdAt: post.createdAt }
               : post
@@ -630,8 +651,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
           {[
+            { tab: 'enquiries' as const, icon: Inbox, label: `Enquiries (${enquiries.length})` },
             { tab: 'jobs' as const, icon: Briefcase, label: `Jobs (${jobs.length})` },
             { tab: 'blog' as const, icon: FileText, label: `Blog (${blogPosts.length})` },
             { tab: 'clients' as const, icon: Users, label: `Clients (${clients.length})` },
@@ -654,6 +676,42 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         </div>
 
         <div className="bg-white rounded-lg shadow">
+          {activeTab === 'enquiries' && (
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold text-gray-900">Website Enquiries</h2>
+                <button onClick={loadEnquiries} className="bg-gray-100 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-200">
+                  Refresh
+                </button>
+              </div>
+              {enquiryError && (
+                <p className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded">Could not load enquiries: {enquiryError}</p>
+              )}
+              {enquiries.length === 0 && !enquiryError ? (
+                <p className="text-gray-600">No enquiries yet. Submissions from the contact and hiring forms appear here.</p>
+              ) : (
+                <ul className="divide-y divide-gray-200">
+                  {enquiries.map((enq) => (
+                    <li key={enq.id} className="py-4">
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <p className="font-semibold text-gray-900">
+                          {enq.name} <span className="font-normal text-gray-600">· {enq.company || 'No company'}</span>
+                        </p>
+                        <p className="text-sm text-gray-500">{new Date(enq.created_at).toLocaleString()}</p>
+                      </div>
+                      <p className="text-sm text-gray-700 mt-1">
+                        <a href={`mailto:${enq.email}`} className="text-blue-700 underline">{enq.email}</a>
+                        {enq.phone && <> · {enq.phone}</>}
+                        {enq.service && <> · <span className="inline-block px-2 py-0.5 bg-gray-100 rounded text-xs">{enq.service}</span></>}
+                      </p>
+                      <p className="mt-2 text-gray-800 whitespace-pre-line text-sm">{enq.message}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           {activeTab === 'jobs' && (
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">

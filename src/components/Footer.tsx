@@ -1,154 +1,128 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Linkedin, Twitter, Facebook, Instagram, Youtube } from 'lucide-react';
+import { Linkedin } from 'lucide-react';
+import { CONTACT, OFFICES, SOCIAL } from '../lib/site';
+
+const columns = [
+  {
+    title: 'Services',
+    links: [
+      { label: 'Dedicated developers', href: '/staff-augmentation' },
+      { label: 'Dedicated teams', href: '/services/dedicated-development-teams' },
+      { label: 'Custom software', href: '/services/custom-software-development' },
+      { label: 'Mobile applications', href: '/services/mobile-app-development' },
+      { label: 'AI and machine learning', href: '/services/ai-and-machine-learning' },
+      { label: 'All services', href: '/services' },
+    ],
+  },
+  {
+    title: 'Industries',
+    links: [
+      { label: 'Real estate', href: '/industries#real-estate' },
+      { label: 'E-commerce and retail', href: '/industries#ecommerce' },
+      { label: 'Financial services', href: '/industries#financial-services' },
+      { label: 'Automotive', href: '/industries#automotive' },
+      { label: 'Healthcare', href: '/industries#healthcare' },
+      { label: 'All industries', href: '/industries' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Case studies', href: '/case-studies' },
+      { label: 'About us', href: '/about' },
+      { label: 'Products', href: '/products' },
+      { label: 'Technologies', href: '/technologies' },
+      { label: 'Insights', href: '/blog' },
+      { label: 'Careers', href: '/careers' },
+      { label: 'Contact', href: '/contact' },
+    ],
+  },
+];
 
 const Footer = () => {
+  const year = new Date().getFullYear();
+  const indore = OFFICES[0];
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900 text-white relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-500/20 to-purple-500/20"></div>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
-          {/* Company Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="flex items-center space-x-3">
-              {/* Custom PriFab Logo for Footer */}
-              <div className="relative w-12 h-12">
-                {/* Background gradient circle */}
-                <div className="absolute inset-0 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 rounded-xl shadow-lg"></div>
-
-                {/* PF Letters */}
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <svg viewBox="0 0 48 48" className="w-10 h-10">
-                    {/* P Letter */}
-                    <path
-                      d="M8 8 L8 40 M8 8 L20 8 Q26 8 26 16 Q26 24 20 24 L8 24"
-                      stroke="white"
-                      strokeWidth="3"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    {/* F Letter */}
-                    <path
-                      d="M30 8 L30 40 M30 8 L42 8 M30 24 L38 24"
-                      stroke="white"
-                      strokeWidth="3"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-baseline">
-                  <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-blue-400 to-purple-400">
-                    Pri
-                  </span>
-                  <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-                    Fab
-                  </span>
-                </div>
-                <p className="text-blue-400 text-sm font-semibold uppercase tracking-wider -mt-1">IT Solutions</p>
-              </div>
+    <footer className="border-t border-line-dark bg-ink-900 text-ink-300">
+      <div className="shell grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
+        <div className="lg:col-span-4">
+          <Link to="/" className="inline-block rounded-[3px] bg-white px-3 py-2" aria-label="PriFab IT Solutions home">
+            <img src="/prifab-logo.png" srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x" alt="PriFab IT Solutions" width={130} height={36} className="h-8 w-auto" loading="lazy" />
+          </Link>
+          <p className="mt-6 max-w-sm leading-relaxed">
+            PriFab IT Solutions provides dedicated developers, engineering teams and custom software development for businesses in the UK, US, UAE, Europe and India.
+          </p>
+          <dl className="mt-8 space-y-3 text-sm">
+            <div>
+              <dt className="meta !text-ink-400">Email</dt>
+              <dd className="mt-1">
+                <a href={`mailto:${CONTACT.email}`} className="text-white hover:text-brand-300">
+                  {CONTACT.email}
+                </a>
+              </dd>
             </div>
-            <p className="text-gray-300 leading-relaxed max-w-md text-justify">
-              Delivering innovative IT solutions and exceptional software development services
-              to help businesses thrive in the digital age. We specialize in custom software
-              development, IT consulting, digital marketing, and staff augmentation.
-            </p>
-            <div className="flex space-x-4">
-              <a href="#" className="w-10 h-10 bg-white/10 hover:bg-blue-600 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110">
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a href="#" className="w-10 h-10 bg-white/10 hover:bg-blue-400 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="w-10 h-10 bg-white/10 hover:bg-blue-800 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="w-10 h-10 bg-white/10 hover:bg-pink-600 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="w-10 h-10 bg-white/10 hover:bg-red-600 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110">
-                <Youtube className="h-5 w-5" />
-              </a>
+            <div>
+              <dt className="meta !text-ink-400">Phone</dt>
+              <dd className="mt-1">
+                <a href={CONTACT.phoneHref} className="text-white hover:text-brand-300">
+                  {CONTACT.phone}
+                </a>
+              </dd>
             </div>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 text-white">Company</h4>
-            <ul className="space-y-3">
-              <li><Link to="/" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Home</Link></li>
-              <li><Link to="/about" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">About Us</Link></li>
-              <li><Link to="/careers" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Careers</Link></li>
-              <li><Link to="/blog" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Blog</Link></li>
-              <li><Link to="/contact" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Contact</Link></li>
-            </ul>
-          </div>
-
-          {/* Services */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 text-white">Services</h4>
-            <ul className="space-y-3">
-              <li><Link to="/services#custom-development" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Custom Software Development</Link></li>
-              <li><Link to="/services#digital-transformation" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Digital Transformation</Link></li>
-              <li><Link to="/services#staff-augmentation" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Staff Augmentation</Link></li>
-              <li><Link to="/services#it-consulting" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">IT Consulting</Link></li>
-              <li><Link to="/services#digital-marketing" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Digital Marketing</Link></li>
-              <li><Link to="/industries" className="text-gray-300 hover:text-blue-400 transition-colors duration-200 hover:translate-x-1 transform inline-block">Industries</Link></li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h4 className="text-lg font-bold mb-6 text-white">Reach Us</h4>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-8 h-8 bg-blue-600/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
-                  <MapPin className="h-4 w-4 text-blue-400" />
-                </div>
-                <div className="text-gray-300 text-sm">
-                  <p className="font-medium mt-4 mb-2">Corporate Office:</p>
-                  <p className="text-justify">Office No : 202-B, Radhika Premier, Mahalaxmi Nagar Main Road, Indore 452010</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-blue-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Phone className="h-4 w-4 text-blue-400" />
-                </div>
-                <div className="text-gray-300 text-sm">
-                  <p>+91 78800 97779</p>
-                  <p>+91 731 2999008</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-blue-600/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Mail className="h-4 w-4 text-blue-400" />
-                </div>
-                <span className="text-gray-300 text-sm">contact@prifabit.com</span>
-              </div>
+            <div>
+              <dt className="meta !text-ink-400">{indore.label}</dt>
+              <dd className="mt-1 max-w-xs leading-relaxed">{indore.address}</dd>
             </div>
-          </div>
+          </dl>
+          <a
+            href={SOCIAL.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex items-center gap-2 text-sm text-white hover:text-brand-300"
+          >
+            <Linkedin aria-hidden="true" className="h-4 w-4" />
+            PriFab on LinkedIn
+          </a>
         </div>
 
-        <div className="border-t border-gray-800 mt-12 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-400 text-sm">
-              © 2025 PriFab IT Solutions. All rights reserved.
-            </p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              <Link to="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors duration-200">Privacy Policy</Link>
-              <Link to="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors duration-200">Terms of Service</Link>
-              <Link to="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors duration-200">Cookie Policy</Link>
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8 lg:pl-8">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h2 className="meta !text-ink-400">{col.title}</h2>
+              <ul className="mt-5 space-y-3">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link to={link.href} className="text-[0.95rem] text-ink-300 transition-colors hover:text-white">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="border-t border-line-dark">
+        <div className="shell flex flex-col gap-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} PriFab IT Solutions. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li>
+              <Link to="/privacy-policy" className="hover:text-white">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className="hover:text-white">
+                Terms and Conditions
+              </Link>
+            </li>
+            <li>
+              <Link to="/case-studies#attribution" className="hover:text-white">
+                Case study attribution
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

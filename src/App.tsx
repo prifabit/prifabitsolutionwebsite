@@ -1,19 +1,22 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import ReactGA from 'react-ga4';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SEOHead from './components/SEOHead';
 import { initializeBlogPosts } from './lib/blogStorage';
+import { initAnalytics, trackPageView } from './lib/analytics';
 
-// Lazy loading pages
+// Route-level code splitting
 const Home = React.lazy(() => import('./pages/Home'));
 const About = React.lazy(() => import('./pages/About'));
 const Services = React.lazy(() => import('./pages/Services'));
+const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 const Products = React.lazy(() => import('./pages/Products'));
 const Industries = React.lazy(() => import('./pages/Industries'));
 const Technologies = React.lazy(() => import('./pages/Technologies'));
+const CaseStudies = React.lazy(() => import('./pages/CaseStudies'));
+const CaseStudyDetail = React.lazy(() => import('./pages/CaseStudyDetail'));
 const Careers = React.lazy(() => import('./pages/Careers'));
 const Blog = React.lazy(() => import('./pages/Blog'));
 const BlogPost = React.lazy(() => import('./pages/BlogPost'));
@@ -21,35 +24,54 @@ const Contact = React.lazy(() => import('./pages/Contact'));
 const Admin = React.lazy(() => import('./pages/Admin'));
 const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const StaffAugmentation = React.lazy(() => import('./pages/StaffAugmentation'));
+const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
+const Terms = React.lazy(() => import('./pages/Terms'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
-// Initialize Google Analytics
-if (import.meta.env.VITE_GA_MEASUREMENT_ID) {
-  ReactGA.initialize(import.meta.env.VITE_GA_MEASUREMENT_ID);
-}
+initAnalytics();
 
-// Initialize blog posts immediately
+// Seed default blog posts into localStorage (existing behaviour, used as an
+// offline fallback when Supabase is unavailable).
 initializeBlogPosts();
 
-const AnalyticsWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/** Page views and scroll restoration on navigation. */
+const RouteEffects = () => {
   const location = useLocation();
 
-  React.useEffect(() => {
-    if (import.meta.env.VITE_GA_MEASUREMENT_ID) {
-      ReactGA.send({
-        hitType: "pageview",
-        page: location.pathname + location.search,
-        title: document.title
-      });
+  useEffect(() => {
+    if (location.hash) {
+      // Wait for the lazily loaded page to render before scrolling to the anchor.
+      const id = decodeURIComponent(location.hash.slice(1));
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        const el = document.getElementById(id);
+        if (el || tries > 20) {
+          window.clearInterval(timer);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        tries += 1;
+      }, 50);
+      return () => window.clearInterval(timer);
     }
-  }, [location]);
+    window.scrollTo(0, 0);
+    return undefined;
+  }, [location.pathname, location.hash]);
 
-  return <>{children}</>;
+  useEffect(() => {
+    // Let Helmet update document.title first.
+    const t = window.setTimeout(() => trackPageView(location.pathname + location.search, document.title), 0);
+    return () => window.clearTimeout(t);
+  }, [location.pathname, location.search]);
+
+  return null;
 };
 
 const LoadingFallback = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+  <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-live="polite">
+    <span className="sr-only">Loading</span>
+    <div className="h-0.5 w-24 overflow-hidden bg-line">
+      <div className="h-full w-1/3 animate-[rise_900ms_ease-in-out_infinite_alternate] bg-brand-500" />
+    </div>
   </div>
 );
 
@@ -57,33 +79,37 @@ function App() {
   return (
     <HelmetProvider>
       <Router>
-        <AnalyticsWrapper>
-          <div className="min-h-screen bg-white">
-            <SEOHead />
-            <Header />
-            <main>
-              <Suspense fallback={<LoadingFallback />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/services" element={<Services />} />
-                  <Route path="/products" element={<Products />} />
-                  <Route path="/industries" element={<Industries />} />
-                  <Route path="/technologies" element={<Technologies />} />
-                  <Route path="/careers" element={<Careers />} />
-                  <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:slug" element={<BlogPost />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/admin/login" element={<AdminLogin />} />
-                  <Route path="/staff-augmentation" element={<StaffAugmentation />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
-          </div>
-        </AnalyticsWrapper>
+        <RouteEffects />
+        <div className="flex min-h-screen flex-col bg-white">
+          <SEOHead />
+          <Header />
+          <main id="main" className="flex-1">
+            <Suspense fallback={<LoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/services/:slug" element={<ServiceDetail />} />
+                <Route path="/staff-augmentation" element={<StaffAugmentation />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/industries" element={<Industries />} />
+                <Route path="/technologies" element={<Technologies />} />
+                <Route path="/case-studies" element={<CaseStudies />} />
+                <Route path="/case-studies/:slug" element={<CaseStudyDetail />} />
+                <Route path="/careers" element={<Careers />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
+        </div>
       </Router>
     </HelmetProvider>
   );

@@ -35,7 +35,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
         onLogin(true);
         navigate('/admin');
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);
