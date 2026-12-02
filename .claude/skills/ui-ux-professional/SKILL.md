@@ -70,7 +70,7 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 - Every project describes the documented contribution of a PriFab engineer, not the whole platform as PriFab's.
 - Attribution must be explicit on each study: direct client, via a delivery partner, individual dedicated resource, or identity withheld. Partners (e.g. technology services firms) are never shown as end customers.
 - No real end-customer, partner or project names, logos or screenshots in `src/` or `public/` without documented approval. The real names live only in the confidential approval register outside the repository.
-- Keep source-backed facts exactly: DIVE-equivalent study ~40s to ~5s; the pension fund dashboard was discontinued after a change in client priorities.
+- Keep source-backed facts exactly: the enterprise analytics study (~40s to ~5s dashboard load); the pension fund dashboard was discontinued after a change in client priorities.
 - Status and approval: `docs/CASE_STUDY_ATTRIBUTION_STATUS.md`.
 
 ## 7. Accessibility (WCAG 2.2 AA)

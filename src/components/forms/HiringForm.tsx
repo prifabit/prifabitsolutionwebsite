@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { isValidEmail, submitEnquiry } from '../../lib/enquiries';
 import { trackEvent } from '../../lib/analytics';
 import { ErrorBanner, SuccessPanel, type SubmitState } from './FormStatus';
@@ -152,7 +153,7 @@ export default function HiringForm() {
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-500">
-          No obligation. See our <a href="/privacy-policy" className="underline underline-offset-2">privacy policy</a>.
+          No obligation. See our <Link to="/privacy-policy" className="underline underline-offset-2">privacy policy</Link>.
         </p>
         <button type="submit" className="btn-primary shrink-0" disabled={state === 'submitting'}>
           {state === 'submitting' ? 'Sending…' : 'Request developer profiles'}

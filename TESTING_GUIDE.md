@@ -1,3 +1,5 @@
+> **Superseded (2 December 2026).** The claims below were checked and did not hold for the original code. See `docs/PROFESSIONAL_WEBSITE_AUDIT.md` and `docs/FINAL_QA_REPORT.md` for the current, verified status.
+
 # 🧪 Quick Testing Guide - Before Netlify Deployment
 
 ## **Routes to Test for No Page Break on Refresh**

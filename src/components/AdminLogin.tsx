@@ -121,9 +121,9 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
               <div className="mx-auto h-16 w-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-6 border border-white/30">
                 <Lock className="h-8 w-8 text-white" />
               </div>
-              <h2 className="text-3xl font-black text-white mb-2">
+              <h1 className="text-3xl font-black text-white mb-2">
                 Admin Portal
-              </h2>
+              </h1>
               <p className="text-gray-300">
                 Sign in to manage content and settings
               </p>

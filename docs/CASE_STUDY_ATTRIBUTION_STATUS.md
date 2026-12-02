@@ -1,0 +1,44 @@
+# Case study attribution status
+
+This file is public-safe: it contains no end-customer, partner or project names. The real names, and the questions PriFab must answer for each row, are in the **confidential** register `INTERNAL-case-study-approval-register.md`. That file is kept outside this repository and outside `public/` and `dist/`, and must never be committed.
+
+## Attribution model
+
+| Value | Public label | Meaning |
+|---|---|---|
+| `direct` | "Direct client engagement" | PriFab contracted directly with the client. **No study has this status yet.** |
+| `partner` | "Delivered through a technology partner. End customer not named." | The source names a delivery or technology partner. The partner is never shown as the end customer |
+| `withheld` | "Individual engineer contribution. Client identity withheld." | The source documents a PriFab engineer's role, but not the contracting route |
+
+Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. The visuals are labelled "Illustrative".
+
+## Status by study
+
+| Ref | Public title | Attribution | Role | Source-backed figures | Notes | Name approval |
+|---|---|---|---|---|---|---|
+| CS-01 | Property owner app for a UAE real estate developer | withheld | Senior Mobile Consultant | none | Descriptor narrows the field | Pending |
+| CS-02 | Multi-role rental management app | withheld | React Native Dev / Lead React Dev | 30% faster load | | Pending |
+| CS-03 | OTT video streaming app for Android | withheld | Android Developer | none | | Pending |
+| CS-04 | Food ordering app with multiple delivery modes | withheld | React Native Dev / Lead React Dev | none | | Pending |
+| CS-05 | Membership-based dining and rewards app | **partner** | React Native Developer | none | Partner is a software services company | Pending |
+| CS-06 | Appointment and patient management app | withheld | React Native Dev / Lead React Dev | none | | Pending |
+| CS-07 | Live order tracking for food delivery | withheld | React Native Developer | none | | Pending |
+| CS-08 | High-traffic fashion e-commerce app for a retail group | withheld | React Native Dev / Senior Mobile Consultant | none | | Pending |
+| CS-09 | Recovering performance on an enterprise analytics platform | withheld | Front-End Lead | ~40s → ~5s dashboard load | Lead homepage study | Pending |
+| CS-10 | AI shopping assistant with agentic purchasing | **partner** | Module Leader | none | Partner is a global technology services company | Pending |
+| CS-11 | AI-enabled fashion e-commerce storefront | **partner** | Front-End Developer | none | Same partner as CS-10 | Pending |
+| CS-12 | Simplified trade management dashboard for a pension fund | withheld | Front-End Developer | none | **Discontinued by the client after a change in priorities.** Shown as engineering work, not as a launched product | Pending |
+| CS-13 | Backend services for a B2C vehicle insurance platform | withheld | Backend Developer | none | | Pending |
+
+## Verification performed
+
+- Every number in `src/data/caseStudies.ts` was matched against the two source documents. Only 40s, 5s and 30% occur in the data, and all three are in the source.
+- Removed "through a dedicated engineering engagement", which is not in the source, from 10 studies.
+- Searched `src/`, `public/`, `dist/`, `docs/` and `.claude/` for all real customer, partner and project names. There were 0 matches.
+
+## How to publish a name after approval
+
+1. Record the written approval (who, when, scope) in the confidential register.
+2. Update `title`, `client`, `deliveryPartner` and `attribution` in `src/data/caseStudies.ts`. Change `attribution` to `direct` only if PriFab held the contract.
+3. If the slug changes, add a redirect from the old slug (`App.tsx` route plus `_redirects`).
+4. Use real screenshots only if the approval covers them.

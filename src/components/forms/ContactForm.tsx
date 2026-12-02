@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { isValidEmail, submitEnquiry } from '../../lib/enquiries';
 import { trackEvent } from '../../lib/analytics';
@@ -150,7 +151,7 @@ export default function ContactForm({ defaultService: requested = '' }: { defaul
       </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p id="contact-form-note" className="text-sm text-ink-500">
-          We use your details only to respond to this enquiry. See our <a href="/privacy-policy" className="underline underline-offset-2">privacy policy</a>.
+          We use your details only to respond to this enquiry. See our <Link to="/privacy-policy" className="underline underline-offset-2">privacy policy</Link>.
         </p>
         <button type="submit" className="btn-primary shrink-0" disabled={state === 'submitting'}>
           <Send aria-hidden="true" className="h-4 w-4" />
