@@ -128,8 +128,8 @@ export const PRIMARY_NAV: NavItem[] = [
         heading: 'Support and extend',
         links: [
           { label: 'Application maintenance and support', href: '/services/application-maintenance-support' },
-          { label: 'Engineering support', href: '/staff-augmentation', note: 'Individual engineers, workstreams or dedicated teams' },
-          { label: 'Hire a developer', href: '/hire-developers', note: 'React, Node.js, PHP, mobile and more' },
+          { label: 'Engineering support', href: '/staff-augmentation', note: 'Engineering capacity for your own team' },
+          { label: 'Hire a developer', href: '/hire-developers', note: 'Developers, dedicated teams or a project' },
         ],
       },
     ],

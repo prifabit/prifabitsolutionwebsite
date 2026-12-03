@@ -92,8 +92,8 @@ export default function StaffAugmentation() {
   return (
     <>
       <Seo
-        title="Engineering Support and Flexible Engagements"
-        description="Engineering support from PriFab: individual engineers in your team, delivery of a defined project or workstream, or a long-term dedicated development team."
+        title="Engineering Support and Staff Augmentation"
+        description="Add engineering capacity to your own team: PriFab engineers who work under your technical leadership, in your tools and to your priorities."
         path="/staff-augmentation"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -104,7 +104,7 @@ export default function StaffAugmentation() {
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            serviceType: 'IT staff augmentation and outsourcing',
+            serviceType: 'IT staff augmentation and engineering capacity',
             name: 'Engineering support and flexible engagements',
             provider: { '@type': 'Organization', name: 'PriFab IT Solutions', url: 'https://prifabit.com' },
             areaServed: ['GB', 'US', 'AE', 'EU', 'IN'],

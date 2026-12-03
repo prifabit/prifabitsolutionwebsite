@@ -149,7 +149,7 @@ export default function HireDeveloperForm({ engagement }: { engagement?: Engagem
     return (
       <SuccessPanel
         title="Thanks. We have your hiring request."
-        body="We will review it and reply by email, usually with a few questions about the role before we share profiles."
+        body="We will review it and reply by email, usually with a few questions about the role, and confirm what we can offer."
         onReset={() => {
           setFields(EMPTY);
           setSkills([]);

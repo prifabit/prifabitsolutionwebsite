@@ -28,7 +28,7 @@ export default function HireDevelopers() {
     <>
       <Seo
         title="Hire Developers and Dedicated Development Teams"
-        description="Hire developers through PriFab: individual developers, dedicated development teams or project-based engagement in React, Next.js, Node.js, PHP and more."
+        description="Hire individual developers or a dedicated development team, or give PriFab a defined project to deliver. Tell us the role, skills and timing you need."
         path={PATH}
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -64,12 +64,12 @@ export default function HireDevelopers() {
         ]}
         lede={
           <p>
-            Add experienced developers to your team, set up a dedicated development team, or give PriFab a defined project to deliver. Tell us the role, skills and timing, and we will come back with questions and suitable profiles.
+            Add developers to your team, set up a dedicated development team, or give PriFab a defined project to deliver. Tell us the role, skills and timing, and we will come back with questions and confirm what we can offer.
           </p>
         }
         aside={
           <div className="rounded border border-line bg-white p-6 shadow-panel sm:p-7">
-            <p className="text-sm font-semibold text-ink-900">Mid-level and senior developers working with</p>
+            <p className="text-sm font-semibold text-ink-900">Technologies you can ask for</p>
             <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
               {HIRE_TECHNOLOGIES.map((t) => (
                 <li key={t} className="chip">
@@ -77,6 +77,7 @@ export default function HireDevelopers() {
                 </li>
               ))}
             </ul>
+            <p className="mt-4 text-sm leading-relaxed text-ink-600">Availability depends on the role, seniority and start date. We confirm it with you before anything is agreed.</p>
             <div className="mt-6 border-t border-line pt-5">
               <ButtonLink to="#technologies" variant="arrow">
                 Technologies by type of work
@@ -144,8 +145,8 @@ export default function HireDevelopers() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Technologies"
-              title={<span id="technologies-h">Developers for the stacks we work with</span>}
-              intro="These are the core technologies in PriFab’s client work. If your stack is not listed, tell us what you use in the form."
+              title={<span id="technologies-h">Technologies you can request</span>}
+              intro="Tell us the technologies your product uses. After the discovery call we confirm whether we can provide developers with the experience you need, and when. If your stack is not listed, add it in the form."
             />
             <ButtonLink to="/technologies" variant="arrow" className="shrink-0 whitespace-nowrap">
               Full technology list
@@ -182,7 +183,7 @@ export default function HireDevelopers() {
               </li>
             ))}
           </ol>
-          <p className="mt-8 max-w-3xl text-ink-300">Start dates, rates and notice periods depend on the role and are agreed in writing for each engagement.</p>
+          <p className="mt-8 max-w-3xl text-ink-300">Availability, start dates, rates and notice periods depend on the role and are agreed in writing for each engagement.</p>
         </div>
       </section>
 
@@ -222,7 +223,7 @@ export default function HireDevelopers() {
               Not sure hiring is the right model?
             </h2>
             <p className="mt-3 leading-relaxed text-ink-600">
-              If you would rather hand over a whole application, see our custom software development service. To compare all engagement models, see engineering support, or book a consultation and we will talk it through.
+              If you would rather hand over a whole application, see our custom software development service. If you need extra engineering capacity inside your own team, see engineering support, or book a consultation and we will talk it through.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 md:col-span-5 md:justify-end">
@@ -247,12 +248,12 @@ export default function HireDevelopers() {
             <h2 id="enquiry-h" className="mt-4 font-display text-display-md">
               Tell us who you need
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-600">Share the role and we will reply by email with questions, then suitable profiles.</p>
+            <p className="mt-5 text-lg leading-relaxed text-ink-600">Share the role and we will reply by email with questions, then confirm what we can offer.</p>
             <h3 className="mt-8 text-sm font-semibold text-ink-900">What happens next</h3>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-[0.95rem] text-ink-600 marker:text-ink-500">
               <li>We review your request.</li>
               <li>We reply by email to arrange a discovery call.</li>
-              <li>We share profiles for you to interview.</li>
+              <li>Where we can match the role, we share profiles for you to interview.</li>
             </ol>
             <p className="mt-8 text-[0.95rem] text-ink-600">
               Prefer email? Write to{' '}
