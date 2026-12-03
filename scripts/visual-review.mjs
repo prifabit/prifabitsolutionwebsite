@@ -7,8 +7,8 @@
  *   CHROME_PATH=/path/to/chrome npm run visual-review
  *
  * Writes PNGs to screenshots/visual-review/ (override with VR_OUT):
- *   - Home, Services, Solutions, Products, About, Industries, Case studies,
- *     Contact, full page at 1440px (desktop), 768px (tablet) and 390px (mobile)
+ *   - Home, Services, Solutions, Products, About, Industries, Hire a
+ *     developer, Case studies, Contact, full page at 1440px (desktop), 768px (tablet) and 390px (mobile)
  *   - Hero slides 1-4 at each width
  *   - Desktop menus open (Services mega-menu, Solutions, Products, Company)
  *     at 1440px
@@ -32,6 +32,7 @@ const PAGES = [
   ['products', '/products'],
   ['about', '/about'],
   ['industries', '/industries'],
+  ['hire-developers', '/hire-developers'],
   ['case-studies', '/case-studies'],
   ['contact', '/contact'],
 ];

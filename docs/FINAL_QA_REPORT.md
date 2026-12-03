@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3, updated for V3.1 and V3.2)
+# PriFab website: final QA report (V3, updated for V3.1, V3.2 and the Hire a Developer addendum)
 
 Date: 3 December 2026.
 
@@ -19,6 +19,47 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.2 addendum: Hire a Developer (3 December 2026)
+
+Covers the new `/hire-developers` page, its navigation and its enquiry form. Status is unchanged: ready for staging validation, **not** for production. Nothing was deployed and no database, policy or migration was changed (`git diff` shows no change under `supabase/`).
+
+### Commands (all run on the final code unless stated)
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 1 warning (pre-existing, `AdminDashboard.tsx`) |
+| `npm run build` | Pass. New route chunk `HireDevelopers` 21.2 kB (7.0 kB gzip). Main JS 221.8 kB (72.3 kB gzip). Sitemap now 41 URLs |
+| `npm run test:db` | **30/30 pass** |
+| `npm run qa` (full) | 352 page checks at 8 widths (the new page included), **0 overflow**, 0 console errors, every page has one `h1`, 0 images without alt, 0 SEO issues, 62 links with 0 broken, 36 axe scans (the new page at both widths) with **0 violations**, **87/87 interactions pass** |
+| `npm run visual-review` | 54 screenshots, including `hire-developers` at 1440, 768 and 390 px; reviewed |
+| Name scan (all confidential names) | **0 files** |
+| Lighthouse `/hire-developers` (local preview) | Mobile 96/100/100/100 in all three runs, LCP 2.5 s, CLS 0. Desktop 100/100/100/100, LCP 0.6 s |
+
+The screenshot review found one layout issue after the full QA run: at 768 px the "Full technology list" link wrapped onto three lines beside the section intro. It was fixed with `whitespace-nowrap` (one class). After the fix the page was re-checked at all 8 widths (0 overflow) and with axe at 390 and 1440 px (0 violations), typecheck and lint were re-run, and `visual-review` was re-run. The full QA suite was not repeated for this one-class change.
+
+`smallTargets` (an informational count, not a pass/fail check) reports 11 on `/hire-developers` at 390 px: the 10 skill checkboxes are 16 px, but each sits inside a 44 px-tall label that toggles it, so the actual tap target is the label.
+
+### Tests added (16; none removed or weakened)
+
+- Book a consultation remains the only header CTA, and no Hire link appears in the header with menus closed
+- "Hire a developer" is in the Services mega-menu under "Support and extend" and is not a top-level item; the link opens the page
+- three engagement options with the requested names
+- all ten named technologies are shown
+- process, developer selection, onboarding, communication and delivery sections are present
+- no guarantee, certification, "within 24/48 hours", risk-free or replacement wording on the page
+- SEO title, 70–165 character description, canonical `https://prifabit.com/hire-developers`, `Service` structured data with three offers, and breadcrumbs
+- an engagement option CTA preselects the form
+- empty submit shows inline errors for every required field, linked with `aria-describedby`
+- all requested fields are present (role, skills, number of developers, experience, duration, expected start date, budget, contact details)
+- backend failure shows the error with the email fallback
+- success: the payload goes to the existing `contact_submissions` insert with `service = "hire-developers"`, status `new`, company, phone and every structured answer in the message
+- a submission within 2.5 s of load is dropped (bot signal)
+- the page is linked from the Services "Support and extend" group, the homepage (two places), the engineering support page and the footer
+- mobile: the accordion link opens the page with no horizontal overflow
+
+Two existing homepage CTAs now point to the new page (hero slide 4 and the third contact path). The existing test "all 8 slide CTAs resolve" covers the changed slide link and still passes.
 
 ## V3.2 results (3 December 2026)
 

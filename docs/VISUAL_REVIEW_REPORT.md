@@ -30,9 +30,13 @@ Scope: the V3.2 brief "Refinement & Final Polish". A refinement of V3.1, not a r
 5. **Products overview used shortened product names** ("Billing", "Admissions and fees"). They were corrected to the product names used elsewhere ("Billing Software", "Admission and Fees Management"), so no product is renamed.
 6. **Services cards were long and uneven.** They now show at most 3 deliverables and 4 technologies, and the actions line up at the bottom of each card.
 
-### Screenshot files (`screenshots/visual-review/`, 51 files)
+### Hire a Developer addendum
 
-- Home, Services, Solutions, Products, About, Industries, Case studies and Contact, full page at 1440, 768 and 390 px (24)
+New page `/hire-developers`, built from the existing components (`PageHero`, `SectionHeading`, `ButtonLink`, chips, the dark process band and the form styles), so it matches the rest of the site. Reviewed at 1440, 768 and 390 px. One issue found and fixed: at 768 px the "Full technology list" link wrapped onto three lines beside the section intro; it now stays on one line. The Services page shows the new offering as a panel under "Support and extend", and the Services mega-menu screenshot shows the new link.
+
+### Screenshot files (`screenshots/visual-review/`, 54 files since the Hire a Developer addendum; 51 before)
+
+- Home, Services, Solutions, Products, About, Industries, Hire a developer, Case studies and Contact, full page at 1440, 768 and 390 px (27)
 - Hero slides 1 to 4 at 1440, 768 and 390 px (12)
 - VanSales and Merchandising showcases and the Solutions sales and distribution section at each width (9)
 - Desktop menus open: Services, Solutions, Products, Company at 1440 px (4)

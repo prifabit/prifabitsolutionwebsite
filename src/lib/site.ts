@@ -103,7 +103,7 @@ export const PRIMARY_NAV: NavItem[] = [
     href: '/services',
     allLabel: 'All services',
     mega: true,
-    match: ['/services', '/staff-augmentation'],
+    match: ['/services', '/staff-augmentation', '/hire-developers'],
     groups: [
       {
         heading: 'Build software',
@@ -129,6 +129,7 @@ export const PRIMARY_NAV: NavItem[] = [
         links: [
           { label: 'Application maintenance and support', href: '/services/application-maintenance-support' },
           { label: 'Engineering support', href: '/staff-augmentation', note: 'Individual engineers, workstreams or dedicated teams' },
+          { label: 'Hire a developer', href: '/hire-developers', note: 'React, Node.js, PHP, mobile and more' },
         ],
       },
     ],

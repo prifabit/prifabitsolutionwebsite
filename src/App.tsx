@@ -24,6 +24,7 @@ const Contact = React.lazy(() => import('./pages/Contact'));
 const Admin = React.lazy(() => import('./pages/Admin'));
 const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const StaffAugmentation = React.lazy(() => import('./pages/StaffAugmentation'));
+const HireDevelopers = React.lazy(() => import('./pages/HireDevelopers'));
 const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
 const Terms = React.lazy(() => import('./pages/Terms'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
@@ -88,6 +89,7 @@ export function AppContent() {
                 <Route path="/services" element={<Services />} />
                 <Route path="/services/:slug" element={<ServiceDetail />} />
                 <Route path="/staff-augmentation" element={<StaffAugmentation />} />
+                <Route path="/hire-developers" element={<HireDevelopers />} />
                 <Route path="/solutions" element={<Solutions />} />
                 <Route path="/products" element={<Products />} />
                 <Route path="/industries" element={<Industries />} />

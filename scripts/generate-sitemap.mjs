@@ -21,6 +21,7 @@ const pages = [
   ['/solutions', '0.8', 'monthly'],
   ['/products', '0.8', 'monthly'],
   ['/staff-augmentation', '0.8', 'monthly'],
+  ['/hire-developers', '0.8', 'monthly'],
   ['/case-studies', '0.9', 'monthly'],
   ['/about', '0.7', 'monthly'],
   ['/industries', '0.7', 'monthly'],

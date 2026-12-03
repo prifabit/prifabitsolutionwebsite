@@ -2,6 +2,22 @@
 
 What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.md`. Git: `git diff 58f5952..HEAD` shows the full change set.
 
+## 000a. V3.2 addendum: Hire a Developer (3 December 2026)
+
+Added at the owner's request as an incremental change: a "Hire a Developer" service offering. Nothing was redesigned; every existing page, route, form, the logo configuration and the header CTA are unchanged.
+
+| Area | Change |
+|---|---|
+| New page | `/hire-developers` (`src/pages/HireDevelopers.tsx`, content in `src/data/hireDevelopers.ts`): hero with the ten named technologies; three engagement options (Hire Individual Developers, Dedicated Development Teams, Project-Based Engagement); technologies grouped by type of work; a six-step engagement process; developer selection, onboarding, communication and delivery approach; a "Not sure hiring is the right model?" row; the enquiry form |
+| Enquiry form | `src/components/forms/HireDeveloperForm.tsx`. Fields: engagement option, role, skills (checkboxes for the ten technologies plus free text), number of developers, experience, duration, expected start date, budget, details, name, business email, company, phone. Same validation pattern, honeypot and 2.5 s timing check as the existing forms. Submits through the existing `submitEnquiry` into `contact_submissions` with `service = "hire-developers"`; the answers are written into `message`, as the staff augmentation form does. Engagement option CTAs preselect the form (`?engagement=individual|team|project`) |
+| Database and security | **No change.** No new table, column, constraint, policy or migration. The insert uses the existing anon INSERT policy and existing checks (field lengths, email format, rate limits) |
+| Navigation | Services mega-menu, "Support and extend": "Hire a developer". The mobile accordion picks it up from the same data. The Services top-level item is highlighted on the new page. Not added to the header top level; Book a consultation stays the header CTA |
+| Links | Services page (panel under "Support and extend"; the 10 principal service cards are unchanged), homepage hero slide 4 primary button and the third contact path card, the engineering support page (Roles section), the footer Services column |
+| SEO | Title "Hire Developers and Dedicated Development Teams \| PriFab IT Solutions", a 152-character description, canonical `https://prifabit.com/hire-developers`, breadcrumbs, and `Service` structured data with an offer catalogue of the three options. Added to `scripts/generate-sitemap.mjs` |
+| QA | 16 tests added (see the QA report). `/hire-developers` added to the key pages (screenshots and axe scans) and to `visual-review` |
+
+Owner decisions recorded, not taken: the overlap between `/staff-augmentation` and `/hire-developers` (register I9) and the homepage link wording (I8). New claims are logged in register section I.
+
 ## 000. V3.2: refinement and final polish (3 December 2026)
 
 This pass followed the V3.2 brief. It refines V3.1; it is not a redesign. Routing, page structure, Supabase, admin authentication, the migration files, RLS work, enquiry controls, blog sanitisation and analytics are unchanged. Product names are unchanged. Results and screenshots: `FINAL_QA_REPORT.md` (V3.2 results) and `VISUAL_REVIEW_REPORT.md` (V3.2 section).

@@ -25,7 +25,7 @@ const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies
 
 const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
-const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/staff-augmentation', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
+const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/staff-augmentation', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
 
 const launch = { args: ['--no-sandbox'] };
@@ -620,6 +620,150 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   test('Mobile: accordion expands a section and its links navigate', collapsed && expanded && page.url().endsWith('/services/mobile-app-development') && (await page.locator('#mobile-menu').count()) === 0, { collapsed, expanded, url: page.url() });
   const logo = await page.getAttribute('header [data-brand-logo]', 'data-brand-logo');
   test('Mobile: brand slot present', ['asset', 'wordmark'].includes(logo || ''), logo);
+  await ctx.close();
+}
+// 7. Hire a Developer (/hire-developers): page, navigation, links and enquiry form
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  let captured = null;
+  let mode = 'fail';
+  await page.route('**/rest/v1/contact_submissions**', async (route) => {
+    captured = route.request().postDataJSON();
+    if (mode === 'ok') await route.fulfill({ status: 201, body: '' });
+    else await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'simulated failure' }) });
+  });
+
+  // Navigation: in the Services mega-menu under "Support and extend", not a top-level header item.
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  // With the menus closed, the only header CTA is Book a consultation and no Hire link is visible in the header.
+  const headerCtas = await page.$$eval('header a.btn-primary', (as) => as.map((a) => [a.textContent?.trim(), a.getAttribute('href')]));
+  const headerHire = await page.locator('header a[href="/hire-developers"]').count();
+  test('Hire: Book a consultation remains the only header CTA', headerCtas.length === 1 && headerCtas[0][0] === 'Book a consultation' && headerCtas[0][1] === '/contact?service=consultation' && headerHire === 0, { headerCtas, headerHire });
+  await page.click('header button[aria-controls=services-menu]');
+  const inSupportGroup = await page.evaluate(() => {
+    const link = document.querySelector('#services-menu a[href="/hire-developers"]');
+    const group = link?.closest('ul')?.parentElement;
+    return Boolean(link) && /Support and extend/.test(group?.querySelector('p')?.textContent || '') && /Hire a developer/.test(link?.textContent || '');
+  });
+  const topLevel = await page.$$eval('header nav[aria-label="Main"] > ul > li > a, header nav[aria-label="Main"] > ul > li > button', (els) => els.map((e) => e.textContent?.trim()));
+  test('Hire: in Services mega-menu under Support and extend, not a top-level header item', inSupportGroup && !topLevel.some((t) => /hire/i.test(t || '')), { inSupportGroup, topLevel });
+  await page.click('#services-menu a[href="/hire-developers"]');
+  await page.waitForURL('**/hire-developers');
+  await page.waitForSelector('#options article', { timeout: 5000 }).catch(() => {});
+  test('Hire: mega-menu link opens the page', (await page.locator('h1').count()) === 1 && /Hire developers/.test((await page.locator('h1').textContent()) || ''));
+
+  // Page content.
+  const options = await page.$$eval('#options article h3', (hs) => hs.map((h) => h.textContent?.trim()));
+  test('Hire: three engagement options', JSON.stringify(options) === JSON.stringify(['Hire Individual Developers', 'Dedicated Development Teams', 'Project-Based Engagement']), options);
+  const techText = (await page.locator('#technologies').textContent()) || '';
+  const TECH = ['React', 'Next.js', 'Node.js', 'NestJS', 'Angular', 'Vue.js', 'React Native', 'PHP', 'Laravel', 'PostgreSQL'];
+  test('Hire: all ten named technologies shown', TECH.every((t) => techText.includes(t)), TECH.filter((t) => !techText.includes(t)));
+  const sections = await page.evaluate(() => ['process', 'enquiry', 'options', 'technologies'].every((id) => document.getElementById(id)) && /Developer selection/.test(document.body.textContent || '') && /Onboarding/.test(document.body.textContent || '') && /Communication/.test(document.body.textContent || '') && /Delivery approach/.test(document.body.textContent || ''));
+  test('Hire: process, selection, onboarding, communication and delivery sections present', sections);
+  const banned = (await page.locator('main').textContent())?.match(/guarantee|certified|within (24|48) hours|risk-free|replacement/gi) || [];
+  test('Hire: no guarantee, certification or replacement claims', banned.length === 0, banned);
+
+  // SEO.
+  const seo = await page.evaluate(() => ({
+    title: document.title,
+    canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'),
+    description: document.querySelector('meta[name=description]')?.getAttribute('content') || '',
+    ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent || ''),
+  }));
+  let service = null;
+  try { service = seo.ld.map((t) => JSON.parse(t)).find((j) => j['@type'] === 'Service'); } catch { service = null; }
+  test('Hire: SEO title, description, canonical and Service structured data', /Hire Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
+
+  // Engagement option CTA preselects the form.
+  await page.click('#team a:has-text("Request a dedicated team")');
+  await page.waitForTimeout(400);
+  test('Hire: engagement option CTA preselects the form', page.url().includes('engagement=team') && (await page.inputValue('#hd-engagement')) === 'Dedicated development team');
+
+  // Form validation.
+  await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+  const form = page.locator('form[aria-label="Hire a developer enquiry"]');
+  await form.locator('button[type=submit]').click();
+  const errIds = await page.$$eval('form[aria-label="Hire a developer enquiry"] .field-error', (es) => es.map((e) => e.id));
+  const roleDesc = await page.getAttribute('#hd-role', 'aria-describedby');
+  test('Hire form: empty submit shows inline errors for every required field', ['hd-engagement-err', 'hd-role-err', 'hd-skills-err', 'hd-headcount-err', 'hd-experience-err', 'hd-duration-err', 'hd-name-err', 'hd-email-err', 'hd-company-err'].every((id) => errIds.includes(id)) && roleDesc === 'hd-role-err', errIds);
+  const fields = ['engagement', 'role', 'skills', 'headcount', 'experience', 'duration', 'startDate', 'budget', 'name', 'email', 'company', 'phone'];
+  const present = await page.evaluate((names) => names.filter((n) => document.querySelector(`form[aria-label="Hire a developer enquiry"] [name="${n}"]`)), fields);
+  test('Hire form: role, skills, number, experience, duration, start date, budget and contact fields present', present.length === fields.length, fields.filter((f) => !present.includes(f)));
+
+  // Fill and submit: backend failure, then success with the structured payload.
+  await page.selectOption('#hd-engagement', 'Individual developers');
+  await page.selectOption('#hd-role', 'Full stack developer');
+  await form.locator('label:has-text("React") >> nth=0').click();
+  await form.locator('label:has-text("Node.js")').click();
+  await page.fill('#hd-otherSkills', 'TypeScript');
+  await page.selectOption('#hd-headcount', '2–3');
+  await page.selectOption('#hd-experience', 'Senior');
+  await page.selectOption('#hd-duration', '6–12 months');
+  await page.fill('#hd-startDate', '2027-02-01');
+  await page.fill('#hd-budget', 'To be discussed');
+  await page.fill('#hd-name', 'QA Person');
+  await page.fill('#hd-email', 'qa@example.com');
+  await page.fill('#hd-company', 'QA Company');
+  await page.fill('#hd-phone', '+44 20 0000 0000');
+  await page.waitForTimeout(2600);
+  await form.locator('button[type=submit]').click();
+  await page.waitForSelector('[role=alert]', { timeout: 5000 }).catch(() => {});
+  const alertText = (await page.locator('[role=alert]').first().textContent().catch(() => '')) || '';
+  test('Hire form: backend failure shows error with email fallback', /could not send/i.test(alertText) && (await page.locator('[role=alert] a[href^="mailto:"]').count()) > 0, alertText.slice(0, 100));
+  mode = 'ok';
+  await form.locator('button[type=submit]').click();
+  await page.waitForSelector('text=We have your hiring request', { timeout: 5000 }).catch(() => {});
+  const msg = captured?.message || '';
+  test(
+    'Hire form: success, stored through the existing enquiry table with structured details',
+    (await page.locator('text=We have your hiring request').count()) > 0 &&
+      captured?.service === 'hire-developers' && captured?.status === 'new' && captured?.phone === '+44 20 0000 0000' && captured?.company === 'QA Company' &&
+      /Engagement option: Individual developers/.test(msg) && /Role: Full stack developer/.test(msg) && /Skills: React, Node\.js, TypeScript/.test(msg) &&
+      /Number of developers: 2–3/.test(msg) && /Experience: Senior/.test(msg) && /Duration: 6–12 months/.test(msg) && /Expected start date: 2027-02-01/.test(msg) && /Budget: To be discussed/.test(msg),
+    { service: captured?.service, message: msg.slice(0, 300) },
+  );
+
+  // Bot signal: submitted within 2.5 s of load is dropped.
+  captured = null;
+  await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+  await page.selectOption('#hd-engagement', 'Not sure yet');
+  await page.selectOption('#hd-role', 'Other');
+  await page.fill('#hd-otherSkills', 'Anything');
+  await page.selectOption('#hd-headcount', '1');
+  await page.selectOption('#hd-experience', 'Not sure yet');
+  await page.selectOption('#hd-duration', 'Not sure yet');
+  await page.fill('#hd-name', 'Bot');
+  await page.fill('#hd-email', 'bot@example.com');
+  await page.fill('#hd-company', 'Bot Co');
+  await page.locator('form[aria-label="Hire a developer enquiry"] button[type=submit]').click();
+  await page.waitForTimeout(800);
+  test('Hire form: submission within 2.5s of load is dropped (bot signal)', captured === null);
+
+  // Links from Services, the homepage and the engineering support page.
+  await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
+  const servicesLink = await page.locator('#support a[href="/hire-developers"]').count();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const homeLinks = await page.locator('main a[href="/hire-developers"]').count();
+  await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
+  const staffLink = await page.locator('main a[href="/hire-developers"]').count();
+  const footerLink = await page.locator('footer a[href="/hire-developers"]').count();
+  test('Hire: linked from Services (Support and extend), homepage, engineering support page and footer', servicesLink >= 1 && homeLinks >= 2 && staffLink >= 1 && footerLink === 1, { servicesLink, homeLinks, staffLink, footerLink });
+  await ctx.close();
+}
+{
+  // Mobile: the page and the menu entry.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.click('button[aria-controls=mobile-menu]');
+  await page.click('#mobile-menu button[aria-controls=m-services]');
+  await page.click('#m-services a[href="/hire-developers"]');
+  await page.waitForTimeout(300);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  test('Hire (mobile): menu link opens the page with no horizontal overflow', page.url().endsWith('/hire-developers') && overflow <= 0 && (await page.locator('h1').count()) === 1, { overflow });
   await ctx.close();
 }
 await browser.close();

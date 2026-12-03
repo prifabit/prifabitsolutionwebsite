@@ -13,6 +13,7 @@ const columns = [
       { label: 'Enterprise software', href: '/services/enterprise-application-development' },
       { label: 'AI and data solutions', href: '/services/ai-and-machine-learning' },
       { label: 'Engineering support', href: '/staff-augmentation' },
+      { label: 'Hire a developer', href: '/hire-developers' },
       { label: 'All services', href: '/services' },
     ],
   },

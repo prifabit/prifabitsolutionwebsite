@@ -187,7 +187,12 @@ export default function StaffAugmentation() {
       {/* Roles */}
       <section className="section border-t border-line bg-paper">
         <div className="shell">
-          <SectionHeading eyebrow="Roles" title="Engineers you can add to your team" intro="Mid-level and senior engineers. Tell us the skills and seniority you need and we will share relevant profiles." />
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading eyebrow="Roles" title="Engineers you can add to your team" intro="Mid-level and senior engineers. Tell us the skills and seniority you need and we will share relevant profiles." />
+            <ButtonLink to="/hire-developers" variant="arrow" track="staff-roles">
+              Hire a developer
+            </ButtonLink>
+          </div>
           <dl className="mt-12 grid border-t border-ink-900/15 md:grid-cols-2 md:gap-x-12">
             {roles.map((r) => (
               <div key={r.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">

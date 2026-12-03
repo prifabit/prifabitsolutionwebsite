@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
@@ -66,6 +67,23 @@ export default function Services() {
                 <ServiceCard key={s.slug} service={s} />
               ))}
             </div>
+            {g.key === 'support' && (
+              <div id="hire-a-developer" className="mt-6 flex scroll-mt-28 flex-col gap-5 rounded border border-line bg-white p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
+                <div className="max-w-2xl">
+                  <h3 className="text-xl font-semibold leading-snug text-ink-900">
+                    <Link to="/hire-developers" className="hover:text-brand-700">
+                      Hire a Developer
+                    </Link>
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-ink-600">
+                    Individual developers for your team, a dedicated development team, or a project-based engagement, in React, Node.js, PHP, React Native and more.
+                  </p>
+                </div>
+                <ButtonLink to="/hire-developers" variant="secondary" track="services-hire" className="shrink-0">
+                  See hiring options
+                </ButtonLink>
+              </div>
+            )}
           </div>
         </section>
       ))}

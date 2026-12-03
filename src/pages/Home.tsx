@@ -61,7 +61,7 @@ const slides: HeroSlide[] = [
     eyebrow: 'Flexible engineering and outsourcing',
     title: 'Extra engineering capacity, on terms that fit the work',
     body: 'Individual engineers in your team, a defined project or workstream, or a long-term dedicated team.',
-    primary: { label: 'Request engineers', to: '/contact?service=staff-augmentation' },
+    primary: { label: 'Hire a developer', to: '/hire-developers' },
     secondary: { label: 'Compare engagement models', to: '/staff-augmentation#models' },
     visual: <CollaborationVisual />,
   },
@@ -529,7 +529,7 @@ export default function Home() {
             {[
               { title: 'Build or modernise software', body: 'A new application, a platform, or changes to a system you already run.', label: CTAS.softwareProject.label, to: CTAS.softwareProject.href },
               { title: 'See a PriFab product', body: 'A walkthrough of VanSales for field sales, or ask about the Merchandising Solution and our other products.', label: CTAS.vansalesDemo.label, to: CTAS.vansalesDemo.href },
-              { title: 'Add engineers to your team', body: 'Developers, QA or a small team working inside your process.', label: 'Discuss engineering support', to: '/contact?service=staff-augmentation' },
+              { title: 'Add developers to your team', body: 'Individual developers, a dedicated team or a defined project, working with your process.', label: 'Hire a developer', to: '/hire-developers' },
             ].map((p) => (
               <div key={p.title} className="flex flex-col bg-ink-900 p-7">
                 <h3 className="text-xl font-semibold text-white">{p.title}</h3>
