@@ -1,6 +1,6 @@
-# Cookie and tracking audit (V3.2.2)
+# Cookie and tracking audit (V3.2.2, updated for V3.2.3)
 
-Date: 3 December 2026. Covers the V3.2.2 code. **Nothing has been deployed.** This is a technical record, not legal advice; the legal review items are in section 8.
+Date: 3 December 2026. Covers the V3.2.2 code, with the V3.2.3 changes in section 9. **Nothing has been deployed.** This is a technical record, not legal advice; the legal review items are in section 8. **Legal review is still pending.** No claim of legal compliance is made.
 
 ## 1. What the site did before V3.2.2
 
@@ -40,7 +40,7 @@ This is Consent Mode's **basic** implementation: Google's script is not loaded a
 
 1. **At startup, before any Google code:** `gtag('consent', 'default', { analytics_storage, ad_storage, ad_user_data, ad_personalization: 'denied' })` is queued in `window.dataLayer`, and GA's opt-out flag `window['ga-disable-<ID>']` is set to `true`. Nothing is requested from Google.
 2. **When analytics is allowed:** the flag is cleared and `gtag('consent', 'update', { analytics_storage: 'granted' })` is queued. Then react-ga4 is imported and loads `https://www.googletagmanager.com/gtag/js?id=<ID>`, queuing `js` and `config` with `send_page_view: false`. One page view is sent for the current page. The advertising signals are never updated, so they stay `denied`.
-3. **On later route changes:** the router sends one page view per route. Page views are de-duplicated, so granting consent on a page and the router's own call for that page never count it twice. A second initialisation is impossible (one loader promise).
+3. **On later route changes:** the router sends one page view per route. Page views are de-duplicated, so granting consent on a page and the router's own call for that page never count it twice. A second initialisation is impossible (one loader promise). *V3.2.3:* every consent decision now carries a sequence number, and a download of react-ga4 that finishes after a later decision is ignored (section 9).
 4. **When analytics is refused:** nothing from Google is loaded on any page, now or on later visits.
 5. **When analytics is withdrawn:** the opt-out flag is set, `gtag('consent', 'update', { analytics_storage: 'denied' })` is queued, `_ga`, `_ga_*`, `_gid` and `_gat*` cookies are deleted for the host and its parent domains, and every later page view or event is dropped before it reaches gtag. gtag.js already in memory stays loaded until the next page load (a script cannot be unloaded) but sends nothing; the next page load does not request it.
 
@@ -220,3 +220,87 @@ These are listed as J1–J12 in `CONTENT_VERIFICATION_REGISTER.md`. Summary:
 6. **J8:** the Google Analytics data processing terms accepted in the GA4 admin, and international transfer wording in the Privacy Policy.
 7. **J9:** Supabase (the database host) receives the visitor's IP address when the blog, careers and enquiry forms call it. That is needed for the service, so no consent is involved. The Privacy Policy names Supabase; legal review should confirm the processor wording and the transfer basis.
 8. **J10:** no claim of legal compliance is made anywhere on the site. Keep it that way until the review is complete.
+
+## 9. V3.2.3 update
+
+### Edge cases fixed
+
+**A. Withdrawal while react-ga4 is still downloading.** In V3.2.2, if the visitor accepted analytics and then withdrew before the react-ga4 chunk had arrived (a slow connection, or a quick change of mind), the pending download could still initialise GA4 and send a page view after the withdrawal. V3.2.3 numbers each consent decision. When the download finishes, GA4 is initialised only if no later decision has been made and analytics is still allowed. So after a withdrawal during the download:
+- GA4 is not initialised and the Google script is not added
+- the opt-out flag stays on
+- no page view or event is sent
+- the pending download cannot override the later decision
+
+**B. Re-consent on the same page.** After a withdrawal, allowing analytics again on the same page:
+- resumes measurement
+- counts the current page exactly once
+- does not initialise GA4 a second time (the loaded library is reused)
+
+Saving an unchanged choice does not add a page view.
+
+### Tests added (QA section 8, deterministic)
+
+The react-ga4 chunk is held back by the test until the test releases it, so "withdraw before the download finishes" happens every time rather than by chance. No real Google request is made: gtag.js is the QA stand-in. The new checks:
+
+1. First visit loads neither react-ga4 nor gtag.js.
+2. After Accept all, react-ga4 is requested and nothing is configured or sent while it downloads.
+3. and 4. Withdrawing before it resolves stops initialisation: no Google script, the opt-out flag stays on and nothing is sent.
+5. Withdrawing after load stops measurement.
+6. Navigating while denied sends nothing.
+7. and 8. Re-enabling on the same page sends exactly one page view, with no second initialisation.
+9. After renewed consent, each route change sends exactly one page view.
+10. The advertising signals stay denied throughout.
+
+There are also three extra checks:
+- allowing analytics after the cancelled start works
+- saving an unchanged choice adds no page view
+- accept, withdraw and accept again during the download initialises GA4 once and counts the page once
+
+**Proof that the tests detect the bug:** the same test file was run against a V3.2.2 build. It scored 50 of 56. The 6 failures were:
+- five consent edge checks (3 and 4, 6, 7 and 8, the unchanged-choice check, and 9)
+- the path guard check, which is also new in V3.2.3 (see the remediation report, section 3)
+
+On V3.2.2, withdrawing during the download still initialised GA4: `js` and `config` were queued after the withdrawal. Re-consent then sent no page view for the current page. On V3.2.3 the section scores 56 of 56. Evidence: `qa-consent-on-v322.txt`, `qa-consent-on-v322-failures.txt` and `qa-consent.txt`.
+
+### Storage and requests (re-audited)
+
+`scripts/route-storage-audit.mjs` (new, in the repository) repeats the V3.2.2 route audit on all 42 sitemap routes. It adds a fourth state: accepted, then withdrawn, then every route visited. Results are in section 9a of the V3.2.3 evidence (`route-audit.json`). The same limitation applies: Google's real script cannot be loaded here, so cookie names and lifetimes from Google are not represented.
+
+### GA4 enhanced measurement: possible duplicate page views (owner or staging action)
+
+GA4 web data streams have "Enhanced measurement" switched on by default. One of its options, **"Page changes based on browser history events"**, makes gtag.js send its own page view whenever a single-page app changes the URL. This site already sends exactly one page view per route itself. If that option is on, GA4 may count each navigation twice.
+
+**Action:** in GA4, go to Admin → Data streams → (the web stream) → Enhanced measurement → Page views → Show advanced settings. Turn off "Page changes based on browser history events". Then confirm in DebugView on staging that one navigation gives one page view. This is a GA4 property setting, not code, and it cannot be checked from this repository. Register item J11.
+
+After withdrawal, the opt-out flag should also stop enhanced-measurement hits (scrolls, outbound clicks and similar). Confirm this on staging (step 7 below).
+
+### Staging checklist for the real GA4 script (replaces section 3's list)
+
+Use the real measurement ID on a staging deployment. Use a clean browser profile, DevTools open, Network "Preserve log" ticked. Write down what you observe. **Do not copy cookie names or lifetimes from documentation or from this audit into the Cookie Policy; use only what staging shows.**
+
+1. **First visit.** Expect:
+   - no request to `googletagmanager.com` or `google-analytics.com`
+   - no cookie
+   - `dataLayer` holds only the consent default (all four signals `denied`)
+2. **Accept all.** Expect:
+   - one `gtag/js` request
+   - `/g/collect` requests carrying the consent state for analytics granted and ads denied (the `gcs` parameter; record the value seen)
+   
+   In Application → Cookies, record every cookie that appears: its exact name, domain, path and expiry date. These go into the Cookie Policy table (register J6).
+3. **Navigate** to three pages. Expect exactly one `page_view` per navigation in the Network tab and in GA4 DebugView. If there are two, see the enhanced measurement action above.
+4. **Withdraw while loading.** In a new profile, throttle the network to "Slow 3G", click Accept all and immediately open Cookie settings and switch analytics off. Expect:
+   - no `gtag/js` request after the withdrawal, or if it was already in flight, no `/g/collect` request at all
+   - no Google cookie
+5. **Withdraw after load.** Expect:
+   - the Google cookies recorded in step 2 are deleted
+   - no further `/g/collect` requests while you browse
+   - the next page load does not request `gtag/js`
+6. **Re-consent on the same page.** Switch analytics back on without reloading. Expect exactly one `page_view` for the current page and no second `gtag/js` request.
+7. **Enhanced measurement after withdrawal.** With analytics withdrawn, scroll to the bottom of a long page and click an outbound link (for example the LinkedIn link in the footer). Expect no `/g/collect` request.
+8. **Reject optional** in a new profile. Expect no Google request on any page, including after reloads.
+9. **Cookie lifetimes.** After step 2, check that the recorded expiry dates match what the Cookie Policy says. If GA4 settings (for example a changed cookie expiration in the data stream's tag settings) make them differ, update the policy, not the observation.
+
+### Unchanged
+- The banner, the preferences dialog and the categories (Strictly necessary, Analytics, Marketing "Not used") are unchanged in design and wording.
+- The Cookie Policy and Privacy Policy text are unchanged. They are still drafts for legal review (J5).
+

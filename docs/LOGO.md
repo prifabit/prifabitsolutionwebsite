@@ -26,7 +26,10 @@ it does not move anything else on the page.
 
 1. **SVG (preferred).** A clean vector file with a transparent background and
    a tight `viewBox` (no large empty margin). Outline any text in the logo, or
-   embed the font, so it renders the same on every device.
+   embed the font, so it renders the same on every device. The file must be
+   self-contained: browsers do not load images or fonts that an SVG links to
+   from outside itself when the SVG is shown as an image, so such parts would
+   be blank.
 2. **Transparent PNG fallback.** Two sizes:
    - 1x: about 80 px tall
    - 2x: about 160 px tall, for retina screens
@@ -126,3 +129,23 @@ because there is no dark version.
 - Do not set a fixed width on the logo. The height is fixed and the width is
   calculated from the proportions in `brand.ts`.
 - Do not generate or redraw a logo. Use the files supplied by PriFab.
+
+## Readiness check (V3.2.3)
+
+No logo was generated, redrawn or added to the repository. The site still shows the text wordmark. To confirm the slots are ready for the official files, a **temporary copy** of the V3.2.3 code was configured with:
+- `light`: an SVG plus PNG 1x/2x, all made only from the existing `prifab-logo@2x.png` (the SVG simply embeds that PNG)
+- `dark`: a PNG 1x/2x
+- `schemaLogo`: a test URL
+
+The copy was built and checked at 360, 390, 768, 1440 and 1920 px. **31/31 checks passed.** The copy was then deleted. Evidence: `logo-check.txt` and `logo-check/` in the V3.2.3 evidence folder.
+
+The checks confirmed:
+- **Header:** renders `<picture>` with the SVG source and the PNG 1x/2x fallback. The browser chose the SVG. The `width` and `height` attributes come from the configuration. The rendered logo keeps the artwork's proportions (237:66, within 2%) at every width. The header height is identical to the wordmark build.
+- **Footer:** uses the dark variant, with no white plate, and keeps its proportions.
+- **Admin sign-in:** shows the configured logo, with proportions kept.
+- **Structured data:** the Organization logo in the structured data follows `BRAND.schemaLogo`.
+
+The white-plate fallback (light logo only, no dark variant) and the PNG-only restore were checked in V3.2 (`FINAL_QA_REPORT.md`, "Logo restore check").
+
+**What is still needed from PriFab:** the official files listed under "Files to ask for". The existing 237 × 66 PNG is not a high-resolution master. Do not enlarge it or present it as one.
+
