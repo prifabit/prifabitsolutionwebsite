@@ -16,11 +16,17 @@ jobs:
       - name: 🔧 Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Node 22: the version V3.2.4 was built and tested on (Node 20 reached
+          # end of life in April 2026; React Router 7 needs Node 20 or later).
+          node-version: '22'
           cache: 'npm'
 
       - name: 📦 Install dependencies
         run: npm ci
+
+      # V3.2.4: stop the deploy if the code does not type-check or lint.
+      - name: 🔎 Type-check and lint
+        run: npm run typecheck && npm run lint
 
       - name: 🏗️ Build Project (Injecting Secrets)
         run: npm run build

@@ -2,6 +2,12 @@
   command = "npm ci --include=dev && npm run build"
   publish = "dist"
 
+# Node 22 is the version the V3.2.4 release was built and tested on.
+# React Router 7 needs Node 20 or later (Node 20 reached end of life in
+# April 2026).
+[build.environment]
+  NODE_VERSION = "22"
+
 # "/" is the prerendered homepage (index.html); every other route gets the
 # SPA shell (app.html). Existing files are served first.
 [[redirects]]
