@@ -2,6 +2,24 @@
 
 What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.md`. Git: `git diff 58f5952..HEAD` shows the full change set.
 
+## 00. V3.1: visual refinement, content quality and design (3 December 2026)
+
+This pass followed the V3.1 brief. It is a refinement, not a redesign. Routing, Supabase, admin authentication, the migration files, RLS work, enquiry controls, blog sanitisation and analytics are unchanged. Full detail, the screenshot review and the acceptance criteria are in `VISUAL_REVIEW_REPORT.md`.
+
+| Area | Before (checked in source) | After |
+|---|---|---|
+| Homepage H1 | 14 px company line; the slide `h2` acted as the headline | Visible `display-xl` H1 beside the carousel: "Custom software and digital solutions for growing businesses". It does not change with the slides |
+| Hero slides | Software first slide did not explain PriFab; similar visuals | Four distinct headlines, CTAs and schematic visuals; picker in a four-cell grid |
+| Services | Three separate cards for outsourcing, staff augmentation and dedicated teams | One principal service, "Engineering Support and Flexible Engagements", with three models. 10 principal cards with deliverables, technologies and specific CTAs. Former services remain as child pages (no URL removed) |
+| Solutions | Seven text blocks in one layout | Overview grid with icons, a featured sales and distribution section linked to both lead products, then a consistent problem → help → outcomes → work → CTA layout |
+| Products | Text and feature lists | VanSales and Merchandising Solution showcases with illustrative interfaces, problem, audience, grouped capabilities, workflow, value and demo CTAs; secondary product grid |
+| Process | Seven narrow columns | 4 + 3 grid with the seven owner-named stages and a CTA cell |
+| Skill | §5 required "dedicated" wording everywhere | Rewritten positioning and terminology rules; new H1, grid, icon, mock-up, Products and Solutions rules |
+| Fonts | Google Fonts stylesheet (render-blocking) | Self-hosted `@fontsource/ibm-plex-sans`; CSP tightened to `font-src 'self'` |
+| QA | No test for H1 prominence or service consolidation | New tests: visible H1 ≥ 36 px outside the carousel; distinct slide `h2`s; seven stages; 10 principal services with the three models inside engineering support; solution overview and product links; product showcase structure. `npm run visual-review` added |
+
+Owner decisions recorded, not taken: product name (VanSales / Elite VanSales / VanSales AI, register D4), Cloud and Application Modernisation as a principal service (C3), real product screenshots (D7).
+
 ## 0. V3: independent audit fixes and repositioning (3 December 2026)
 
 ### Corrections to earlier reports

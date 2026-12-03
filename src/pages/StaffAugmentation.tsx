@@ -58,10 +58,32 @@ const collaboration = [
   { label: 'Continuity', value: 'Documented handovers and notice periods agreed upfront' },
 ];
 
+// The three engagement models within "Engineering support and flexible engagements".
 const models = [
-  { name: 'Dedicated developer', fit: 'You have a team and a lead. You need one or more extra engineers with specific skills.', control: 'You direct the work day to day.' },
-  { name: 'Dedicated team', fit: 'You need a stable group of engineers, QA and possibly a delivery lead working on one product.', control: 'Shared: your product owner sets priorities, a delivery lead runs the team.' },
-  { name: 'Project-based', fit: 'You have a defined scope and want an agreed outcome, timeline and budget.', control: 'PriFab plans and delivers against milestones.' },
+  {
+    id: 'individual',
+    name: 'Individual engineering support',
+    summary: 'One or more experienced engineers join your team and work in your tools, sprints and code review.',
+    fit: 'You have product direction and technical leadership, and need specific skills or more capacity.',
+    control: 'You direct the work day to day.',
+    cta: { label: 'Request engineers', to: '#hire' },
+  },
+  {
+    id: 'workstream',
+    name: 'Project or workstream delivery',
+    summary: 'PriFab takes responsibility for a defined project or workstream, such as a product module, QA or maintenance.',
+    fit: 'The scope is clear and you want an agreed outcome, timeline and reporting.',
+    control: 'PriFab plans and delivers against agreed milestones.',
+    cta: { label: 'How workstream delivery works', to: '/services/it-outsourcing' },
+  },
+  {
+    id: 'dedicated-team',
+    name: 'Long-term dedicated development team',
+    summary: 'A stable team of engineers, with QA and a delivery lead where needed, working on your product over the long term.',
+    fit: 'You have an ongoing roadmap and want continuity rather than short engagements.',
+    control: 'Shared: your product owner sets priorities, a delivery lead runs the team.',
+    cta: { label: 'How dedicated teams work', to: '/services/dedicated-development-teams' },
+  },
 ];
 
 export default function StaffAugmentation() {
@@ -70,20 +92,20 @@ export default function StaffAugmentation() {
   return (
     <>
       <Seo
-        title="Engineering Support and Staff Augmentation"
-        description="Add React, Node.js, React Native, Python, DevOps and QA engineers who work as part of your team, in your tools and under your technical leadership."
+        title="Engineering Support and Flexible Engagements"
+        description="Engineering support from PriFab: individual engineers in your team, delivery of a defined project or workstream, or a long-term dedicated development team."
         path="/staff-augmentation"
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Services', href: '/services' },
-          { label: 'Staff augmentation', href: '/staff-augmentation' },
+          { label: 'Engineering support', href: '/staff-augmentation' },
         ]}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            serviceType: 'IT staff augmentation',
-            name: 'Dedicated developers and IT staff augmentation',
+            serviceType: 'IT staff augmentation and outsourcing',
+            name: 'Engineering support and flexible engagements',
             provider: { '@type': 'Organization', name: 'PriFab IT Solutions', url: 'https://prifabit.com' },
             areaServed: ['GB', 'US', 'AE', 'EU', 'IN'],
             url: 'https://prifabit.com/staff-augmentation',
@@ -93,46 +115,77 @@ export default function StaffAugmentation() {
 
       <PageHero
         eyebrow="Engineering support"
-        title="Experienced engineers who work as part of your team."
+        title="Engineering support and flexible engagements"
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Services', href: '/services' },
-          { label: 'Staff augmentation', href: '/staff-augmentation' },
+          { label: 'Engineering support', href: '/staff-augmentation' },
         ]}
         lede={
           <p>
-            Add experienced React, Node.js, React Native, Python, DevOps and QA engineers to your product team. You interview them, they work in your tools, and you can scale up or down as your roadmap changes.
+            When your own team needs more capacity, we can add experienced engineers to it, take on a defined project or workstream, or build a long-term team around your product.
           </p>
         }
         aside={
           <div className="bg-ink-900 p-7 text-white">
-            <p className="eyebrow-light">At a glance</p>
-            <dl className="mt-5 divide-y divide-line-dark">
-              {[
-                ['Engagement', 'Full-time engineers on your product'],
-                ['Selection', 'You interview shortlisted engineers'],
-                ['Management', 'Day-to-day direction from your leads'],
-                ['Flexibility', 'Scale up or down with agreed notice'],
-              ].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 py-3">
-                  <dt className="text-[11px] text-ink-400">{k}</dt>
-                  <dd className="text-[0.95rem] text-ink-300">{v}</dd>
-                </div>
+            <p className="eyebrow-light">Three ways to engage</p>
+            <ol className="mt-5 divide-y divide-line-dark">
+              {models.map((m) => (
+                <li key={m.id} className="py-3">
+                  <a href={`#${m.id}`} className="font-medium text-white hover:text-brand-300">
+                    {m.name}
+                  </a>
+                  <p className="mt-1 text-sm text-ink-300">{m.control}</p>
+                </li>
               ))}
-            </dl>
+            </ol>
           </div>
         }
       >
         <ButtonLink to="#hire" track="staff-hero" arrow>
-          Tell us who you need
+          Tell us what you need
         </ButtonLink>
         <ButtonLink to="#models" variant="secondary">
           Compare engagement models
         </ButtonLink>
       </PageHero>
 
+      {/* Engagement models */}
+      <section id="models" aria-labelledby="models-h" className="section scroll-mt-16">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="Engagement models"
+            title={<span id="models-h">Choose the model that fits the work</span>}
+            intro="Roles, responsibilities and notice terms are agreed in writing before work starts. Engagements can move from one model to another as your needs change."
+          />
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+            {models.map((m) => (
+              <article key={m.id} id={m.id} className="flex scroll-mt-24 flex-col rounded border border-line bg-white p-6 sm:p-7">
+                <h3 className="text-xl font-semibold leading-snug text-ink-900">{m.name}</h3>
+                <p className="mt-3 leading-relaxed text-ink-600">{m.summary}</p>
+                <dl className="mt-6 space-y-4 border-t border-line pt-5 text-[0.95rem]">
+                  <div>
+                    <dt className="text-sm font-semibold text-ink-900">Good fit when</dt>
+                    <dd className="mt-1 leading-relaxed text-ink-600">{m.fit}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-ink-900">Who directs the work</dt>
+                    <dd className="mt-1 leading-relaxed text-ink-600">{m.control}</dd>
+                  </div>
+                </dl>
+                <div className="mt-auto pt-6">
+                  <ButtonLink to={m.cta.to} variant="arrow" track={`engagement-${m.id}`}>
+                    {m.cta.label}
+                  </ButtonLink>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Roles */}
-      <section className="section">
+      <section className="section border-t border-line bg-paper">
         <div className="shell">
           <SectionHeading eyebrow="Roles" title="Engineers you can add to your team" intro="Mid-level and senior engineers. Tell us the skills and seniority you need and we will share relevant profiles." />
           <dl className="mt-12 grid border-t border-ink-900/15 md:grid-cols-2 md:gap-x-12">
@@ -147,50 +200,22 @@ export default function StaffAugmentation() {
       </section>
 
       {/* Why */}
-      <section className="section border-t border-line bg-paper">
+      <section className="section">
         <div className="shell grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow="The case for it"
-              title="Why teams add external engineers"
-              intro="Staff augmentation is not the right answer for every situation. It works best when you have product direction and technical leadership, and need more experienced hands."
+              eyebrow="Individual engineering support"
+              title="When adding engineers to your team makes sense"
+              intro="Adding engineers is not the right answer for every situation. It works best when you have product direction and technical leadership, and need more experienced hands."
             />
           </div>
           <div className="grid gap-px bg-line sm:grid-cols-2 lg:col-span-7">
             {reasons.map((r) => (
-              <div key={r.title} className="bg-paper p-7">
+              <div key={r.title} className="bg-white p-7">
                 <h3 className="text-lg font-semibold text-ink-900">{r.title}</h3>
                 <p className="mt-3 leading-relaxed text-ink-600">{r.body}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Models */}
-      <section id="models" className="section scroll-mt-16">
-        <div className="shell">
-          <SectionHeading eyebrow="Engagement models" title="Dedicated or project-based: choosing the right model" />
-          <div className="mt-12 overflow-x-auto" tabIndex={0} role="region" aria-label="Engagement model comparison table">
-            <table className="w-full min-w-[640px] border-collapse text-left">
-              <caption className="sr-only">Comparison of engagement models</caption>
-              <thead>
-                <tr className="border-b-2 border-ink-900">
-                  <th scope="col" className="py-4 pr-6 text-xs font-medium text-ink-500">Model</th>
-                  <th scope="col" className="py-4 pr-6 text-xs font-medium text-ink-500">Good fit when</th>
-                  <th scope="col" className="py-4 text-xs font-medium text-ink-500">Who directs the work</th>
-                </tr>
-              </thead>
-              <tbody>
-                {models.map((m) => (
-                  <tr key={m.name} className="border-b border-line align-top">
-                    <th scope="row" className="py-6 pr-6 text-lg font-medium text-ink-900">{m.name}</th>
-                    <td className="py-6 pr-6 leading-relaxed text-ink-600">{m.fit}</td>
-                    <td className="py-6 leading-relaxed text-ink-600">{m.control}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </div>
       </section>

@@ -12,7 +12,9 @@ The goal is a site that makes PriFab look credible, capable and worth contacting
 ## 1. Positioning (do not drift)
 
 - Lead message (V3, owner brief): **an IT services, software development and digital solutions company**. It builds custom software, enterprise applications, web and mobile apps and digital products, and it develops its own products (VanSales, the Merchandising Solution, HRMS, CRM, billing, admissions).
-- Outsourcing, staff augmentation and dedicated teams are **one complementary offering**, presented last in groupings and never as the headline. Do not repeat "dedicated", "hire" or "outsourcing" wording across sections. Prefer "engineering support" or "extend your team".
+- General messaging focuses on technology services, software development, enterprise solutions and PriFab products. Outsourcing, staff augmentation and dedicated teams are **one complementary service**, "Engineering Support and Flexible Engagements" (`/staff-augmentation`), with three models: individual engineering support, project or workstream delivery, and long-term dedicated development teams.
+- Outsourcing terms ("outsourcing", "staff augmentation", "dedicated team", "hire") may appear on that service page, its two child pages, the contact form and where they accurately describe an engagement model or a case study's attribution. They must not be the dominant message on the homepage, the footer, service cards or the company introduction. Elsewhere say "engineering support".
+- On the Services page the three models appear inside the one engineering support card, never as three separate service cards.
 - Keep four journeys distinct: **Services** (what we build), **Solutions** (business problems), **Products** (PriFab's own software) and **Engineering support** (`/staff-augmentation`).
 - Product names come from PriFab. Do not rename, remove or replace a product without written approval (see register D4).
 - A first-time visitor should understand within seconds that PriFab builds software and business solutions, and also offers flexible engineering support.
@@ -24,9 +26,11 @@ The goal is a site that makes PriFab look credible, capable and worth contacting
 - Design for trust, clarity and conversion. Hierarchy comes from size, weight, spacing and alignment, not decoration.
 - One restrained, consistent language across every page. Consistency beats variety.
 - Every element must have a job. If you cannot say what a section, badge, icon or animation does for the visitor, remove it.
-- Avoid the generic "AI-generated" look: no gradient blobs, glassmorphism, glowing borders, gradient text, floating shapes, emoji icons, rows of identical icon cards, tracked-uppercase monospace eyebrows, decorative 01/02/03 numbering, or slogans.
+- Avoid the generic "AI-generated" look: no gradient blobs, glassmorphism, glowing borders, gradient text, floating shapes, emoji icons, rows of identical generic icon cards, tracked-uppercase monospace eyebrows, decorative 01/02/03 numbering, or slogans. Numbers are fine for a genuinely ordered sequence (delivery stages, a product workflow) inside an `<ol>`.
+- **Grids:** never more than 4 columns of text cards. Seven delivery stages go in a 4 + 3 grid (the eighth cell may hold the CTA) or a timeline, not 7 narrow columns.
 - Do not copy popular templates, or any competitor's text, layout, icons or section order. Reference sites are for information architecture only.
-- **Carousels:** only the homepage hero. At most 4 slides. Every slide must be distinct and have its own CTAs. Stack the slides in one grid cell so the first slide renders immediately without layout shift. Include previous/next buttons, a slide picker, Left/Right arrow keys and a pause button. Autoplay must pause on hover and focus and be off under `prefers-reduced-motion`. Mark hidden slides `aria-hidden` and `inert`. One page `<h1>` that does not change with the slides.
+- **Carousels:** only the homepage hero. At most 4 slides. Every slide must be distinct and have its own CTAs. Stack the slides in one grid cell so the first slide renders immediately without layout shift. Include previous/next buttons, a slide picker, Left/Right arrow keys and a pause button. Autoplay must pause on hover and focus and be off under `prefers-reduced-motion`. Mark hidden slides `aria-hidden` and `inert`.
+- **Homepage H1:** one visible, prominent `<h1>` at `display-xl` that says what PriFab does and does not change with the slides. Slide headlines are `<h2>`. Never hide an H1 visually or add headings for search engines only. The first slide explains PriFab's core services.
 - **CTAs:** say what happens next, in context ("Request a VanSales demo", "Plan an enterprise application"). Do not repeat the same label in every band.
 
 ## 3. Design system (source of truth)
@@ -43,14 +47,14 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 | `brand-700` | #0A7488 | Links and small brand text on light backgrounds (AA) |
 | `leaf-500` | #49BF93 | Logo green: use sparingly, never for body text |
 
-- **Type:** IBM Plex Sans for everything (headings 600, body 400); IBM Plex Mono only inside illustrative UI mock-ups and code. Scale: `display-xl` (hero, one per page), `display-lg`, `display-md` (section titles), `display-sm` (card/sub-section titles), then `text-xl`, `text-lg`, base 16-17px, `text-sm`. Nothing smaller than 12px outside mock-ups. Body measure 60-75 characters.
+- **Type:** IBM Plex Sans for everything (headings 600, body 400); the system monospace stack (`font-mono`) only inside illustrative mock-ups and code. Fonts are self-hosted with `@fontsource/ibm-plex-sans` (no Google Fonts request). Scale: `display-xl` (hero, one per page), `display-lg`, `display-md` (section titles), `display-sm` (card/sub-section titles), then `text-xl`, `text-lg`, base 16-17px, `text-sm`. Nothing smaller than 12px outside mock-ups. Body measure 60-75 characters.
 - **Labels/eyebrows:** `.eyebrow` = sentence case, semibold, `brand-700`, 14px. No uppercase tracking.
 - **Spacing:** Tailwind 4px scale; sections use `.section` (clamp 64-112px). Gutters via `.shell` (max 80rem).
 - **Radius:** 4px (`rounded`) for buttons, fields, cards. Nothing pill-shaped except filter chips.
 - **Shadows:** none by default. One soft shadow token for raised panels only (`shadow-panel`).
 - **Buttons:** `.btn-primary` (main action, one per view), `.btn-secondary`, `.btn-brand` / `.btn-ghost-light` on dark bands, `.link-arrow` for text links. Primary CTA label: "Discuss your project".
-- **Icons:** lucide-react only, 16-20px, stroke default, used for direction (arrows) and status, not decoration.
-- **Imagery:** no stock people, fake offices or invented product screenshots. Illustrative mock-ups must be labelled "Illustrative". Real screenshots only with written approval.
+- **Icons:** lucide-react only, 16-20px outline, `aria-hidden`. Use them for direction (arrows), status, and wayfinding where each icon stands for a distinct category and always sits next to its text label (the seven solution areas use `SolutionIcon`). One icon per category, reused wherever that category appears. No icons as decoration.
+- **Imagery:** no stock people, fake offices or invented product screenshots. Illustrative mock-ups must be labelled ("Illustrative" in the hero, "Illustrative interface, not a product screenshot" on Products), use generic labels (Stop 1, Item A, Store A), show only listed capabilities, and contain no figures or customer names. Real screenshots only with written approval.
 - **Motion:** at most a 200-600ms fade/rise on hero load and hover colour transitions. Everything is disabled under `prefers-reduced-motion`.
 
 ## 4. UX standards
@@ -61,13 +65,15 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 - Forms: visible labels, required markers, inline errors linked with `aria-describedby`, loading, success and failure states, and an email fallback on failure. Never `alert()`.
 - No horizontal scrolling at any width. No layout shift from late-loading fonts or images (set dimensions).
 - Avoid duplicated sections and repetitive copy across a page.
+- **Products page:** VanSales and the Merchandising Solution each get a full showcase (positioning, illustrative interface, problem, who it is for, grouped capabilities, workflow, what it changes, demo CTA). Other products sit in a smaller secondary section that never competes with the two lead products.
+- **Solutions page:** problem first, then how PriFab helps, what should change and the services or products involved. Link to Products rather than repeating product detail or Services copy.
 
 ## 5. Content standards
 
-- Natural, professional British English. Short headings that state the value ("Dedicated engineers who work inside your team"), not slogans.
+- Natural, professional British English. Short headings that state the value ("Custom software and digital solutions for growing businesses"), not slogans.
 - Banned unless substantiated in writing: world-class, best-in-class, cutting-edge, revolutionary, leading, seamless, unparalleled, guaranteed, 24/7.
 - No unverified numbers. Promises about response times, replacements, onboarding speed, exclusivity or working hours need owner confirmation; log them in `docs/CONTENT_VERIFICATION_REGISTER.md` and use neutral wording until confirmed.
-- Use the same terms everywhere: "dedicated engineers", "dedicated team", "project-based delivery", "case studies", "Discuss your project".
+- Use the same terms everywhere: "engineering support" for the flexible engagement service, "project or workstream delivery", "dedicated development team" (only when describing that model), "case studies", "Discuss your project", "Request a [product] demo".
 
 ## 6. Case studies
 

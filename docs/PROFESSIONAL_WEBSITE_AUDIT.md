@@ -2,6 +2,8 @@
 
 > **V3 note (3 December 2026).** An independent audit found errors in the follow-up reports, not in this audit's findings. The admin fallback was described as safe when it failed open. Stock image URLs were said to be removed when they remained in source and seed data. Supabase hardening was written but never applied. See `PROFESSIONAL_WEBSITE_REMEDIATION.md` section 0 and `SECURITY_REMEDIATION_REPORT.md`. The homepage structure recommended below (8 sections, outsourcing first) was replaced in V3 by an IT services and software-first structure, at the owner's request.
 
+> **V3.1 note (3 December 2026).** A visual refinement pass followed: a prominent homepage H1, distinct hero slides, one engineering support service in place of three staffing cards, problem-first Solutions, and full VanSales and Merchandising showcases. See `VISUAL_REVIEW_REPORT.md` and `PROFESSIONAL_WEBSITE_REMEDIATION.md` section 00.
+
 Date: 2 December 2026. Auditor: Claude (acting as the multidisciplinary review team in the brief).
 Scope: the supplied repository at three points in Git history:
 

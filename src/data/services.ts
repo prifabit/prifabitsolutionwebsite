@@ -10,6 +10,16 @@ export interface Service {
   /** build = software delivery; modernise = AI, data and modernisation; support = maintenance and engineering capacity. */
   group: 'build' | 'modernise' | 'support';
   summary: string;
+  /**
+   * Set on specialist pages that sit under a principal service. Only principal
+   * services (no parent) appear on the Services page, home page and menus;
+   * child pages stay reachable from their parent.
+   */
+  parent?: string;
+  /** Typical deliverables, shown on the Services page (principal services only). */
+  deliverables?: string[];
+  /** Call to action on the Services page; links to the contact form with this service preselected. */
+  cta?: string;
   seoTitle: string;
   seoDescription: string;
   intro: string;
@@ -27,6 +37,8 @@ export const SERVICES: Service[] = [
     name: 'Custom Software Development',
     shortName: 'Custom software',
     group: 'build',
+    deliverables: ['Internal platforms and back-office tools', 'Customer and partner portals', 'Integrations between existing systems', 'Workflow automation'],
+    cta: 'Discuss a custom build',
     summary:
       'Software designed around how your business works: internal platforms, customer portals, integrations and workflow automation.',
     seoTitle: 'Custom Software Development Company',
@@ -57,6 +69,8 @@ export const SERVICES: Service[] = [
     name: 'Web Application Development',
     shortName: 'Web applications',
     group: 'build',
+    deliverables: ['Dashboards and admin portals', 'Customer-facing web applications', 'Backend services and APIs', 'Performance improvements to existing front ends'],
+    cta: 'Plan a web application',
     summary:
       'Fast, maintainable web applications in React, Next.js and Angular, from dashboards and portals to customer-facing storefronts.',
     seoTitle: 'Web Application Development Services',
@@ -87,6 +101,8 @@ export const SERVICES: Service[] = [
     name: 'Mobile Application Development',
     shortName: 'Mobile applications',
     group: 'build',
+    deliverables: ['iOS and Android apps, cross-platform or native', 'Secure payments and transactions', 'Offline support', 'Release pipelines and automated testing'],
+    cta: 'Discuss a mobile app',
     summary:
       'Cross-platform and native apps for iOS and Android, with secure payments, offline support, CI/CD and automated testing.',
     seoTitle: 'React Native and Mobile App Development',
@@ -114,12 +130,14 @@ export const SERVICES: Service[] = [
   {
     slug: 'ai-and-machine-learning',
     href: '/services/ai-and-machine-learning',
-    name: 'AI and Machine Learning Solutions',
-    shortName: 'AI and machine learning',
+    name: 'AI and Data Solutions',
+    shortName: 'AI and data',
     group: 'modernise',
+    deliverables: ['AI features inside existing products', 'Conversational assistants and agent workflows', 'Data pipelines, analytics and dashboards', 'Data annotation for machine learning'],
+    cta: 'Discuss an AI or data project',
     summary:
-      'Practical AI features inside real products: recommendations, conversational assistants, agent workflows and generative AI integrations.',
-    seoTitle: 'AI and Machine Learning Development',
+      'Practical AI features inside real products, and the data work behind them: recommendations, conversational assistants, agent workflows, pipelines and dashboards.',
+    seoTitle: 'AI and Data Solutions: AI Integration and Machine Learning',
     seoDescription:
       'AI integration and machine learning development: recommendation engines, conversational assistants, agentic workflows and generative AI features.',
     intro:
@@ -147,6 +165,7 @@ export const SERVICES: Service[] = [
     name: 'Data Engineering and Data Annotation',
     shortName: 'Data engineering',
     group: 'modernise',
+    parent: 'ai-and-machine-learning',
     summary:
       'Pipelines, analytics and labelled datasets: the groundwork that dashboards, reporting and machine learning depend on.',
     seoTitle: 'Data Engineering and Data Annotation Services',
@@ -176,6 +195,8 @@ export const SERVICES: Service[] = [
     name: 'Enterprise Application Development',
     shortName: 'Enterprise applications',
     group: 'build',
+    deliverables: ['Internal platforms for large organisations', 'Backend services', 'Integrations that respect existing security and governance', 'Stabilisation of systems that have become hard to change'],
+    cta: 'Plan an enterprise application',
     summary:
       'Systems for large organisations: internal platforms, integrations and modernisation work that has to fit existing security and governance.',
     seoTitle: 'Enterprise Application Development',
@@ -205,6 +226,8 @@ export const SERVICES: Service[] = [
     name: 'E-commerce Development',
     shortName: 'E-commerce',
     group: 'build',
+    deliverables: ['Storefronts and shopping apps', 'Secure checkout and payments', 'Personalisation', 'Performance for large catalogues and traffic peaks'],
+    cta: 'Discuss an e-commerce project',
     summary:
       'Storefronts and shopping apps built for traffic peaks, large catalogues, secure checkout and personalisation.',
     seoTitle: 'E-commerce Development Services',
@@ -235,6 +258,8 @@ export const SERVICES: Service[] = [
     name: 'UI/UX and Product Engineering',
     shortName: 'UI/UX and product engineering',
     group: 'build',
+    deliverables: ['Discovery and user research', 'Interface designs and prototypes', 'Design systems', 'Front-end engineering to ship the designs'],
+    cta: 'Talk about your product',
     summary:
       'Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.',
     seoTitle: 'UI/UX Design and Product Engineering',
@@ -265,6 +290,8 @@ export const SERVICES: Service[] = [
     name: 'Application Maintenance and Support',
     shortName: 'Maintenance and support',
     group: 'support',
+    deliverables: ['Bug fixes', 'Dependency and security updates', 'Monitoring', 'Small enhancements'],
+    cta: 'Ask about application support',
     summary:
       'Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.',
     seoTitle: 'Application Maintenance and Support Services',
@@ -291,12 +318,13 @@ export const SERVICES: Service[] = [
   {
     slug: 'it-outsourcing',
     href: '/services/it-outsourcing',
-    name: 'IT Outsourcing and Engineering Support',
-    shortName: 'IT outsourcing',
+    name: 'Project and Workstream Delivery',
+    shortName: 'Workstream delivery',
     group: 'support',
+    parent: 'staff-augmentation',
     summary:
-      'Hand over a defined workstream, such as a product module or QA, or extend your capacity with flexible engineering engagements.',
-    seoTitle: 'IT Outsourcing Services',
+      'Hand over a defined project or workstream, such as a product module, QA or maintenance, with agreed scope, reporting and accountability.',
+    seoTitle: 'IT Outsourcing: Project and Workstream Delivery',
     seoDescription:
       'IT outsourcing for software development, application maintenance, QA and support, with clear scope, reporting and accountability.',
     intro:
@@ -323,6 +351,7 @@ export const SERVICES: Service[] = [
     name: 'Digital Transformation',
     shortName: 'Digital transformation',
     group: 'modernise',
+    parent: 'custom-software-development',
     summary:
       'Replacing manual, paper-based or fragmented processes with connected digital systems, one workflow at a time.',
     seoTitle: 'Digital Transformation Services',
@@ -349,9 +378,11 @@ export const SERVICES: Service[] = [
   {
     slug: 'cloud-devops-modernisation',
     href: '/services/cloud-devops-modernisation',
-    name: 'Cloud, DevOps and Application Modernisation',
-    shortName: 'Cloud and DevOps',
+    name: 'Cloud and Application Modernisation',
+    shortName: 'Cloud and modernisation',
     group: 'modernise',
+    deliverables: ['CI/CD pipelines', 'Cloud infrastructure on AWS or Azure', 'Containerisation', 'Step-by-step modernisation of ageing applications'],
+    cta: 'Discuss a modernisation',
     summary:
       'CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.',
     seoTitle: 'Cloud, DevOps and Application Modernisation',
@@ -378,17 +409,19 @@ export const SERVICES: Service[] = [
   {
     slug: 'staff-augmentation',
     href: '/staff-augmentation',
-    name: 'Staff Augmentation',
-    shortName: 'Staff augmentation',
+    name: 'Engineering Support and Flexible Engagements',
+    shortName: 'Engineering support',
     group: 'support',
+    deliverables: ['Individual engineering support within your team', 'Project or workstream delivery', 'Long-term dedicated development teams'],
+    cta: 'Tell us what you need',
     summary:
-      'Experienced engineers who join your team, work in your tools and report to your leads. Add one specialist or several, for months or years.',
-    seoTitle: 'Staff Augmentation and Engineering Support',
+      'Flexible ways to add engineering capacity when your own team needs it: individual engineers, a defined project or workstream, or a long-term dedicated team.',
+    seoTitle: 'Engineering Support, Staff Augmentation and Dedicated Teams',
     seoDescription: 'Add experienced React, Node.js, React Native and full stack engineers who work as part of your team.',
     intro: '',
     whatWeDo: [],
     howItWorks: [],
-    technologies: [],
+    technologies: ['React', 'React Native', 'Node.js', 'Python', 'PHP', 'DevOps', 'QA'],
     goodFitFor: [],
     relatedCaseStudies: [],
   },
@@ -398,6 +431,7 @@ export const SERVICES: Service[] = [
     name: 'Dedicated Development Teams',
     shortName: 'Dedicated teams',
     group: 'support',
+    parent: 'staff-augmentation',
     summary:
       'A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.',
     seoTitle: 'Dedicated Development Teams',
@@ -429,3 +463,9 @@ export function getService(slug: string | undefined) {
 }
 
 export const SERVICE_DETAIL_PAGES = SERVICES.filter((s) => s.href.startsWith('/services/'));
+
+/** Services shown on the Services page, home page and menus. */
+export const PRINCIPAL_SERVICES = SERVICES.filter((s) => !s.parent);
+
+/** Specialist pages that sit under a principal service. */
+export const childServices = (slug: string) => SERVICES.filter((s) => s.parent === slug);

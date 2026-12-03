@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3)
+# PriFab website: final QA report (V3, updated for V3.1)
 
 Date: 3 December 2026.
 
@@ -19,6 +19,51 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.1 results (3 December 2026)
+
+This section covers the V3.1 visual refinement. Sections 0 to 10 below are the V3 results and are kept for reference; where they differ, this section is current. Status is unchanged: ready for staging validation, **not** for production.
+
+### Commands (all run in this pass, on the final code)
+
+| Command | Result |
+|---|---|
+| `npm ci` | Pass (exit 0). 296 packages added from the lockfile |
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 1 warning (pre-existing `react-hooks/exhaustive-deps` in `AdminDashboard.tsx`) |
+| `npm run build` | Pass. Main JS 213.7 kB (70.1 kB gzip), CSS 56.0 kB (10.4 kB gzip) |
+| `npm run test:db` | **30/30 pass** (PGlite; migration files unchanged) |
+| `npm run qa` (full, final build) | 344 page checks at 8 widths, **0 overflow**, 0 console errors, every page has one `h1`, 0 images without alt, 0 SEO issues, 57 links with 0 broken, 34 axe scans with **0 violations**, **53/53 interactions pass** |
+| `npm run visual-review` | 29 screenshots written to `screenshots/visual-review/` and inspected |
+| `npm audit` | Unchanged from V3: 17 (2 low, 12 moderate, 3 high). `--omit=dev`: 2 in react-router 6, fixed only in v7 (a major upgrade, not done). The new font package adds none |
+| Name scan (case-insensitive, all confidential names) over `src`, `public`, `docs`, `.claude`, `content`, `scripts`, `supabase`, `dist` | **0 files** |
+
+The first full QA run in this pass found **one failure**: the homepage was 9 px too wide at 360 px. It was fixed (see `VISUAL_REVIEW_REPORT.md` issue 7). The full run was then repeated on the final build, with the results above. No test was removed, skipped or weakened. Two were updated for the new design: the first slide's expected headline, and the Solutions check now asserts the seven expected IDs instead of counting `section[id]`. Eight tests were added:
+- one visible H1 of at least 36 px, outside the carousel
+- distinct slide `h2`s
+- seven delivery stages
+- 10 principal services, with the three engagement models inside engineering support
+- the Solutions overview links to all seven areas
+- the sales and distribution section links to both products and their demo forms
+- the product showcases have a labelled illustrative preview, a workflow and a demo CTA
+- the VanSales demo CTA wording
+
+### Lighthouse (Lighthouse 12, local `vite preview`, Supabase blocked)
+
+| Page | Mobile P/A/BP/SEO | Mobile LCP / CLS | Desktop P/A/BP/SEO | Desktop LCP / CLS | V3 mobile P / LCP |
+|---|---|---|---|---|---|
+| `/` | 92/100/100/100 | 3.3 s / 0 | 99/100/100/100 | 0.9 s / 0 | 92 / 3.1 s |
+| `/services` | 97/100/100/100 | 2.5 s / 0.024 | 100/100/100/100 | 0.6 s / 0 | 95 / 2.7 s |
+| `/solutions` | 96/100/100/100 | 2.5 s / 0 | 100/100/100/100 | 0.6 s / 0 | 96 / 2.4 s |
+| `/products` | 94/100/100/100 | 2.9 s / 0 | 100/100/100/100 | 0.5 s / 0 | 98 / 2.1 s |
+| `/contact` | 98/100/100/100 | 2.2 s / 0 | 100/100/100/100 | 0.6 s / 0 | 97 / 2.4 s |
+
+Notes, stated plainly:
+- The homepage row is from the final build. The other four rows were measured before the final 360 px fix, which changed only a few hero utility classes in the shared CSS.
+- **Self-hosting the font did not produce a measurable LCP improvement.** The Google Fonts request is no longer render-blocking, but the home mobile LCP is 3.3 s against 3.1 s in V3, within run-to-run variation. The LCP element is now hero text (the H1 or lede); render delay comes from client-side rendering of the JavaScript bundle on a throttled connection.
+- `/products` mobile is slower than in V3 (2.9 s against 2.1 s). The page now carries the two showcases and their illustrative previews.
+- **A chunk preload was tried and reverted.** Preloading the homepage chunk and its imports gave home mobile LCPs of 2.9, 3.2 and 3.0 s, but made every other page slower (contact 2.8 s, products 3.3 s, services 2.8 s, solutions 3.2 s), so it was removed.
+- Prerendering remains the recommended next step for mobile LCP. Re-measure on the real host.
 
 ## 0. Corrections to the V2 QA report
 
@@ -188,7 +233,9 @@ Flexible engineering is the fourth slide, and engineering support is listed last
    - run the permission and enquiry tests, including the concurrency test and the IP header check
 2. Submit real contact and hiring forms on staging, and confirm the rows appear in the admin dashboard.
 3. Get owner approval of the content register, especially:
-   - D4: product names, including "Elite VanSales"
+   - D4: the product name (VanSales, Elite VanSales or VanSales AI)
+   - C3: whether Cloud and Application Modernisation is genuinely offered
+   - D7: real product screenshots to replace the illustrative previews
    - B5 and B12: delivery claims, which now lead the site
    - C5 to C7: the new services and positioning
    - G1 to G3: the blog
@@ -205,3 +252,5 @@ Recommended:
 ## 10. Screenshots
 
 `npm run qa` writes full-page screenshots of 17 key pages at 390 and 1440 px, plus the open mobile menu, to `qa-output/screenshots/`. Copies are delivered with the zip.
+
+V3.1: `npm run visual-review` writes the 29 review screenshots listed in `VISUAL_REVIEW_REPORT.md` section 5 to `screenshots/visual-review/`. They are committed.

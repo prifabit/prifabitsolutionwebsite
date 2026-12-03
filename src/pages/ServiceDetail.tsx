@@ -16,10 +16,12 @@ export default function ServiceDetail() {
   if (!service || !service.href.startsWith('/services/')) return <NotFound />;
 
   const related = getCaseStudiesBySlugs(service.relatedCaseStudies);
+  const parent = service.parent ? getService(service.parent) : undefined;
   const others = SERVICE_DETAIL_PAGES.filter((s) => s.slug !== service.slug && s.group === service.group).slice(0, 4);
   const crumbs = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
+    ...(parent ? [{ label: parent.shortName, href: parent.href }] : []),
     { label: service.shortName, href: service.href },
   ];
 
@@ -41,11 +43,16 @@ export default function ServiceDetail() {
           },
         ]}
       />
-      <PageHero eyebrow="Service" title={service.name} breadcrumbs={crumbs} lede={<p>{service.intro}</p>}>
+      <PageHero
+        eyebrow={parent ? parent.shortName : 'Service'}
+        title={service.name}
+        breadcrumbs={crumbs}
+        lede={<p>{service.intro}</p>}
+      >
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} track={`service-${service.slug}`} arrow>
           Discuss your project
         </ButtonLink>
-        {service.group === 'support' ? (
+        {service.parent === 'staff-augmentation' ? (
           <ButtonLink to="/staff-augmentation#models" variant="secondary">
             Compare engagement models
           </ButtonLink>

@@ -215,7 +215,21 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
     page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"]')].findIndex((el) => el.getAttribute('aria-hidden') !== 'true'));
   const slideCount = await page.locator('[aria-roledescription="slide"]').count();
   const firstH2 = await page.locator('[aria-roledescription="slide"]').first().locator('h2').textContent();
-  test('Carousel: 4 slides, first slide visible on load', slideCount === 4 && (await visibleSlide()) === 0 && /Custom software/.test(firstH2 || ''), { slideCount, firstH2 });
+  test('Carousel: 4 slides, first slide visible on load', slideCount === 4 && (await visibleSlide()) === 0 && /Web and mobile applications/.test(firstH2 || ''), { slideCount, firstH2 });
+  // The page H1 is visible, large, outside the carousel and says what PriFab does.
+  const h1 = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('h1')];
+    const el = all[0];
+    if (!el) return { count: 0 };
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', inCarousel: Boolean(el.closest('[aria-roledescription="carousel"]')), top: r.top };
+  });
+  test('Home: one visible H1 at display size, outside the carousel', h1.count === 1 && h1.visible && !h1.inCarousel && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
+  const slideH = await page.$$eval('[aria-roledescription="slide"]', (ss) => ss.map((x) => x.querySelector('h2')?.textContent?.trim()));
+  test('Carousel: each slide has its own distinct h2', slideH.length === 4 && new Set(slideH).size === 4 && slideH.every(Boolean), slideH);
+  const stages = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
+  test('Home: seven delivery stages in the approach grid', stages === 7, stages);
   const hiddenTabbable = await page.evaluate(() =>
     [...document.querySelectorAll('[aria-roledescription="slide"][aria-hidden="true"]')].every((el) => el.hasAttribute('inert')),
   );
@@ -293,9 +307,37 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   await page.goto(BASE + '/products', { waitUntil: 'networkidle' });
   const ids = await page.$$eval('main article[id]', (as) => as.map((a) => a.id));
   test('Products: VanSales and Merchandising Solution present with anchors', ids.includes('vansales') && ids.includes('merchandising') && (await page.locator('text=Merchandising Solution').count()) > 0, ids);
+  const showcase = await page.evaluate(() =>
+    ['vansales', 'merchandising'].map((id) => {
+      const a = document.getElementById(id);
+      return {
+        id,
+        illustrative: /Illustrative interface/.test(a?.querySelector('figcaption')?.textContent || ''),
+        previewHidden: a?.querySelector('figure > [aria-hidden="true"]') !== null,
+        workflowSteps: a?.querySelectorAll(`#${id}-workflow ol > li`).length || 0,
+        demo: [...(a?.querySelectorAll('a[href^="/contact?service=product-"]') || [])].some((l) => /demo/i.test(l.textContent || '')),
+      };
+    }),
+  );
+  test('Products: lead showcases have labelled illustrative preview, workflow and demo CTA', showcase.every((x) => x.illustrative && x.previewHidden && x.workflowSteps >= 4 && x.demo), showcase);
+  test('Products: VanSales demo CTA wording', (await page.locator('#vansales a:has-text("Request a VanSales demo")').count()) >= 1);
   await page.goto(BASE + '/solutions', { waitUntil: 'networkidle' });
   const solutionIds = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
-  test('Solutions: 7 solution areas with anchors', solutionIds.length === 7, solutionIds);
+  const EXPECTED_SOLUTIONS = ['business-automation', 'enterprise-workflow', 'digital-platforms', 'sales-distribution', 'hr-operations', 'data-ai', 'education'];
+  test('Solutions: 7 solution areas with anchors', EXPECTED_SOLUTIONS.every((id) => solutionIds.includes(id)) && solutionIds.filter((id) => EXPECTED_SOLUTIONS.includes(id)).length === 7, solutionIds);
+  const overviewLinks = await page.$$eval('section[aria-labelledby="areas-h"] a[href^="#"]', (as) => as.map((a) => a.getAttribute('href')));
+  test('Solutions: overview links to all 7 areas', overviewLinks.length === 7 && EXPECTED_SOLUTIONS.every((id) => overviewLinks.includes(`#${id}`)), overviewLinks);
+  const salesLinks = await page.$$eval('#sales-distribution a[href]', (as) => as.map((a) => a.getAttribute('href')));
+  test('Solutions: sales and distribution links to VanSales and Merchandising', ['/products#vansales', '/products#merchandising', '/contact?service=product-vansales', '/contact?service=product-merchandising'].every((h) => salesLinks.includes(h)), salesLinks);
+  // Services: engineering support is one principal service, not three separate cards.
+  await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
+  const serviceCards = await page.$$eval('main article[id]', (as) => as.map((a) => a.id));
+  const supportCard = (await page.locator('main article#staff-augmentation').textContent()) || '';
+  test(
+    'Services: 10 principal services; engineering support holds the three engagement models',
+    serviceCards.length === 10 && !serviceCards.includes('it-outsourcing') && !serviceCards.includes('dedicated-development-teams') && serviceCards.includes('staff-augmentation') && /Individual engineering support/i.test(supportCard) && /workstream/i.test(supportCard) && /dedicated development team/i.test(supportCard),
+    { serviceCards },
+  );
   await ctx.close();
 }
 {

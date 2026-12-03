@@ -6,10 +6,11 @@ import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
 import CaseVisual from '../components/CaseVisual';
 import HeroCarousel, { type HeroSlide } from '../components/home/HeroCarousel';
-import { EnterpriseVisual, ProductVisual, SoftwareVisual, TeamVisual } from '../components/home/HeroVisuals';
+import { CollaborationVisual, ConnectedProductsVisual, LifecycleVisual, WorkflowVisual } from '../components/home/HeroVisuals';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
 import { getService, type Service } from '../data/services';
 import { SOLUTIONS } from '../data/solutions';
+import SolutionIcon from '../components/solutions/SolutionIcon';
 import { PRODUCTS } from '../data/products';
 import { TECH_GROUPS } from '../data/technologies';
 import { CONTACT } from '../lib/site';
@@ -28,41 +29,41 @@ const slides: HeroSlide[] = [
     id: 'software',
     label: 'Software and digital',
     eyebrow: 'Software development and digital solutions',
-    title: 'Custom software, enterprise apps and digital products.',
-    body: 'PriFab designs, builds and supports web, mobile and enterprise software, and develops its own business products for sales, retail, HR and education.',
+    title: 'Web and mobile applications, designed and built end to end',
+    body: 'Interfaces, backend services and integrations delivered by one team, from the first prototype to release and support.',
     primary: { label: 'Discuss your project', to: '/contact' },
-    secondary: { label: 'Explore our services', to: '/services' },
-    visual: <SoftwareVisual />,
+    secondary: { label: 'Development services', to: '/services' },
+    visual: <ConnectedProductsVisual />,
   },
   {
     id: 'enterprise',
     label: 'Enterprise software',
-    eyebrow: 'Enterprise and custom software',
-    title: 'Applications shaped around how your teams actually work.',
-    body: 'Workflow systems, dashboards, portals and integrations, built new or modernised from what you already run.',
+    eyebrow: 'Enterprise software',
+    title: 'Workflow systems and dashboards for complex operations',
+    body: 'Role-based applications, approvals, reporting and integrations, built new or modernised from the systems you already run.',
     primary: { label: 'Plan an enterprise application', to: '/contact?service=enterprise-application-development' },
-    secondary: { label: 'See enterprise solutions', to: '/solutions#enterprise-workflow' },
-    visual: <EnterpriseVisual />,
+    secondary: { label: 'Enterprise solutions', to: '/solutions#enterprise-workflow' },
+    visual: <WorkflowVisual />,
   },
   {
     id: 'product',
     label: 'Product engineering',
     eyebrow: 'Product engineering',
-    title: 'From product idea to a platform people use every day.',
-    body: 'Discovery, UX, engineering and release, then steady improvement after launch. We apply the same approach to our own products, such as VanSales.',
+    title: 'From product idea to launch, then steady improvement',
+    body: 'Discovery, UX, engineering and release for new digital products. We build and run our own software too, including VanSales.',
     primary: { label: 'Talk about your product', to: '/contact?service=ui-ux-product-engineering' },
     secondary: { label: 'See PriFab products', to: '/products' },
-    visual: <ProductVisual />,
+    visual: <LifecycleVisual />,
   },
   {
     id: 'engineering',
     label: 'Flexible engineering',
     eyebrow: 'Flexible engineering and outsourcing',
-    title: 'Extra engineering capacity when your roadmap needs it.',
-    body: 'Experienced engineers who join your team, or a PriFab team that takes on a defined workstream, alongside the rest of our services.',
-    primary: { label: 'Compare engagement models', to: '/staff-augmentation#models' },
-    secondary: { label: 'Request engineers', to: '/contact?service=staff-augmentation' },
-    visual: <TeamVisual />,
+    title: 'Extra engineering capacity, on terms that fit the work',
+    body: 'Individual engineers in your team, a defined project or workstream, or a long-term dedicated team.',
+    primary: { label: 'Request engineers', to: '/contact?service=staff-augmentation' },
+    secondary: { label: 'Compare engagement models', to: '/staff-augmentation#models' },
+    visual: <CollaborationVisual />,
   },
 ];
 
@@ -102,13 +103,13 @@ const INDUSTRIES = [
 ];
 
 const approach = [
-  { title: 'Discover', body: 'Understand the business goal, users, existing systems and constraints.' },
-  { title: 'Plan', body: 'Agree scope, team, milestones and commercial terms in writing.' },
-  { title: 'Design', body: 'Shape workflows, interfaces and architecture before heavy build work.' },
-  { title: 'Build', body: 'Deliver in short iterations with working software reviewed regularly.' },
-  { title: 'Test', body: 'Functional, regression and performance testing alongside development.' },
-  { title: 'Launch', body: 'Release with deployment, data migration and handover planned in advance.' },
-  { title: 'Support', body: 'Maintain, monitor and improve the application after it goes live.' },
+  { title: 'Requirement discovery', body: 'We learn the business goal, the users, the systems involved and the constraints.' },
+  { title: 'Solution planning', body: 'Scope, priorities, team, milestones and commercial terms, agreed in writing.' },
+  { title: 'UI/UX and architecture', body: 'Workflows, interface designs and technical architecture, reviewed before the main build.' },
+  { title: 'Development', body: 'Iterative delivery, with working software demonstrated at regular intervals.' },
+  { title: 'Quality assurance', body: 'Functional, regression and performance testing alongside development.' },
+  { title: 'Deployment', body: 'Release, environment set-up, data migration and handover, planned in advance.' },
+  { title: 'Maintenance and continuous improvement', body: 'Monitoring, fixes, updates and improvements after go-live.' },
 ];
 
 const reasons = [
@@ -172,8 +173,31 @@ export default function Home() {
         jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }]}
       />
 
-      {/* 1. Hero carousel */}
-      <HeroCarousel heading="PriFab IT Solutions: software development, digital solutions and IT services" slides={slides} />
+      {/* 1. Hero: one static, prominent H1 beside the capability carousel */}
+      <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
+        <div className="shell grid grid-cols-1 gap-10 pb-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-16">
+          <div className="lg:col-span-5">
+            <p className="eyebrow">PriFab IT Solutions</p>
+            <h1 id="home-h1" className="mt-4 font-display text-display-xl text-balance text-ink-900">
+              Custom software and digital solutions for growing businesses
+            </h1>
+            <p className="lede mt-6 max-w-[36rem]">
+              We design, build and support custom software, enterprise applications and digital products that solve real operational problems, and we develop our own business software.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink to="/contact" track="home-hero" arrow>
+                Discuss your project
+              </ButtonLink>
+              <ButtonLink to="/products" variant="secondary" track="home-hero">
+                See our products
+              </ButtonLink>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <HeroCarousel label="What PriFab does" slides={slides} />
+          </div>
+        </div>
+      </section>
 
       {/* 2. Company introduction */}
       <section className="section" aria-labelledby="intro-h">
@@ -185,7 +209,7 @@ export default function Home() {
             <p>
               PriFab IT Solutions designs, develops and supports software for businesses: custom applications, enterprise systems, web and mobile apps, and AI and data work. We also build and maintain our own products for field sales, retail execution, HR, billing and education.
             </p>
-            <p>When a client already has a capable product team, we can add engineers to it or take on a defined workstream. That is one part of what we do, not the whole of it.</p>
+            <p>For clients with their own product teams, we also provide engineering support: individual engineers, a defined workstream or a long-term team.</p>
             <div className="flex flex-wrap gap-x-8 gap-y-3 pt-2">
               <ButtonLink to="/about" variant="arrow">
                 About the company
@@ -243,7 +267,8 @@ export default function Home() {
           <ul className="mt-10 grid gap-x-10 gap-y-8 border-t border-ink-900/15 pt-8 md:grid-cols-2 lg:grid-cols-3">
             {HOME_SOLUTIONS.map((s) => (
               <li key={s.id}>
-                <h3 className="text-lg font-semibold leading-snug">
+                <SolutionIcon id={s.id} />
+                <h3 className="mt-4 text-lg font-semibold leading-snug">
                   <Link to={`/solutions#${s.id}`} className="hover:text-brand-700">
                     {s.name}
                   </Link>
@@ -375,18 +400,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 8. Delivery approach */}
+      {/* 8. Delivery approach: 4 + 3 grid with a closing call to action */}
       <section className="section" aria-labelledby="approach-h">
         <div className="shell">
-          <SectionHeading eyebrow="How we deliver" title={<span id="approach-h">A delivery approach you can follow</span>} />
-          <ol className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-7">
+          <SectionHeading
+            eyebrow="How we deliver"
+            title={<span id="approach-h">From requirements to long-term support</span>}
+            intro="The same seven stages apply whether we build a new application or take over one you already run."
+          />
+          <ol className="mt-12 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {approach.map((step, i) => (
-              <li key={step.title} className="border-t-2 border-ink-900 pt-5">
-                <p className="text-sm font-semibold text-brand-700">{String(i + 1).padStart(2, '0')}</p>
+              <li key={step.title} className="flex flex-col bg-white p-6">
+                <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
                 <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
               </li>
             ))}
+            <li className="flex flex-col justify-between bg-ink-900 p-6 text-white">
+              <p className="text-lg font-semibold leading-snug">Start with a conversation about your requirements.</p>
+              <div className="pt-6">
+                <ButtonLink to="/contact" variant="brand" track="home-approach">
+                  Discuss your project
+                </ButtonLink>
+              </div>
+            </li>
           </ol>
         </div>
       </section>

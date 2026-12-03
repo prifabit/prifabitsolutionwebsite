@@ -2,7 +2,14 @@ import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
+import ProductShowcase from '../components/products/ProductShowcase';
+import { MerchandisingPreview, VanSalesPreview } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
+
+const PREVIEWS: Record<string, JSX.Element> = {
+  vansales: <VanSalesPreview />,
+  merchandising: <MerchandisingPreview />,
+};
 
 export default function Products() {
   const lead = PRODUCTS.filter((p) => p.lead);
@@ -25,53 +32,48 @@ export default function Products() {
           { label: 'Home', href: '/' },
           { label: 'Products', href: '/products' },
         ]}
-        lede={<p>Alongside client work, PriFab develops its own products for field sales, retail execution, HR, customer management, billing and education. Each can be configured for your organisation.</p>}
+        lede={<p>Alongside client work, PriFab develops its own products. VanSales and the Merchandising Solution are our lead products for sales, distribution and retail execution. Each product can be configured for your organisation.</p>}
       >
-        <ButtonLink to="/contact?service=products" track="products-hero" arrow>
-          Request a demo
+        <ButtonLink to="/contact?service=product-vansales" track="products-hero" arrow>
+          Request a VanSales demo
+        </ButtonLink>
+        <ButtonLink to="/contact?service=product-merchandising" variant="secondary" track="products-hero">
+          Request a Merchandising demo
         </ButtonLink>
       </PageHero>
 
-      <section className="section">
-        <div className="shell space-y-6">
-          {lead.map((p, i) => (
-            <article key={p.id} id={p.id} className={`grid scroll-mt-28 gap-0 lg:grid-cols-12 ${i % 2 ? 'bg-paper' : 'bg-ink-900 text-white'}`}>
-              <div className="p-8 sm:p-12 lg:col-span-6">
-                <p className={i % 2 ? 'eyebrow' : 'eyebrow-light'}>{p.tagline}</p>
-                <h2 className={`mt-4 font-display text-display-md ${i % 2 ? '' : 'text-white'}`}>{p.name}</h2>
-                <p className={`mt-5 text-lg leading-relaxed ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>{p.description}</p>
-                <p className={`mt-6 text-sm font-medium ${i % 2 ? 'text-ink-700' : 'text-white'}`}>Built for</p>
-                <p className={`mt-1 ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>{p.audience}</p>
-                <p className={`mt-6 text-sm font-medium ${i % 2 ? 'text-ink-700' : 'text-white'}`}>What it changes</p>
-                <ul className={`mt-2 space-y-1.5 ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>
-                  {p.value.map((v) => (
-                    <li key={v}>{v}</li>
-                  ))}
-                </ul>
-                <div className="mt-8">
-                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant={i % 2 ? 'primary' : 'brand'} track={`product-${p.id}`} className="whitespace-normal text-left">
-                    {`Request a ${p.name} demo`}
-                  </ButtonLink>
-                </div>
-              </div>
-              <ul className={`grid content-center gap-x-8 p-8 sm:grid-cols-2 sm:p-12 lg:col-span-6 ${i % 2 ? 'border-line lg:border-l' : 'border-line-dark lg:border-l'}`}>
-                {p.features.map((f) => (
-                  <li key={f} className={`border-b py-3 text-[0.95rem] ${i % 2 ? 'border-line text-ink-700' : 'border-line-dark text-ink-300'}`}>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </article>
+      <nav aria-label="Products on this page" className="border-b border-line bg-white">
+        <ul className="shell flex flex-wrap gap-x-6 gap-y-2 py-4 text-sm">
+          {lead.map((p) => (
+            <li key={p.id}>
+              <a href={`#${p.id}`} className="font-medium text-ink-800 hover:text-brand-700">
+                {p.name}
+              </a>
+            </li>
           ))}
-        </div>
-      </section>
+          <li>
+            <a href="#more-products" className="font-medium text-ink-800 hover:text-brand-700">
+              Business management tools
+            </a>
+          </li>
+        </ul>
+      </nav>
 
-      <section className="section border-t border-line">
+      {lead.map((p, i) => (
+        <ProductShowcase key={p.id} product={p} preview={PREVIEWS[p.id]} shaded={i % 2 === 1} />
+      ))}
+
+      <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20">
         <div className="shell">
-          <h2 className="font-display text-display-md">Business management tools</h2>
-          <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
+          <div className="max-w-2xl">
+            <h2 id="more-products-h" className="font-display text-display-md">
+              Business management tools
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">Smaller products for HR, education, customer management and billing, configured for each organisation.</p>
+          </div>
+          <div className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-2">
             {rest.map((p) => (
-              <article key={p.id} id={p.id} className="scroll-mt-28 border-t-2 border-ink-900 pt-6">
+              <article key={p.id} id={p.id} className="flex scroll-mt-28 flex-col bg-white p-6 sm:p-8">
                 <p className="meta">{p.tagline}</p>
                 <h3 className="mt-2 font-display text-display-sm">{p.name}</h3>
                 <p className="mt-3 leading-relaxed text-ink-600">{p.description}</p>
@@ -85,7 +87,7 @@ export default function Products() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5">
+                <div className="mt-auto pt-6">
                   <ButtonLink to={`/contact?service=${p.enquiry}`} variant="arrow" track={`product-${p.id}`}>
                     {`Ask about ${p.name}`}
                   </ButtonLink>

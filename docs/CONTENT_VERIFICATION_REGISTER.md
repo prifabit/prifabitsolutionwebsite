@@ -12,6 +12,8 @@ Status values:
 
 Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in articles); B1–B7 locations updated after the homepage rewrite; C5–C7, D4–D6 and G1–G4 added for the repositioning and blog changes.
 
+Revised 3 December 2026 (V3.1, visual refinement): B12 updated to the seven owner-named stages; B1–B6 locations updated after the engineering support consolidation; C3 updated; C8–C10 added (service deliverables, engagement models, hero copy); C6 extended (solution headlines and outcomes); D2 extended (payment processing restored); D4 rewritten with the three naming options; D7–D8 added (product showcases, sales and distribution diagram).
+
 ## A. Company facts
 
 | # | Claim (public wording) | Location | Origin | Status |
@@ -30,7 +32,7 @@ Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in
 
 | # | Claim | Location | Status |
 |---|---|---|---|
-| B1 | Clients can interview shortlisted engineers before they start | Staff augmentation, dedicated teams service | Verify. Standard practice, but must be true for every engagement |
+| B1 | Clients can interview shortlisted engineers before they start | Engineering support (`/staff-augmentation`), dedicated teams page | Verify. Standard practice, but must be true for every engagement |
 | B2 | "Technical screening by PriFab before profiles reach you" | Staff augmentation | Verify |
 | B3 | "Agreed overlap with your core business hours" | Staff augmentation | Verify |
 | B4 | Dedicated team may include QA and a delivery lead | Dedicated teams service, staff augmentation | Verify that PriFab can staff these roles |
@@ -41,7 +43,7 @@ Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in
 | B9 | Replacement of engineers who are not a fit | Removed | Removed |
 | B10 | Engineers dedicated exclusively to one client | Removed | Removed |
 | B11 | Onboarding within the first week | Removed | Removed |
-| B12 | Seven-step delivery approach (Discover, Plan, Design, Build, Test, Launch, Support), including testing alongside development and post-launch support | Home | Verify that it describes how PriFab actually delivers |
+| B12 | Seven delivery stages, named in the V3.1 brief: Requirement Discovery, Solution Planning, UI/UX and Architecture, Development, Quality Assurance, Deployment, Maintenance and Continuous Improvement. Each has a one-line description written for the site (for example "Iterative delivery, with working software demonstrated at regular intervals") | Home ("From requirements to long-term support") | Verify that the descriptions match how PriFab delivers. No certifications or guarantees are stated |
 | B13 | "Why PriFab" statements: services and products under one roof; experience inside larger teams (count of sectors computed from case studies); written engagements; flexible models | Home | Verify. No figures other than the computed sector count |
 
 ## C. Services, roles and technologies
@@ -50,10 +52,13 @@ Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in
 |---|---|---|---|
 | C1 | Roles offered: React/Next.js, React Native, Node.js/NestJS, full stack, Angular, Python/Django, PHP/Laravel, Android/iOS, DevOps, QA, UI/UX | Staff augmentation | Verify that each can be staffed now |
 | C2 | Technologies marked as offered but not in a case study (Next.js, Angular, Vue, Flutter, NestJS, Django, PHP/Laravel, .NET, MySQL, MongoDB, Redis, Azure, Docker, Kubernetes, ML, computer vision, data annotation) | Technologies, Home | Verify |
-| C3 | Service pages: data engineering and annotation, digital transformation, cloud and DevOps modernisation, IT outsourcing | `src/data/services.ts` | Verify that they are actively offered. Not featured on the homepage |
+| C3 | Service pages: Cloud and Application Modernisation (now a principal service, as the V3.1 brief lists it "if genuinely supported"); data engineering and annotation (under AI and Data Solutions); digital transformation (under Custom Software); Project and Workstream Delivery (formerly "IT Outsourcing", under Engineering Support) | `src/data/services.ts`, Services | Verify that each is actively offered. **Cloud and Application Modernisation: confirm it is genuinely supported, or remove it from the principal list** |
 | C4 | Industries pages: wording beyond the case study evidence | `src/pages/Industries.tsx`, Home industries list | Verify |
 | C5 | New service pages: UI/UX and Product Engineering; Application Maintenance and Support | `src/data/services.ts`, Home, nav | Verify that both are actively offered. Wording is general and makes no client claims |
-| C6 | Solutions page: seven solution areas (automation, enterprise and workflow, SaaS and platforms, sales and distribution, HR, data and AI, education) | `src/data/solutions.ts`, `/solutions`, Home | Verify each area is one PriFab wants to sell |
+| C6 | Solutions page: seven solution areas (automation, enterprise and workflow, SaaS and platforms, sales and distribution, HR, data and AI, education), each with a problem headline and two "What should change" lines | `src/data/solutions.ts`, `/solutions`, Home | Verify each area is one PriFab wants to sell. The "What should change" lines are aims, not measured results |
+| C8 | "Typical deliverables" and technology chips on each of the 10 principal service cards | `src/data/services.ts` (`deliverables`, `technologies`), Services | Verify. Written in V3.1 from the existing service descriptions; technologies not in a case study are covered by C2 |
+| C9 | Engineering Support and Flexible Engagements as one service with three models: individual engineering support, project or workstream delivery, long-term dedicated development teams | Services, `/staff-augmentation`, Home, contact form | Verify that all three models are offered today |
+| C10 | Homepage hero copy: H1 "Custom software and digital solutions for growing businesses", the lede, and the four slide headlines and bodies | `src/pages/Home.tsx` | Verify. Adapted from the H1 suggested in the V3.1 brief; no figures or client claims |
 | C7 | IT services positioning: "An IT services and software company"; outsourcing presented as one complementary offering | Home, About, Services, meta descriptions | Owner decision. Confirms the commercial priority set in the V3 brief |
 
 ## D. Products
@@ -61,10 +66,12 @@ Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in
 | # | Claim | Location | Status |
 |---|---|---|---|
 | D1 | Six PriFab products (VanSales, Merchandising Solution, HRMS, Admission and Fees, CRM, Billing) exist and can be demonstrated | `src/data/products.ts`, Products, Home, Solutions | Verify |
-| D2 | Feature lists for each product (messaging-bot inventory queries, GPS tracking, biometric attendance, multi-currency and others) | Products | Verify each feature |
+| D2 | Feature lists for each product (messaging-bot inventory queries, GPS tracking, biometric attendance, multi-currency and others). V3.1 restored "Payment processing" for VanSales from the original site ("Automated payment processing"); the original "40% sales efficiency" claim is still not used | Products, Solutions | Verify each feature |
 | D3 | "Each can be configured for your organisation" | Products hero, Home | Verify |
-| D4 | **Product names.** The site uses "VanSales" (from the previous redesign) and "Merchandising Solution". The original site source calls it "VanSales AI" ("AI-Powered Mobile Sales Management"); the V3 brief calls it "Elite VanSales". The live page `prifabit.com/products#vansales` could not be fetched from the build environment | Products, Home, Solutions, footer, contact form | **Owner decision.** Confirm the exact product names. Not renamed without approval |
+| D4 | **Product name: VanSales, Elite VanSales or VanSales AI.** The site uses "VanSales" (kept as instructed in V3.1). The original site source calls it "VanSales AI" ("AI-Powered Mobile Sales Management"); the V3 brief calls it "Elite VanSales". "Merchandising Solution" is also unconfirmed as the final name. The live page could not be fetched from the build environment (proxy blocks the domain) | Products, Home, Solutions, footer, contact form, `src/data/products.ts` (one `name` field) | **Owner decision, open.** Choose one of the three names. A rename is a one-line data change plus the CTA labels that include the name |
 | D5 | Target customer and "what it changes" lines for each product (for example "Distributors, wholesalers and FMCG companies with field and van sales teams") | `src/data/products.ts` | Verify. Written in V3 as plain restatements of the listed features; no metrics |
+| D7 | Product showcases: the problem statements, "Who it is for" lists, grouped capabilities and five-step "How it works" workflows for VanSales and the Merchandising Solution, and the two illustrative interface previews (labelled "Illustrative interface, not a product screenshot") | `src/data/products.ts` (`showcase`), `src/components/products/*`, Products | Verify. Each step restates a listed feature. **Replace the previews with approved real screenshots when PriFab supplies them** |
+| D8 | Solutions diagram "How the two products fit together" (field sales with VanSales, head office view from sales analytics and the performance dashboard, stores with the Merchandising Solution) | `src/pages/Solutions.tsx` | Verify that this is how the products are used together; it claims no integration beyond the listed features |
 | D6 | Product demo CTAs ("Request a VanSales demo") imply a demo can be arranged | Products, Home, Solutions | Verify a demo environment exists |
 
 ## E. Case studies

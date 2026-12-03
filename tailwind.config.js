@@ -55,7 +55,8 @@ export default {
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         // Headings use the same family as body text, set in semibold.
         display: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        // Used only inside illustrative mock-ups; the system monospace font is enough.
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {
         'display-xl': ['clamp(2.25rem, 2.4vw + 1.25rem, 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.022em', fontWeight: '600' }],

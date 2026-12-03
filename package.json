@@ -11,9 +11,11 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "qa": "node scripts/qa.mjs",
+    "visual-review": "node scripts/visual-review.mjs",
     "test:db": "node supabase/tests/hardening.test.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.8",
     "@supabase/supabase-js": "^2.56.0",
     "dompurify": "^3.5.1",
     "lucide-react": "^0.344.0",

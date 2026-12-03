@@ -1,5 +1,8 @@
 // PriFab's own software products. Names, descriptions and feature lists come
-// from the existing prifabit.com Products page (repository source). Unverified
+// from the existing prifabit.com Products page (repository source). "Payment
+// processing" for VanSales is restored from that page ("Automated payment
+// processing"). Problem, workflow and audience text restate the listed
+// features and must be confirmed by PriFab (register D2, D5, D7). Unverified
 // performance claims from the old site (e.g. "40% sales efficiency") are not
 // used. Audience and value lines are plain restatements of the listed
 // features; see docs/CONTENT_VERIFICATION_REGISTER.md section D.
@@ -15,6 +18,13 @@ export interface Product {
   /** Contact form preset used by "Request a demo". */
   enquiry: string;
   lead?: boolean;
+  /** Lead products only: the full showcase on /products. */
+  showcase?: {
+    problem: string;
+    customers: string[];
+    capabilityGroups: { title: string; items: string[] }[];
+    workflow: { title: string; body: string }[];
+  };
 }
 
 export const PRODUCTS: Product[] = [
@@ -33,6 +43,7 @@ export const PRODUCTS: Product[] = [
       'Sales analytics and reporting',
       'Offline capability with cloud sync',
       'GPS tracking and geofencing',
+      'Payment processing',
     ],
     value: [
       'One view of stock, orders and routes for office and field staff',
@@ -41,6 +52,23 @@ export const PRODUCTS: Product[] = [
     ],
     enquiry: 'product-vansales',
     lead: true,
+    showcase: {
+      problem:
+        'When stock, routes and sales are kept on paper or in separate spreadsheets, van stock and the day\'s sales are reconciled only after the route, and managers see performance late.',
+      customers: ['Distributors and wholesalers', 'FMCG companies with van or route sales', 'Field sales teams that often work without a connection'],
+      capabilityGroups: [
+        { title: 'Stock and inventory', items: ['Inventory queries through messaging bots', 'Real-time inventory tracking and alerts'] },
+        { title: 'Routes and field teams', items: ['Route planning', 'GPS tracking and geofencing', 'Offline capability with cloud sync'] },
+        { title: 'Customers, sales and payments', items: ['Customer relationship management', 'Payment processing', 'Sales analytics and reporting'] },
+      ],
+      workflow: [
+        { title: 'Plan the route', body: 'Routes are planned before the van leaves, with customer details to hand.' },
+        { title: 'Check stock on the van', body: 'Stock is tracked in real time, with alerts, and can be queried through a messaging bot.' },
+        { title: 'Visit customers', body: 'Visits and sales are recorded against each customer, with GPS tracking and geofencing.' },
+        { title: 'Keep working offline', body: 'The app works without a connection and syncs to the cloud when one is available.' },
+        { title: 'Review performance', body: 'Managers see sales analytics and reports without waiting for manual summaries.' },
+      ],
+    },
   },
   {
     id: 'merchandising',
@@ -57,6 +85,23 @@ export const PRODUCTS: Product[] = [
     ],
     enquiry: 'product-merchandising',
     lead: true,
+    showcase: {
+      problem:
+        'Brands and retail chains need to know that products are displayed as agreed in every store, but visit reports, photos and follow-up tasks are often scattered across messages and spreadsheets.',
+      customers: ['Consumer brands', 'Retail chains', 'Merchandising agencies that manage many stores'],
+      capabilityGroups: [
+        { title: 'Planograms and shelf compliance', items: ['Planogram management', 'Visual compliance monitoring', 'Brand consistency tracking'] },
+        { title: 'Store visits and tasks', items: ['Photo verification', 'Task management'] },
+        { title: 'Oversight across locations', items: ['Performance dashboard', 'Multi-location support'] },
+      ],
+      workflow: [
+        { title: 'Set the standard', body: 'Planograms define how products should be displayed in each store.' },
+        { title: 'Assign store tasks', body: 'Visits and in-store tasks are assigned to merchandisers across locations.' },
+        { title: 'Capture photo evidence', body: 'Merchandisers photograph the shelf during each visit.' },
+        { title: 'Check compliance', body: 'Photos are reviewed against the planogram for visual and brand compliance.' },
+        { title: 'Track performance', body: 'Compliance and task completion are visible on a dashboard for every location.' },
+      ],
+    },
   },
   {
     id: 'hrms',
