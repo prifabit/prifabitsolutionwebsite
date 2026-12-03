@@ -4,7 +4,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SEOHead from './components/SEOHead';
-import { initializeBlogPosts } from './lib/blogStorage';
 import { initAnalytics, trackPageView } from './lib/analytics';
 
 // Route-level code splitting
@@ -29,10 +28,6 @@ const Terms = React.lazy(() => import('./pages/Terms'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 initAnalytics();
-
-// Seed default blog posts into localStorage (existing behaviour, used as an
-// offline fallback when Supabase is unavailable).
-initializeBlogPosts();
 
 /** Page views and scroll restoration on navigation. */
 const RouteEffects = () => {

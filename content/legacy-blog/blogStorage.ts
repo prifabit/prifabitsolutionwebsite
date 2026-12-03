@@ -10,7 +10,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-15',
     readTime: '8 min read',
     category: 'Digital Transformation',
-    image: 'https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: true
   },
   {
@@ -22,7 +21,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-12',
     readTime: '6 min read',
     category: 'Staff Augmentation',
-    image: 'https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -34,7 +32,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-10',
     readTime: '7 min read',
     category: 'AI Products',
-    image: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -46,7 +43,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-08',
     readTime: '9 min read',
     category: 'Software Development',
-    image: 'https://images.pexels.com/photos/4164418/pexels-photo-4164418.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -58,7 +54,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-05',
     readTime: '6 min read',
     category: 'Education Technology',
-    image: 'https://images.pexels.com/photos/3184306/pexels-photo-3184306.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -70,7 +65,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-03',
     readTime: '8 min read',
     category: 'IT Consulting',
-    image: 'https://images.pexels.com/photos/3184287/pexels-photo-3184287.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -82,7 +76,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-01-01',
     readTime: '7 min read',
     category: 'Team Management',
-    image: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -94,7 +87,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2023-12-28',
     readTime: '10 min read',
     category: 'Digital Marketing',
-    image: 'https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -106,7 +98,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-02-20',
     readTime: '7 min read',
     category: 'Web Design',
-    image: 'https://images.pexels.com/photos/3945657/pexels-photo-3945657.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -118,7 +109,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-02-18',
     readTime: '8 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/3587620/pexels-photo-3587620.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -130,7 +120,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-02-15',
     readTime: '7 min read',
     category: 'Web Design',
-    image: 'https://images.pexels.com/photos/1334597/pexels-photo-1334597.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -142,7 +131,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-02-12',
     readTime: '9 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/4164418/pexels-photo-4164418.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   },
   {
@@ -154,7 +142,6 @@ export const DEFAULT_BLOG_POSTS = [
     date: '2024-02-10',
     readTime: '10 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/3848632/pexels-photo-3848632.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: false
   }
 ];

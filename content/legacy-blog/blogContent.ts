@@ -20,7 +20,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-15',
     readTime: '8 min read',
     category: 'Digital Transformation',
-    image: 'https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Digital transformation has become more than just a buzzword—it's a critical business imperative that determines whether organizations thrive or merely survive in today's rapidly evolving technological landscape.</p>
 
@@ -63,7 +62,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-12',
     readTime: '6 min read',
     category: 'Staff Augmentation',
-    image: 'https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>The staff augmentation industry is experiencing a revolutionary transformation powered by artificial intelligence. AI technologies are reshaping how companies identify, hire, and manage remote talent, making the process more efficient, accurate, and cost-effective.</p>
 
@@ -92,7 +90,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-10',
     readTime: '7 min read',
     category: 'AI Products',
-    image: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Field sales operations have traditionally been challenging to manage, with sales teams often working in isolation and struggling to access real-time information. Our VanSales AI platform is revolutionizing this landscape with intelligent bot integration.</p>
 
@@ -121,7 +118,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-08',
     readTime: '9 min read',
     category: 'Software Development',
-    image: 'https://images.pexels.com/photos/4164418/pexels-photo-4164418.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>The custom software development landscape is rapidly evolving, driven by emerging technologies, changing business requirements, and the need for competitive differentiation. Understanding these trends is crucial for businesses planning their digital transformation journey.</p>
 
@@ -156,7 +152,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-05',
     readTime: '6 min read',
     category: 'Education Technology',
-    image: 'https://images.pexels.com/photos/3184306/pexels-photo-3184306.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Educational institutions face increasing challenges in managing admissions, student inquiries, and fee collection. Our Smart Admission & Fees Management system leverages AI bots to streamline these processes and enhance student experience.</p>
 
@@ -191,7 +186,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-03',
     readTime: '8 min read',
     category: 'IT Consulting',
-    image: 'https://images.pexels.com/photos/3184287/pexels-photo-3184287.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>In today's rapidly evolving digital landscape, businesses need strategic IT consulting to navigate complex technology decisions and build effective digital strategies that drive growth and competitive advantage.</p>
 
@@ -226,7 +220,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-01-01',
     readTime: '7 min read',
     category: 'Team Management',
-    image: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Managing remote development teams effectively requires a different approach than traditional in-office management. Success depends on clear communication, proper tools, and well-defined processes that foster collaboration and productivity.</p>
 
@@ -261,7 +254,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2023-12-28',
     readTime: '10 min read',
     category: 'Digital Marketing',
-    image: 'https://images.pexels.com/photos/3769747/pexels-photo-3769747.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>IT companies face unique challenges in digital marketing, requiring specialized strategies that effectively communicate technical expertise while building trust and generating qualified leads in a competitive marketplace.</p>
 
@@ -299,7 +291,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-02-20',
     readTime: '7 min read',
     category: 'Web Design',
-    image: 'https://images.pexels.com/photos/3945657/pexels-photo-3945657.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>In today's mobile-first world, responsive web design has become an essential requirement rather than an option. Creating websites that provide optimal experiences across all devices is crucial for business success and user engagement.</p>
 
@@ -337,7 +328,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-02-18',
     readTime: '8 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/3587620/pexels-photo-3587620.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Website performance is critical for user experience, search engine rankings, and business conversion rates. Slow websites frustrate users and lose potential customers. Learn proven optimization techniques to speed up your website.</p>
 
@@ -375,7 +365,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-02-15',
     readTime: '7 min read',
     category: 'Web Design',
-    image: 'https://images.pexels.com/photos/1334597/pexels-photo-1334597.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Web accessibility ensures that websites are usable by everyone, including people with disabilities. Beyond being a moral imperative, it's also a legal requirement and business opportunity to reach a broader audience.</p>
 
@@ -413,7 +402,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-02-12',
     readTime: '9 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/4164418/pexels-photo-4164418.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Modern web development has evolved dramatically with the emergence of powerful JavaScript frameworks and libraries. Choosing the right technology stack is crucial for building scalable, maintainable web applications.</p>
 
@@ -466,7 +454,6 @@ export const BLOG_CONTENT: Record<string, Article> = {
     date: '2024-02-10',
     readTime: '10 min read',
     category: 'Web Development',
-    image: 'https://images.pexels.com/photos/3848632/pexels-photo-3848632.jpeg?auto=compress&cs=tinysrgb&w=1200',
     content: `
       <p>Search engine optimization (SEO) is essential for driving organic traffic to your website. A comprehensive SEO strategy involves technical optimization, content strategy, and link building.</p>
 

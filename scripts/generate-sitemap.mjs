@@ -13,7 +13,7 @@ const slugsFrom = (source, pattern) => [...source.matchAll(pattern)].map((m) => 
 
 const caseSlugs = slugsFrom(read('src/data/caseStudies.ts'), /^\s{4}slug: '([a-z0-9-]+)'/gm);
 const serviceHrefs = slugsFrom(read('src/data/services.ts'), /href: '(\/services\/[a-z0-9-]+)'/g);
-const blogSlugs = slugsFrom(read('src/lib/blogStorage.ts'), /slug: '([a-z0-9-]+)'/g);
+// Blog posts live in Supabase and are not known at build time, so only /blog is listed.
 
 const pages = [
   ['/', '1.0', 'weekly'],
@@ -31,7 +31,6 @@ const pages = [
   ['/terms', '0.2', 'yearly'],
   ...serviceHrefs.map((h) => [h, '0.8', 'monthly']),
   ...caseSlugs.map((s) => [`/case-studies/${s}`, '0.7', 'monthly']),
-  ...blogSlugs.map((s) => [`/blog/${s}`, '0.5', 'yearly']),
 ];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
