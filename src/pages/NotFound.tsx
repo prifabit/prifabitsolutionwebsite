@@ -12,10 +12,10 @@ const NotFound = () => (
         <ul className="mt-10 grid max-w-2xl gap-px bg-line sm:grid-cols-2">
           {[
             { to: '/', label: 'Home' },
-            { to: '/staff-augmentation', label: 'Hire dedicated developers' },
+            { to: '/solutions', label: 'Solutions' },
+            { to: '/products', label: 'Products' },
             { to: '/services', label: 'Services' },
             { to: '/case-studies', label: 'Case studies' },
-            { to: '/blog', label: 'Insights' },
             { to: '/contact', label: 'Contact us' },
           ].map((l) => (
             <li key={l.to} className="bg-paper">

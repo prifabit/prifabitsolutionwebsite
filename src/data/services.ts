@@ -7,7 +7,8 @@ export interface Service {
   href: string;
   name: string;
   shortName: string;
-  group: 'talent' | 'build' | 'specialist';
+  /** build = software delivery; modernise = AI, data and modernisation; support = maintenance and engineering capacity. */
+  group: 'build' | 'modernise' | 'support';
   summary: string;
   seoTitle: string;
   seoDescription: string;
@@ -20,53 +21,6 @@ export interface Service {
 }
 
 export const SERVICES: Service[] = [
-  {
-    slug: 'staff-augmentation',
-    href: '/staff-augmentation',
-    name: 'Dedicated Developers and IT Staff Augmentation',
-    shortName: 'Staff augmentation',
-    group: 'talent',
-    summary:
-      'Experienced engineers who join your team, work in your tools and report to your leads. Add one specialist or several, for months or years.',
-    seoTitle: 'IT Staff Augmentation and Dedicated Developers',
-    seoDescription: 'Hire dedicated React, Node.js, React Native and full stack developers who work as part of your team.',
-    intro: '',
-    whatWeDo: [],
-    howItWorks: [],
-    technologies: [],
-    goodFitFor: [],
-    relatedCaseStudies: [],
-  },
-  {
-    slug: 'dedicated-development-teams',
-    href: '/services/dedicated-development-teams',
-    name: 'Dedicated Development Teams',
-    shortName: 'Dedicated teams',
-    group: 'talent',
-    summary:
-      'A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.',
-    seoTitle: 'Dedicated Development Teams',
-    seoDescription:
-      'Build a dedicated remote development team with PriFab: engineers, QA and delivery leadership working on your product over the long term.',
-    intro:
-      'A dedicated team suits companies that have more product work than their in-house team can handle and want continuity rather than a rotating cast of contractors. We put together a team around your stack and roadmap, and it stays with your product.',
-    whatWeDo: [
-      { title: 'Team design', body: 'We agree the roles, seniority mix and ramp-up plan with you, starting from what the roadmap actually needs.' },
-      { title: 'Stable allocation', body: 'You meet team members before they start. Allocation and any changes of personnel are agreed with you in the contract.' },
-      { title: 'Delivery leadership', body: 'Where useful, a delivery lead handles sprint planning, reporting and day-to-day coordination with your product owner.' },
-      { title: 'Continuity planning', body: 'We document knowledge as the team works and plan handovers early, so a change of personnel does not set the product back.' },
-    ],
-    howItWorks: [
-      'Discovery call to understand the product, stack and current team.',
-      'Proposed team composition, with profiles for your review.',
-      'Interviews with your technical leads.',
-      'Onboarding into your repositories, tools and ceremonies.',
-      'Monthly review of capacity, quality and priorities.',
-    ],
-    technologies: ['React', 'Next.js', 'Node.js', 'NestJS', 'React Native', 'Python', 'PostgreSQL', 'AWS'],
-    goodFitFor: ['Product companies with a long-term roadmap', 'Teams replacing a fragmented contractor model', 'Businesses opening a second engineering stream'],
-    relatedCaseStudies: ['real-estate-property-platform', 'fashion-ecommerce-mobile-app', 'rental-management-platform'],
-  },
   {
     slug: 'custom-software-development',
     href: '/services/custom-software-development',
@@ -130,7 +84,7 @@ export const SERVICES: Service[] = [
   {
     slug: 'mobile-app-development',
     href: '/services/mobile-app-development',
-    name: 'Enterprise Mobile Application Development',
+    name: 'Mobile Application Development',
     shortName: 'Mobile applications',
     group: 'build',
     summary:
@@ -162,7 +116,7 @@ export const SERVICES: Service[] = [
     href: '/services/ai-and-machine-learning',
     name: 'AI and Machine Learning Solutions',
     shortName: 'AI and machine learning',
-    group: 'specialist',
+    group: 'modernise',
     summary:
       'Practical AI features inside real products: recommendations, conversational assistants, agent workflows and generative AI integrations.',
     seoTitle: 'AI and Machine Learning Development',
@@ -192,7 +146,7 @@ export const SERVICES: Service[] = [
     href: '/services/data-engineering-and-annotation',
     name: 'Data Engineering and Data Annotation',
     shortName: 'Data engineering',
-    group: 'specialist',
+    group: 'modernise',
     summary:
       'Pipelines, analytics and labelled datasets: the groundwork that dashboards, reporting and machine learning depend on.',
     seoTitle: 'Data Engineering and Data Annotation Services',
@@ -276,13 +230,72 @@ export const SERVICES: Service[] = [
     relatedCaseStudies: ['fashion-ecommerce-mobile-app', 'ai-ecommerce-platform', 'ai-shopping-platform'],
   },
   {
+    slug: 'ui-ux-product-engineering',
+    href: '/services/ui-ux-product-engineering',
+    name: 'UI/UX and Product Engineering',
+    shortName: 'UI/UX and product engineering',
+    group: 'build',
+    summary:
+      'Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.',
+    seoTitle: 'UI/UX Design and Product Engineering',
+    seoDescription:
+      'UI/UX design and product engineering: user flows, interface design, prototypes, design systems and the front-end engineering to build them.',
+    intro:
+      'Good products start with a clear picture of who uses them and what they need to get done. We help shape that picture, design the interface, and build it with engineers who care about the details users notice.',
+    whatWeDo: [
+      { title: 'Discovery', body: 'Short workshops to agree the users, the core journeys and what the first release must do.' },
+      { title: 'Interface design', body: 'Wireframes, visual design and clickable prototypes in Figma, reviewed with you before development starts.' },
+      { title: 'Design systems', body: 'Reusable components and tokens so the product stays consistent as it grows.' },
+      { title: 'Front-end engineering', body: 'React and React Native implementation that matches the design, with accessibility and performance built in.' },
+    ],
+    howItWorks: [
+      'Discovery workshop and user journey mapping.',
+      'Wireframes and prototype for review.',
+      'Visual design and component library.',
+      'Iterative build with design review in each sprint.',
+      'Usability fixes after launch.',
+    ],
+    technologies: ['Figma', 'React', 'Next.js', 'React Native', 'TypeScript', 'Storybook'],
+    goodFitFor: ['New products and MVPs', 'Products with usability problems', 'Teams without in-house design'],
+    relatedCaseStudies: ['ai-shopping-platform', 'trade-management-dashboard', 'membership-dining-rewards-app'],
+  },
+  {
+    slug: 'application-maintenance-support',
+    href: '/services/application-maintenance-support',
+    name: 'Application Maintenance and Support',
+    shortName: 'Maintenance and support',
+    group: 'support',
+    summary:
+      'Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.',
+    seoTitle: 'Application Maintenance and Support Services',
+    seoDescription:
+      'Application maintenance and support for web and mobile software: bug fixing, security and dependency updates, monitoring and enhancements.',
+    intro:
+      'Software keeps needing attention after launch. Libraries age, platforms change and users find edge cases. We take care of that work so your applications stay secure and your team can focus on what comes next.',
+    whatWeDo: [
+      { title: 'Corrective maintenance', body: 'Investigating and fixing defects, with a clear record of what changed and why.' },
+      { title: 'Updates', body: 'Framework, dependency and operating-system updates, including security patches.' },
+      { title: 'Monitoring', body: 'Error tracking and performance checks so problems are spotted before users report them.' },
+      { title: 'Small enhancements', body: 'Planned improvements delivered alongside maintenance, within an agreed monthly scope.' },
+    ],
+    howItWorks: [
+      'Code and infrastructure review to understand the current state.',
+      'Agreed scope, priorities and escalation contacts.',
+      'Regular maintenance cycle with release notes.',
+      'Periodic review of priorities and technical risks.',
+    ],
+    technologies: ['React', 'React Native', 'Node.js', 'PHP', 'Laravel', 'Python', 'AWS', 'Azure'],
+    goodFitFor: ['Applications without an in-house team', 'Products inherited from another vendor', 'Teams that want to focus on new features'],
+    relatedCaseStudies: ['enterprise-analytics-performance', 'rental-management-platform'],
+  },
+  {
     slug: 'it-outsourcing',
     href: '/services/it-outsourcing',
-    name: 'IT Outsourcing',
+    name: 'IT Outsourcing and Engineering Support',
     shortName: 'IT outsourcing',
-    group: 'talent',
+    group: 'support',
     summary:
-      'Hand over a defined workstream, such as application maintenance, QA or a product module, with agreed outcomes and regular reporting.',
+      'Hand over a defined workstream, such as a product module or QA, or extend your capacity with flexible engineering engagements.',
     seoTitle: 'IT Outsourcing Services',
     seoDescription:
       'IT outsourcing for software development, application maintenance, QA and support, with clear scope, reporting and accountability.',
@@ -291,7 +304,7 @@ export const SERVICES: Service[] = [
     whatWeDo: [
       { title: 'Application maintenance', body: 'Bug fixing, dependency updates, small enhancements and monitoring for existing applications.' },
       { title: 'Module delivery', body: 'Ownership of a defined product module, delivered to your standards and integrated with your main codebase.' },
-      { title: 'Quality assurance', body: 'Manual and automated testing as a dedicated function.' },
+      { title: 'Quality assurance', body: 'Manual and automated testing run as its own workstream.' },
       { title: 'Support', body: 'Agreed response times and escalation paths for production issues.' },
     ],
     howItWorks: [
@@ -309,7 +322,7 @@ export const SERVICES: Service[] = [
     href: '/services/digital-transformation',
     name: 'Digital Transformation',
     shortName: 'Digital transformation',
-    group: 'specialist',
+    group: 'modernise',
     summary:
       'Replacing manual, paper-based or fragmented processes with connected digital systems, one workflow at a time.',
     seoTitle: 'Digital Transformation Services',
@@ -338,7 +351,7 @@ export const SERVICES: Service[] = [
     href: '/services/cloud-devops-modernisation',
     name: 'Cloud, DevOps and Application Modernisation',
     shortName: 'Cloud and DevOps',
-    group: 'specialist',
+    group: 'modernise',
     summary:
       'CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.',
     seoTitle: 'Cloud, DevOps and Application Modernisation',
@@ -361,6 +374,53 @@ export const SERVICES: Service[] = [
     technologies: ['AWS', 'Azure', 'Docker', 'Kubernetes', 'GitHub Actions', 'Azure DevOps', 'CI/CD'],
     goodFitFor: ['Teams with manual release processes', 'Applications hard to change safely', 'Products moving to the cloud'],
     relatedCaseStudies: ['vehicle-insurance-platform', 'real-estate-property-platform', 'ott-streaming-android-app'],
+  },
+  {
+    slug: 'staff-augmentation',
+    href: '/staff-augmentation',
+    name: 'Staff Augmentation',
+    shortName: 'Staff augmentation',
+    group: 'support',
+    summary:
+      'Experienced engineers who join your team, work in your tools and report to your leads. Add one specialist or several, for months or years.',
+    seoTitle: 'Staff Augmentation and Engineering Support',
+    seoDescription: 'Add experienced React, Node.js, React Native and full stack engineers who work as part of your team.',
+    intro: '',
+    whatWeDo: [],
+    howItWorks: [],
+    technologies: [],
+    goodFitFor: [],
+    relatedCaseStudies: [],
+  },
+  {
+    slug: 'dedicated-development-teams',
+    href: '/services/dedicated-development-teams',
+    name: 'Dedicated Development Teams',
+    shortName: 'Dedicated teams',
+    group: 'support',
+    summary:
+      'A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.',
+    seoTitle: 'Dedicated Development Teams',
+    seoDescription:
+      'Build a dedicated remote development team with PriFab: engineers, QA and delivery leadership working on your product over the long term.',
+    intro:
+      'A dedicated team suits companies that have more product work than their in-house team can handle and want continuity rather than a rotating cast of contractors. We put together a team around your stack and roadmap, and it stays with your product.',
+    whatWeDo: [
+      { title: 'Team design', body: 'We agree the roles, seniority mix and ramp-up plan with you, starting from what the roadmap actually needs.' },
+      { title: 'Stable allocation', body: 'You meet team members before they start. Allocation and any changes of personnel are agreed with you in the contract.' },
+      { title: 'Delivery leadership', body: 'Where useful, a delivery lead handles sprint planning, reporting and day-to-day coordination with your product owner.' },
+      { title: 'Continuity planning', body: 'We document knowledge as the team works and plan handovers early, so a change of personnel does not set the product back.' },
+    ],
+    howItWorks: [
+      'Discovery call to understand the product, stack and current team.',
+      'Proposed team composition, with profiles for your review.',
+      'Interviews with your technical leads.',
+      'Onboarding into your repositories, tools and ceremonies.',
+      'Monthly review of capacity, quality and priorities.',
+    ],
+    technologies: ['React', 'Next.js', 'Node.js', 'NestJS', 'React Native', 'Python', 'PostgreSQL', 'AWS'],
+    goodFitFor: ['Product companies with a long-term roadmap', 'Teams replacing a fragmented contractor model', 'Businesses opening a second engineering stream'],
+    relatedCaseStudies: ['real-estate-property-platform', 'fashion-ecommerce-mobile-app', 'rental-management-platform'],
   },
 ];
 

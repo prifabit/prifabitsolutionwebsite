@@ -206,10 +206,10 @@ export default function CaseStudyDetail() {
 
       <CtaBand
         location={`case-study-${study.slug}`}
-        title="Looking for engineers with similar experience?"
-        body={`We provide engineers with ${study.stack.slice(0, 3).join(', ')} experience who work as part of your team. Tell us what you need.`}
-        primary={{ label: 'Discuss your project', to: '/contact' }}
-        secondary={{ label: 'Hire dedicated engineers', to: '/staff-augmentation#hire' }}
+        title="Working on something similar?"
+        body={`Our engineers have ${study.stack.slice(0, 3).join(', ')} experience. We can deliver a project like this or work alongside your team.`}
+        primary={{ label: 'Discuss a similar project', to: '/contact' }}
+        secondary={{ label: 'More case studies', to: '/case-studies' }}
       />
     </>
   );

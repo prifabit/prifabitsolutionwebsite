@@ -17,13 +17,14 @@ const serviceHrefs = slugsFrom(read('src/data/services.ts'), /href: '(\/services
 
 const pages = [
   ['/', '1.0', 'weekly'],
-  ['/staff-augmentation', '0.9', 'monthly'],
   ['/services', '0.9', 'monthly'],
+  ['/solutions', '0.8', 'monthly'],
+  ['/products', '0.8', 'monthly'],
+  ['/staff-augmentation', '0.8', 'monthly'],
   ['/case-studies', '0.9', 'monthly'],
   ['/about', '0.7', 'monthly'],
   ['/industries', '0.7', 'monthly'],
   ['/technologies', '0.6', 'monthly'],
-  ['/products', '0.6', 'monthly'],
   ['/careers', '0.6', 'weekly'],
   ['/blog', '0.6', 'weekly'],
   ['/contact', '0.8', 'yearly'],
@@ -42,4 +43,4 @@ ${pages
 `;
 
 writeFileSync(join(root, 'public/sitemap.xml'), xml);
-console.log(`sitemap.xml: ${pages.length} URLs (${caseSlugs.length} case studies, ${serviceHrefs.length} services, ${blogSlugs.length} posts)`);
+console.log(`sitemap.xml: ${pages.length} URLs (${caseSlugs.length} case studies, ${serviceHrefs.length} services)`);

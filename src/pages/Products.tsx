@@ -2,63 +2,7 @@ import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
-
-// PriFab's own software products. Feature lists are carried over from the
-// previous site; unverified performance claims (e.g. "40% efficiency") were removed.
-const PRODUCTS = [
-  {
-    id: 'vansales',
-    name: 'VanSales',
-    tagline: 'Mobile sales and distribution management',
-    description: 'A mobile sales solution for distribution teams, with messaging-bot inventory queries, real-time stock visibility and sales analytics.',
-    features: [
-      'Inventory queries through messaging bots',
-      'Real-time inventory tracking and alerts',
-      'Route planning',
-      'Customer relationship management',
-      'Sales analytics and reporting',
-      'Offline capability with cloud sync',
-      'GPS tracking and geofencing',
-    ],
-    lead: true,
-  },
-  {
-    id: 'merchandising',
-    name: 'Merchandising Platform',
-    tagline: 'Retail execution and visual merchandising',
-    description: 'For retail chains and brands that need to check shelf compliance, manage planograms and run store tasks.',
-    features: ['Planogram management', 'Visual compliance monitoring', 'Photo verification', 'Brand consistency tracking', 'Task management', 'Performance dashboard'],
-    lead: true,
-  },
-  {
-    id: 'hrms',
-    name: 'HRMS',
-    tagline: 'Human resource management',
-    description: 'Employee lifecycle management covering onboarding, payroll, attendance, leave and performance.',
-    features: ['Onboarding workflows', 'Payroll management', 'Biometric attendance integration', 'Performance evaluation', 'Leave management', 'Document portal', 'Compliance reporting'],
-  },
-  {
-    id: 'admission-fees',
-    name: 'Admission and Fees Management',
-    tagline: 'Education institution management',
-    description: 'Admissions, fee collection and student information for schools and colleges, with bot-based answers to common enquiries.',
-    features: ['Online admission portal', 'Automated fee collection and reminders', 'Student information system', 'Parent communication', 'Examination management', 'Bot support for enquiries'],
-  },
-  {
-    id: 'crm',
-    name: 'CRM',
-    tagline: 'Customer relationship management',
-    description: 'Lead, pipeline and customer communication management for sales teams.',
-    features: ['Lead management', 'Sales pipeline tracking', 'Customer communication hub', 'Task automation', 'Sales forecasting', 'Mobile access'],
-  },
-  {
-    id: 'billing',
-    name: 'Billing Software',
-    tagline: 'Invoicing and billing',
-    description: 'Invoicing, payment tracking and financial reporting with tax calculation and multi-currency support.',
-    features: ['Invoice generation', 'Payment tracking', 'Customer management', 'Financial reporting', 'Multi-currency support', 'Tax calculation'],
-  },
-];
+import { PRODUCTS } from '../data/products';
 
 export default function Products() {
   const lead = PRODUCTS.filter((p) => p.lead);
@@ -96,9 +40,17 @@ export default function Products() {
                 <p className={i % 2 ? 'eyebrow' : 'eyebrow-light'}>{p.tagline}</p>
                 <h2 className={`mt-4 font-display text-display-md ${i % 2 ? '' : 'text-white'}`}>{p.name}</h2>
                 <p className={`mt-5 text-lg leading-relaxed ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>{p.description}</p>
+                <p className={`mt-6 text-sm font-medium ${i % 2 ? 'text-ink-700' : 'text-white'}`}>Built for</p>
+                <p className={`mt-1 ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>{p.audience}</p>
+                <p className={`mt-6 text-sm font-medium ${i % 2 ? 'text-ink-700' : 'text-white'}`}>What it changes</p>
+                <ul className={`mt-2 space-y-1.5 ${i % 2 ? 'text-ink-600' : 'text-ink-300'}`}>
+                  {p.value.map((v) => (
+                    <li key={v}>{v}</li>
+                  ))}
+                </ul>
                 <div className="mt-8">
-                  <ButtonLink to="/contact?service=products" variant={i % 2 ? 'primary' : 'brand'} track={`product-${p.id}`}>
-                    Request a demo
+                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant={i % 2 ? 'primary' : 'brand'} track={`product-${p.id}`}>
+                    {`Request a ${p.name} demo`}
                   </ButtonLink>
                 </div>
               </div>
@@ -123,6 +75,9 @@ export default function Products() {
                 <p className="meta">{p.tagline}</p>
                 <h3 className="mt-2 font-display text-display-sm">{p.name}</h3>
                 <p className="mt-3 leading-relaxed text-ink-600">{p.description}</p>
+                <p className="mt-3 text-sm text-ink-600">
+                  <span className="font-medium text-ink-800">Built for:</span> {p.audience}
+                </p>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {p.features.map((f) => (
                     <li key={f} className="chip">
@@ -130,6 +85,11 @@ export default function Products() {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-5">
+                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant="arrow" track={`product-${p.id}`}>
+                    {`Ask about ${p.name}`}
+                  </ButtonLink>
+                </div>
               </article>
             ))}
           </div>
@@ -141,7 +101,7 @@ export default function Products() {
         title="Want to see a product in use?"
         body="Tell us which product you are interested in and how your team works today. We will arrange a walkthrough."
         primary={{ label: 'Request a demo', to: '/contact?service=products' }}
-        secondary={{ label: 'Explore our capabilities', to: '/services' }}
+        secondary={{ label: 'Need something custom? See our services', to: '/services' }}
       />
     </>
   );

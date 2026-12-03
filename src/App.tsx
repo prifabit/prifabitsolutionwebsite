@@ -12,6 +12,7 @@ const About = React.lazy(() => import('./pages/About'));
 const Services = React.lazy(() => import('./pages/Services'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 const Products = React.lazy(() => import('./pages/Products'));
+const Solutions = React.lazy(() => import('./pages/Solutions'));
 const Industries = React.lazy(() => import('./pages/Industries'));
 const Technologies = React.lazy(() => import('./pages/Technologies'));
 const CaseStudies = React.lazy(() => import('./pages/CaseStudies'));
@@ -86,6 +87,7 @@ function App() {
                 <Route path="/services" element={<Services />} />
                 <Route path="/services/:slug" element={<ServiceDetail />} />
                 <Route path="/staff-augmentation" element={<StaffAugmentation />} />
+                <Route path="/solutions" element={<Solutions />} />
                 <Route path="/products" element={<Products />} />
                 <Route path="/industries" element={<Industries />} />
                 <Route path="/technologies" element={<Technologies />} />

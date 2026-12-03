@@ -6,31 +6,30 @@ const columns = [
   {
     title: 'Services',
     links: [
-      { label: 'Dedicated developers', href: '/staff-augmentation' },
-      { label: 'Dedicated teams', href: '/services/dedicated-development-teams' },
       { label: 'Custom software', href: '/services/custom-software-development' },
-      { label: 'Mobile applications', href: '/services/mobile-app-development' },
-      { label: 'AI and machine learning', href: '/services/ai-and-machine-learning' },
+      { label: 'Enterprise applications', href: '/services/enterprise-application-development' },
+      { label: 'Web and mobile apps', href: '/services/web-application-development' },
+      { label: 'AI and data', href: '/services/ai-and-machine-learning' },
+      { label: 'Engineering support', href: '/staff-augmentation' },
       { label: 'All services', href: '/services' },
     ],
   },
   {
-    title: 'Industries',
+    title: 'Solutions and products',
     links: [
-      { label: 'Real estate', href: '/industries#real-estate' },
-      { label: 'E-commerce and retail', href: '/industries#ecommerce' },
-      { label: 'Financial services', href: '/industries#financial-services' },
-      { label: 'Automotive', href: '/industries#automotive' },
-      { label: 'Healthcare', href: '/industries#healthcare' },
-      { label: 'All industries', href: '/industries' },
+      { label: 'All solutions', href: '/solutions' },
+      { label: 'VanSales', href: '/products#vansales' },
+      { label: 'Merchandising Solution', href: '/products#merchandising' },
+      { label: 'HRMS', href: '/products#hrms' },
+      { label: 'All products', href: '/products' },
+      { label: 'Industries', href: '/industries' },
     ],
   },
   {
     title: 'Company',
     links: [
-      { label: 'Case studies', href: '/case-studies' },
       { label: 'About us', href: '/about' },
-      { label: 'Products', href: '/products' },
+      { label: 'Case studies', href: '/case-studies' },
       { label: 'Technologies', href: '/technologies' },
       { label: 'Insights', href: '/blog' },
       { label: 'Careers', href: '/careers' },
@@ -50,7 +49,7 @@ const Footer = () => {
             <img src="/prifab-logo.png" srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x" alt="PriFab IT Solutions" width={130} height={36} className="h-8 w-auto" loading="lazy" />
           </Link>
           <p className="mt-6 max-w-sm leading-relaxed">
-            PriFab IT Solutions provides dedicated engineers, engineering teams and custom software development. Based in India, working with international clients.
+            PriFab IT Solutions builds custom and enterprise software, digital products and its own business applications, with flexible engineering support. Based in India, working with international clients.
           </p>
           <dl className="mt-8 space-y-3 text-sm">
             <div>

@@ -51,6 +51,13 @@ export function useAdminAccess() {
   const [access, setAccess] = useState<AdminAccess>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const checkedFor = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   // 1. Track the session. The auth callback only stores the session: it never
   //    calls Supabase itself (supabase-js can deadlock if it does) and never
@@ -71,11 +78,14 @@ export function useAdminAccess() {
   }, []);
 
   // 2. Verify the role whenever the signed-in user changes (not on token
-  //    refreshes for the same user), or when the user presses Retry.
+  //    refreshes or repeated auth events for the same user), or on Retry.
+  //    A result is applied only if it still belongs to the latest check, so a
+  //    re-render cannot cancel a check without starting another one.
+  const ready = session !== undefined;
   const userId = session?.user?.id ?? null;
   const email = session?.user?.email ?? null;
   useEffect(() => {
-    if (session === undefined) return;
+    if (!ready) return;
     if (!userId) {
       checkedFor.current = null;
       setAccess({ status: 'signed-out' });
@@ -84,18 +94,14 @@ export function useAdminAccess() {
     const key = `${userId}:${attempt}`;
     if (checkedFor.current === key) return;
     checkedFor.current = key;
-    let active = true;
     setAccess({ status: 'checking' });
     checkAdminRole().then((result) => {
-      if (!active) return;
+      if (!mounted.current || checkedFor.current !== key) return;
       if (result === 'admin') setAccess({ status: 'admin', email });
       else if (result === 'denied') setAccess({ status: 'denied', email });
       else setAccess({ status: 'error', message: 'We could not verify admin access. Check your connection and try again.' });
     });
-    return () => {
-      active = false;
-    };
-  }, [session, userId, email, attempt]);
+  }, [ready, userId, email, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const signOut = useCallback(async () => {

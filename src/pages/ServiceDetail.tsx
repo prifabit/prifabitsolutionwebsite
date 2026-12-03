@@ -45,9 +45,15 @@ export default function ServiceDetail() {
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} track={`service-${service.slug}`} arrow>
           Discuss your project
         </ButtonLink>
-        <ButtonLink to="/staff-augmentation" variant="secondary">
-          Hire dedicated engineers
-        </ButtonLink>
+        {service.group === 'support' ? (
+          <ButtonLink to="/staff-augmentation#models" variant="secondary">
+            Compare engagement models
+          </ButtonLink>
+        ) : (
+          <ButtonLink to="/case-studies" variant="secondary">
+            See related case studies
+          </ButtonLink>
+        )}
       </PageHero>
 
       <section className="section">

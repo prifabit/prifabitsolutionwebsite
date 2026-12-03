@@ -11,9 +11,9 @@ interface CtaBandProps {
 /** Closing call to action used at the end of most pages. */
 export default function CtaBand({
   title = 'Tell us what you need to build',
-  body = 'Share the product, the stack and where you need help: extra engineers, a dedicated team or a defined project. We will reply by email to arrange a conversation with someone technical.',
+  body = 'Describe the software, the business problem or the team you need. We will reply by email to arrange a conversation with someone technical.',
   primary = { label: 'Discuss your project', to: '/contact' },
-  secondary = { label: 'Explore our capabilities', to: '/services' },
+  secondary = { label: 'Explore our services', to: '/services' },
   location,
 }: CtaBandProps) {
   return (

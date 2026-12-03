@@ -14,7 +14,7 @@ export default function Contact() {
     <>
       <Seo
         title="Contact PriFab IT Solutions | Discuss Your Project"
-        description="Talk to PriFab about dedicated developers, engineering teams or a software project. Offices in Indore and Nanded, India, with listed offices in Dubai and the UK."
+        description="Talk to PriFab about a software project, a product demo or engineering support. Offices in Indore and Nanded, India, with listed offices in Dubai and the UK."
         path="/contact"
         breadcrumbs={[
           { label: 'Home', href: '/' },

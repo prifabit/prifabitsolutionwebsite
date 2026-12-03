@@ -7,17 +7,17 @@ import CtaBand from '../components/ui/CtaBand';
 import { SERVICES, type Service } from '../data/services';
 
 const groups: { key: Service['group']; title: string; intro: string }[] = [
-  { key: 'talent', title: 'Engineering capacity', intro: 'Add engineers to your team, or hand over a defined workstream.' },
-  { key: 'build', title: 'Software development', intro: 'Design, build and support web, mobile and enterprise applications.' },
-  { key: 'specialist', title: 'Specialist capabilities', intro: 'AI, data, cloud and the modernisation work around them.' },
+  { key: 'build', title: 'Build software', intro: 'Design and engineering for custom, enterprise, web, mobile and e-commerce applications.' },
+  { key: 'modernise', title: 'Modernise and add intelligence', intro: 'Cloud, data and AI work, and the modernisation of systems you already rely on.' },
+  { key: 'support', title: 'Support and extend', intro: 'Keep applications running and improving, or add engineers and teams when your own capacity is the constraint.' },
 ];
 
 export default function Services() {
   return (
     <>
       <Seo
-        title="Software Development and IT Staff Augmentation Services"
-        description="Dedicated developers, dedicated teams, custom software, web and mobile applications, AI and machine learning, data engineering, cloud and DevOps, and IT outsourcing."
+        title="Software Development, Enterprise Applications and IT Services"
+        description="Custom software, enterprise applications, web and mobile development, UI/UX, AI and data, cloud modernisation, application support and flexible engineering capacity."
         path="/services"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -26,18 +26,18 @@ export default function Services() {
       />
       <PageHero
         eyebrow="Services"
-        title="Engineering capacity and software delivery, under one roof."
+        title="Software and IT services, from first design to long-term support."
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Services', href: '/services' },
         ]}
-        lede={<p>Most clients start with one of two needs: experienced engineers to strengthen their team, or a partner to deliver a defined piece of software. We do both, and engagements often move from one to the other.</p>}
+        lede={<p>We design, build and modernise business software, then support it in production. When a client already has a product team, we can also add engineers to it. Services are grouped below by the kind of work.</p>}
       >
-        <ButtonLink to="/staff-augmentation" track="services-hero" arrow>
-          Hire dedicated engineers
+        <ButtonLink to="/contact" track="services-hero" arrow>
+          Request a proposal
         </ButtonLink>
-        <ButtonLink to="/contact" variant="secondary">
-          Request a Development Proposal
+        <ButtonLink to="/solutions" variant="secondary" track="services-hero">
+          Browse solutions by problem
         </ButtonLink>
       </PageHero>
 
@@ -69,7 +69,7 @@ export default function Services() {
         <div className="shell grid gap-8 md:grid-cols-2">
           <div>
             <h2 className="font-display text-display-sm">Software products</h2>
-            <p className="mt-3 leading-relaxed text-ink-600">PriFab also builds its own business software, including field sales, HRMS, CRM and education management tools.</p>
+            <p className="mt-3 leading-relaxed text-ink-600">PriFab also builds its own business software: VanSales, a Merchandising Solution, HRMS, CRM, billing and education management.</p>
             <div className="mt-5">
               <ButtonLink to="/products" variant="arrow">
                 View products
@@ -88,7 +88,7 @@ export default function Services() {
         </div>
       </section>
 
-      <CtaBand location="services" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location="services" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Read case studies', to: '/case-studies' }} />
     </>
   );
 }

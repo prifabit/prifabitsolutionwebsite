@@ -228,10 +228,10 @@ export default function CaseStudies() {
 
       <CtaBand
         location="case-studies"
-        title="Need engineers with this kind of experience?"
-        body="Tell us about the product and the roles you need. We will come back with suitable profiles and a proposed engagement model."
-        primary={{ label: 'Hire dedicated engineers', to: '/staff-augmentation#hire' }}
-        secondary={{ label: 'Discuss your project', to: '/contact' }}
+        title="Need this kind of experience on your project?"
+        body="Tell us about the software you are building or the roles you need. We will suggest a delivery approach or suitable engineers."
+        primary={{ label: 'Tell us about your project', to: '/contact' }}
+        secondary={{ label: 'Browse our services', to: '/services' }}
       />
     </>
   );

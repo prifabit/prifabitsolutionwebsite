@@ -8,12 +8,12 @@ import { CASE_STUDIES } from '../data/caseStudies';
 
 const principles = [
   {
-    title: 'Senior people on real work',
-    body: 'Our engineers have led front-end performance work, owned modules and built applications from the ground up. We put people forward for roles they can genuinely do.',
+    title: 'Experienced people on real work',
+    body: 'Our engineers have led front-end performance work, owned modules and built applications from the ground up. We staff projects and roles with people who can genuinely do them.',
   },
   {
-    title: 'Your process, not ours',
-    body: 'Augmented engineers adopt your tools, standards and rituals. We do not add a layer of account management between you and the people writing your code.',
+    title: 'Direct access to the people doing the work',
+    body: 'Whether we run the project or join your team, you talk to the engineers and leads building your software, not a layer of account management.',
   },
   {
     title: 'Continuity is planned, not hoped for',
@@ -30,7 +30,7 @@ export default function About() {
     <>
       <Seo
         title="About PriFab IT Solutions"
-        description="PriFab IT Solutions is an IT services company providing dedicated developers, engineering teams and custom software development. Based in India, working with international clients."
+        description="PriFab IT Solutions is an IT services and software development company. We build custom and enterprise software, develop our own business products, and offer flexible engineering support."
         path="/about"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -39,14 +39,14 @@ export default function About() {
       />
       <PageHero
         eyebrow="About PriFab"
-        title="Engineering capacity and software delivery for companies building digital products"
+        title="An IT services and software company that builds, supports and owns software"
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'About', href: '/about' },
         ]}
         lede={
           <p>
-            PriFab IT Solutions provides experienced engineering talent and software development services. Founded in 2019 and based in India, we work with businesses that need capable engineers and a partner they can rely on for the long term.
+            PriFab IT Solutions designs, develops and supports business software, and builds its own products. Founded in 2019 and based in India, we work with organisations that want a long-term technology partner.
           </p>
         }
       />
@@ -54,21 +54,21 @@ export default function About() {
       <section className="section">
         <div className="shell grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionHeading eyebrow="What we do" title="Our three lines of work" />
+            <SectionHeading eyebrow="Our work" title="Three areas, one company" />
           </div>
           <div className="space-y-10 lg:col-span-7">
             {[
               {
-                h: 'Dedicated engineers and staff augmentation',
-                p: 'Our main line of business. We provide React, React Native, Node.js, Python, PHP, DevOps and QA engineers who join client teams and work under their leadership, for months or years.',
+                h: 'Software development and IT services',
+                p: 'We design, build and modernise custom, enterprise, web and mobile applications, add AI and data capabilities, and support them after launch.',
               },
               {
-                h: 'Custom software development',
-                p: 'We design and build web, mobile and enterprise applications for clients who want a partner to deliver a defined scope, and we support them after launch.',
+                h: 'PriFab products',
+                p: 'We build and maintain our own business software: VanSales, the Merchandising Solution, HRMS, CRM, billing and admission and fees management.',
               },
               {
-                h: 'Our own software products',
-                p: 'We also build business software for field sales, HR, CRM, billing and education management.',
+                h: 'Flexible engineering support',
+                p: 'For clients with their own product teams, we add React, React Native, Node.js, Python, PHP, DevOps and QA engineers, or take on a defined workstream.',
               },
             ].map((b) => (
               <div key={b.h} className="border-t border-line pt-6">
@@ -101,7 +101,7 @@ export default function About() {
           </div>
           <div className="lg:col-span-7">
             <p className="text-lg leading-relaxed text-ink-700">
-              Much of our experience comes from engineers we have placed inside client and partner teams. In those projects, our engineer was one contributor in a wider team, and sometimes another company held the client relationship.
+              Much of the experience in our case studies comes from engineers working inside client and partner teams. In those projects, our engineer was one contributor in a wider team, and sometimes another company held the client relationship.
             </p>
             <p className="mt-5 text-lg leading-relaxed text-ink-700">
               Our {CASE_STUDIES.length} published case studies say exactly that. Each one names the engineer's role and what they were responsible for, and withholds client names unless publication has been approved. We would rather undersell than mislead.

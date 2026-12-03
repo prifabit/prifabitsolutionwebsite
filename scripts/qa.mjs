@@ -25,7 +25,7 @@ const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies
 
 const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
-const KEY_PAGES = ['/', '/services', '/services/dedicated-development-teams', '/staff-augmentation', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
+const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/staff-augmentation', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
 
 const launch = { args: ['--no-sandbox'] };
@@ -40,7 +40,9 @@ async function blockSupabase(ctx) {
 }
 
 // 1. Every route at every width ------------------------------------------
-for (const width of WIDTHS) {
+// QA_ONLY=interactions skips sections 1-3 (for fast re-runs while fixing).
+const ONLY_INTERACTIONS = process.env.QA_ONLY === 'interactions';
+for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
@@ -87,7 +89,7 @@ for (const width of WIDTHS) {
   const ctx = await browser.newContext();
   await blockSupabase(ctx);
   const page = await ctx.newPage();
-  const unique = [...new Set(report.links)].sort();
+  const unique = ONLY_INTERACTIONS ? [] : [...new Set(report.links)].sort();
   report.links = [];
   for (const href of unique) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' }).catch(() => {});
@@ -98,7 +100,7 @@ for (const width of WIDTHS) {
 }
 
 // 3. Accessibility (axe-core, WCAG 2.2 A/AA rules) ------------------------
-for (const [label, width] of [['desktop', 1440], ['mobile', 390]]) {
+for (const [label, width] of ONLY_INTERACTIONS ? [] : [['desktop', 1440], ['mobile', 390]]) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
@@ -206,9 +208,253 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  await page.goto(BASE + '/blog/web-performance-optimization-guide', { waitUntil: 'networkidle' });
-  test('Blog: article renders sanitised content', (await page.locator('.article-body h2').count()) > 0 && (await page.locator('.article-body script').count()) === 0);
+  // Hero carousel ---------------------------------------------------------
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const visibleSlide = () =>
+    page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"]')].findIndex((el) => el.getAttribute('aria-hidden') !== 'true'));
+  const slideCount = await page.locator('[aria-roledescription="slide"]').count();
+  const firstH2 = await page.locator('[aria-roledescription="slide"]').first().locator('h2').textContent();
+  test('Carousel: 4 slides, first slide visible on load', slideCount === 4 && (await visibleSlide()) === 0 && /Custom software/.test(firstH2 || ''), { slideCount, firstH2 });
+  const hiddenTabbable = await page.evaluate(() =>
+    [...document.querySelectorAll('[aria-roledescription="slide"][aria-hidden="true"]')].every((el) => el.hasAttribute('inert')),
+  );
+  test('Carousel: hidden slides are inert (links not tabbable)', hiddenTabbable);
+  await page.click('button[aria-label="Next slide"]');
+  const afterNext = await visibleSlide();
+  await page.click('button[aria-label="Previous slide"]');
+  const afterPrev = await visibleSlide();
+  await page.click('button[aria-label="Previous slide"]');
+  const wrapped = await visibleSlide();
+  test('Carousel: next, previous and wrap-around', afterNext === 1 && afterPrev === 0 && wrapped === 3, { afterNext, afterPrev, wrapped });
+  await page.click('button:has-text("Show slide 2")');
+  const picked = await visibleSlide();
+  await page.keyboard.press('ArrowRight');
+  const keyRight = await visibleSlide();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  const keyLeft = await visibleSlide();
+  test('Carousel: slide picker and arrow keys', picked === 1 && keyRight === 2 && keyLeft === 0, { picked, keyRight, keyLeft });
+  const current = await page.locator('button[aria-current="true"]').count();
+  test('Carousel: active picker marked aria-current', current === 1);
+  // Autoplay: with the pointer away and focus outside, it advances after ~7 s.
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.mouse.move(5, 890);
+  await page.waitForTimeout(7600);
+  const autoAdvanced = await visibleSlide();
+  await page.hover('[aria-roledescription="carousel"] h2 >> visible=true');
+  const beforeHoverWait = await visibleSlide();
+  await page.waitForTimeout(7600);
+  const afterHoverWait = await visibleSlide();
+  test('Carousel: autoplay advances, and pauses while hovered', autoAdvanced === 1 && beforeHoverWait === afterHoverWait, { autoAdvanced, beforeHoverWait, afterHoverWait });
+  await page.mouse.move(5, 890);
+  await page.click('button[aria-label="Pause automatic slide changes"]');
+  await page.mouse.move(5, 890);
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  const pausedAt = await visibleSlide();
+  await page.waitForTimeout(7600);
+  test('Carousel: pause button stops autoplay', (await visibleSlide()) === pausedAt && (await page.locator('button[aria-label="Resume automatic slide changes"]').count()) === 1);
+  // Every hero CTA resolves to a real page (and anchor where given).
+  const ctas = await page.$$eval('[aria-roledescription="slide"] a[href]', (as) => as.map((a) => a.getAttribute('href')));
+  const ctaResults = [];
+  for (const href of ctas) {
+    await page.goto(BASE + href, { waitUntil: 'networkidle' });
+    const notFound = await page.evaluate(() => document.title.startsWith('Page not found'));
+    const hash = href.includes('#') ? href.split('#')[1] : null;
+    const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
+    ctaResults.push({ href, ok: !notFound && anchorOk });
+  }
+  test(`Carousel: all ${ctas.length} slide CTAs resolve (pages and anchors)`, ctas.length === 8 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
   await ctx.close();
+}
+{
+  // Reduced motion: no autoplay and no pause button.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.mouse.move(5, 890);
+  await page.waitForTimeout(7600);
+  const idx = await page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"]')].findIndex((el) => el.getAttribute('aria-hidden') !== 'true'));
+  test('Carousel: reduced motion disables autoplay', idx === 0 && (await page.locator('button[aria-label^="Pause"]').count()) === 0, { idx });
+  await ctx.close();
+}
+{
+  // Products, solutions and product-specific CTAs.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const homeProducts = await page.locator('#products-h').count();
+  const vansalesCta = await page.locator('a[href="/contact?service=product-vansales"]').first().textContent();
+  test('Home: products section with VanSales demo CTA', homeProducts === 1 && /VanSales demo/.test(vansalesCta || ''), vansalesCta);
+  await page.goto(BASE + '/contact?service=product-vansales', { waitUntil: 'networkidle' });
+  test('Contact: product demo preset selected', (await page.inputValue('#cf-service')) === 'product-vansales');
+  await page.goto(BASE + '/products', { waitUntil: 'networkidle' });
+  const ids = await page.$$eval('main article[id]', (as) => as.map((a) => a.id));
+  test('Products: VanSales and Merchandising Solution present with anchors', ids.includes('vansales') && ids.includes('merchandising') && (await page.locator('text=Merchandising Solution').count()) > 0, ids);
+  await page.goto(BASE + '/solutions', { waitUntil: 'networkidle' });
+  const solutionIds = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
+  test('Solutions: 7 solution areas with anchors', solutionIds.length === 7, solutionIds);
+  await ctx.close();
+}
+{
+  // Blog: only Supabase posts with published = true; seeded fictional authors filtered.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/blog', { waitUntil: 'networkidle' });
+  test('Blog: backend unavailable shows unavailable state, no legacy posts', (await page.locator('text=Articles could not be loaded').count()) === 1 && (await page.locator('main article').count()) === 0);
+  let blogQuery = '';
+  await page.route('**/rest/v1/blog_posts**', (route) => {
+    const url = route.request().url();
+    blogQuery = url;
+    const slugFilter = new URL(url).searchParams.get('slug');
+    const rows = [
+        { id: 1, slug: 'digital-transformation-guide-2024', title: 'Seeded example', excerpt: 'x', content: '<p>x</p>', category: 'Technology', author: 'Sarah Johnson', published: true, featured: true, created_at: '2024-01-15T00:00:00Z' },
+        { id: 2, slug: 'approved-post', title: 'Approved company article', excerpt: 'An approved article.', content: '<h2>Heading</h2><p>Body</p><script>window.__xss=1</script>', category: 'Engineering', author: 'Someone Unapproved', published: true, featured: false, created_at: '2026-11-20T00:00:00Z' },
+    ];
+    // Emulate PostgREST's slug=eq.<slug> filter for single-post requests.
+    const body = slugFilter ? rows.filter((r) => `eq.${r.slug}` === slugFilter) : rows;
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await page.goto(BASE + '/blog', { waitUntil: 'networkidle' });
+  const titles = await page.locator('main article h2, main article h3').allTextContents();
+  test('Blog: query filters published=true; seeded example post hidden', /published=eq\.true/.test(blogQuery) && titles.some((t) => /Approved company article/.test(t)) && !titles.some((t) => /Seeded example/.test(t)), { titles, blogQuery: blogQuery.split('?')[1] });
+  await page.goto(BASE + '/blog/approved-post', { waitUntil: 'networkidle' });
+  const byline = await page.locator('main').textContent();
+  const ld = await page.$$eval('script[type="application/ld+json"]', (ss) => ss.map((x) => x.textContent).join(' '));
+  test('Blog post: unapproved author shown as company, JSON-LD author is Organization, script stripped', !/Someone Unapproved/.test(byline || '') && /PriFab IT Solutions/.test(byline || '') && /"author":\{"@type":"Organization"/.test(ld) && (await page.evaluate(() => window.__xss)) === undefined && (await page.locator('.article-body h2').count()) === 1);
+  await page.goto(BASE + '/blog/digital-transformation-guide-2024', { waitUntil: 'networkidle' });
+  test('Blog post: seeded example slug returns not found state', (await page.locator('text=Seeded example').count()) === 0);
+  const ls = await page.evaluate(() => Object.keys(localStorage).filter((k) => /blog/i.test(k)));
+  test('Blog: nothing written to localStorage', ls.length === 0, ls);
+  await ctx.close();
+}
+
+// 5. Admin authentication (Supabase auth and RPC mocked) -------------------
+{
+  const STORAGE_KEY = 'sb-example-auth-token';
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'qa-admin@example.com', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
+  const jwt = (exp) => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', aud: 'authenticated', email: user.email, exp, iat: now })}.c2ln`;
+  const session = (exp = now + 3600) => ({ access_token: jwt(exp), refresh_token: 'qa-refresh', token_type: 'bearer', expires_in: exp - now, expires_at: exp, user });
+
+  async function adminContext({ stored, rpc, token = 'fail', logout = true }) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await blockSupabase(ctx);
+    const calls = { rpc: 0, token: 0, logout: 0 };
+    await ctx.route('**/rest/v1/rpc/is_admin**', (route) => {
+      calls.rpc++;
+      if (rpc === 'network') return route.abort('failed');
+      if (rpc === 'error') return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'boom', code: 'XX000' }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rpc) });
+    });
+    await ctx.route('**/auth/v1/token**', (route) => {
+      calls.token++;
+      if (token === 'ok') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(session()) });
+      return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid login credentials', code: 'invalid_credentials', msg: 'Invalid login credentials' }) });
+    });
+    await ctx.route('**/auth/v1/logout**', (route) => {
+      calls.logout++;
+      return logout ? route.fulfill({ status: 204, body: '' }) : route.abort('failed');
+    });
+    await ctx.route('**/auth/v1/user**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) }));
+    if (stored) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('qa-seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('qa-seeded', '1'); } }, [STORAGE_KEY, JSON.stringify(stored)]);
+    const page = await ctx.newPage();
+    return { ctx, page, calls };
+  }
+  const dashboardShown = (page) => page.locator('text=Admin Dashboard').count().then((n) => n > 0);
+  const settle = (page) => page.waitForTimeout(1200);
+
+  {
+    const { ctx, page, calls } = await adminContext({ stored: session(), rpc: true });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    test('Admin: valid admin (is_admin = true) sees dashboard', (await dashboardShown(page)) && calls.rpc >= 1, calls);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await adminContext({ stored: session(), rpc: false });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    test('Admin: signed-in non-admin (is_admin = false) is denied', !(await dashboardShown(page)) && (await page.locator('text=No admin access').count()) === 1);
+    await page.click('button:has-text("Sign out")');
+    await page.waitForURL('**/admin/login', { timeout: 5000 }).catch(() => {});
+    const keyAfter = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
+    test('Admin: sign out clears session and returns to login', page.url().endsWith('/admin/login') && keyAfter === null && !(await dashboardShown(page)), { url: page.url(), keyAfter: Boolean(keyAfter) });
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await adminContext({ stored: null, rpc: true });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    test('Admin: unauthenticated visitor redirected to login', page.url().endsWith('/admin/login') && !(await dashboardShown(page)));
+    await ctx.close();
+  }
+  for (const [label, rpc] of [['RPC error (500)', 'error'], ['network failure', 'network'], ['unexpected RPC value (null)', null], ['unexpected RPC value ("true" string)', 'true']]) {
+    const { ctx, page } = await adminContext({ stored: session(), rpc });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    const shownError = (await page.locator('text=Could not verify access').count()) === 1;
+    const stillSignedIn = (await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)) !== null;
+    test(`Admin: ${label} fails closed with error state, no sign-out`, !(await dashboardShown(page)) && shownError && stillSignedIn, { shownError, stillSignedIn });
+    await ctx.close();
+  }
+  {
+    // Expired session whose refresh is rejected.
+    const { ctx, page, calls } = await adminContext({ stored: session(now - 3600), rpc: true, token: 'fail' });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    test('Admin: expired session (refresh rejected) goes to login, no dashboard', page.url().endsWith('/admin/login') && !(await dashboardShown(page)), { url: page.url(), calls });
+    await ctx.close();
+  }
+  {
+    // Existing non-admin session must not be treated as admin on /admin/login.
+    const { ctx, page } = await adminContext({ stored: session(), rpc: false });
+    await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle' });
+    await settle(page);
+    test('Admin login: existing non-admin session does not grant access', !(await dashboardShown(page)) && (await page.locator('text=No admin access').count()) === 1);
+    await ctx.close();
+  }
+  {
+    // Failed login, then typing: no access, error clears.
+    const { ctx, page, calls } = await adminContext({ stored: null, rpc: true, token: 'fail' });
+    await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle' });
+    await page.fill('#admin-email', 'someone@example.com');
+    await page.fill('#admin-password', 'wrong-password');
+    await page.click('form button[type=submit]');
+    await page.waitForSelector('#admin-login-error', { timeout: 5000 }).catch(() => {});
+    const errShown = (await page.locator('#admin-login-error').count()) === 1;
+    await page.type('#admin-password', 'x');
+    await settle(page);
+    test('Admin login: failed login then typing does not grant access; error clears', errShown && (await page.locator('#admin-login-error').count()) === 0 && !(await dashboardShown(page)) && page.url().endsWith('/admin/login') && calls.rpc === 0, { errShown, calls });
+    await ctx.close();
+  }
+  {
+    // Successful password login for a non-admin account: role check still decides.
+    const { ctx, page } = await adminContext({ stored: null, rpc: false, token: 'ok' });
+    await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle' });
+    await page.fill('#admin-email', 'qa-admin@example.com');
+    await page.fill('#admin-password', 'correct-password');
+    await page.click('form button[type=submit]');
+    await page.waitForURL('**/admin', { timeout: 5000 }).catch(() => {});
+    await settle(page);
+    test('Admin login: valid credentials but not admin is denied', !(await dashboardShown(page)) && (await page.locator('text=No admin access').count()) === 1);
+    await ctx.close();
+  }
+  {
+    // Successful login for an admin account.
+    const { ctx, page } = await adminContext({ stored: null, rpc: true, token: 'ok' });
+    await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle' });
+    await page.fill('#admin-email', 'qa-admin@example.com');
+    await page.fill('#admin-password', 'correct-password');
+    await page.click('form button[type=submit]');
+    await page.waitForURL('**/admin', { timeout: 5000 }).catch(() => {});
+    await settle(page);
+    test('Admin login: valid admin credentials reach dashboard', await dashboardShown(page));
+    await ctx.close();
+  }
 }
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -218,9 +464,9 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   await page.click('button[aria-controls=mobile-menu]');
   const visible = await page.locator('#mobile-menu').isVisible();
   await page.screenshot({ path: `${OUT}/screenshots/mobile-menu-open.png` });
-  await page.click('#mobile-menu >> text=Case Studies');
+  await page.click('#mobile-menu >> text=Solutions');
   await page.waitForTimeout(300);
-  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/case-studies') && (await page.locator('#mobile-menu').count()) === 0);
+  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/solutions') && (await page.locator('#mobile-menu').count()) === 0);
   await ctx.close();
 }
 await browser.close();

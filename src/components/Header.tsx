@@ -49,7 +49,8 @@ const Header = () => {
 
   const isSection = (href: string) =>
     location.pathname === href || (href !== '/' && location.pathname.startsWith(`${href}/`)) ||
-    (href === '/services' && location.pathname === '/staff-augmentation');
+    (href === '/services' && location.pathname === '/staff-augmentation') ||
+    (href === '/about' && location.pathname.startsWith('/case-studies'));
 
   const linkCls = (active: boolean) =>
     `relative py-2 text-[0.9375rem] transition-colors ${
@@ -74,7 +75,7 @@ const Header = () => {
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7 xl:gap-8">
+          <ul className="flex items-center gap-5 xl:gap-7">
             {PRIMARY_NAV.map((item) =>
               item.children ? (
                 <li key={item.href} className="relative" ref={dropdownRef}>
@@ -170,8 +171,8 @@ const Header = () => {
               <Link to="/contact" className="btn-primary w-full" onClick={() => trackCta('Discuss your project', 'mobile-menu')}>
                 Discuss your project
               </Link>
-              <Link to="/staff-augmentation#hire" className="btn-secondary w-full">
-                Hire dedicated engineers
+              <Link to="/products" className="btn-secondary w-full">
+                See our products
               </Link>
             </div>
           </nav>

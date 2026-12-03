@@ -70,8 +70,8 @@ export default function StaffAugmentation() {
   return (
     <>
       <Seo
-        title="Hire Dedicated Developers | IT Staff Augmentation Company"
-        description="Hire dedicated React, Node.js, React Native, Python, DevOps and QA engineers who work as part of your team, in your tools and under your technical leadership."
+        title="Engineering Support and Staff Augmentation"
+        description="Add React, Node.js, React Native, Python, DevOps and QA engineers who work as part of your team, in your tools and under your technical leadership."
         path="/staff-augmentation"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -92,8 +92,8 @@ export default function StaffAugmentation() {
       />
 
       <PageHero
-        eyebrow="Staff augmentation"
-        title="Dedicated developers who work as part of your team."
+        eyebrow="Engineering support"
+        title="Experienced engineers who work as part of your team."
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Services', href: '/services' },
@@ -124,10 +124,10 @@ export default function StaffAugmentation() {
         }
       >
         <ButtonLink to="#hire" track="staff-hero" arrow>
-          Hire dedicated engineers
+          Tell us who you need
         </ButtonLink>
-        <ButtonLink to="/case-studies" variant="secondary">
-          See our engineers' work
+        <ButtonLink to="#models" variant="secondary">
+          Compare engagement models
         </ButtonLink>
       </PageHero>
 
@@ -152,7 +152,7 @@ export default function StaffAugmentation() {
           <div className="lg:col-span-5">
             <SectionHeading
               eyebrow="The case for it"
-              title="Why businesses choose dedicated engineering resources"
+              title="Why teams add external engineers"
               intro="Staff augmentation is not the right answer for every situation. It works best when you have product direction and technical leadership, and need more experienced hands."
             />
           </div>
@@ -168,7 +168,7 @@ export default function StaffAugmentation() {
       </section>
 
       {/* Models */}
-      <section className="section">
+      <section id="models" className="section scroll-mt-16">
         <div className="shell">
           <SectionHeading eyebrow="Engagement models" title="Dedicated or project-based: choosing the right model" />
           <div className="mt-12 overflow-x-auto" tabIndex={0} role="region" aria-label="Engagement model comparison table">

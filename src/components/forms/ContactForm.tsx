@@ -7,19 +7,23 @@ import { ErrorBanner, SuccessPanel, type SubmitState } from './FormStatus';
 import { buildMailto } from '../../lib/mailto';
 
 const SERVICE_OPTIONS = [
-  { value: 'staff-augmentation', label: 'Dedicated developers / staff augmentation' },
-  { value: 'dedicated-development-teams', label: 'Dedicated development team' },
   { value: 'custom-software-development', label: 'Custom software development' },
   { value: 'web-application-development', label: 'Web application development' },
   { value: 'mobile-app-development', label: 'Mobile application development' },
-  { value: 'enterprise-application-development', label: 'Enterprise application development' },
+  { value: 'enterprise-application-development', label: 'Enterprise application or workflow system' },
   { value: 'ecommerce-development', label: 'E-commerce development' },
-  { value: 'ai-and-machine-learning', label: 'AI and machine learning' },
-  { value: 'data-engineering-and-annotation', label: 'Data engineering or annotation' },
-  { value: 'cloud-devops-modernisation', label: 'Cloud, DevOps or modernisation' },
-  { value: 'digital-transformation', label: 'Digital transformation' },
-  { value: 'it-outsourcing', label: 'IT outsourcing' },
-  { value: 'products', label: 'PriFab software products' },
+  { value: 'ui-ux-product-engineering', label: 'UI/UX and product engineering' },
+  { value: 'ai-and-machine-learning', label: 'AI and data solutions' },
+  { value: 'cloud-devops-modernisation', label: 'Cloud or application modernisation' },
+  { value: 'application-maintenance-support', label: 'Maintenance and support for an existing application' },
+  { value: 'product-vansales', label: 'VanSales demo' },
+  { value: 'product-merchandising', label: 'Merchandising solution demo' },
+  { value: 'products', label: 'Another PriFab product (HRMS, CRM, billing, admissions)' },
+  { value: 'it-outsourcing', label: 'Outsourcing a project or workstream' },
+  { value: 'staff-augmentation', label: 'Extra engineers for my team' },
+  { value: 'dedicated-development-teams', label: 'A long-term development team' },
+  { value: 'digital-transformation', label: 'Digitising a business process' },
+  { value: 'data-engineering-and-annotation', label: 'Data engineering' },
   { value: 'other', label: 'Something else' },
 ];
 

@@ -18,7 +18,7 @@ const SEOHead = () => {
     url: SITE_URL,
     logo: `${SITE_URL}/prifab-logo@2x.png`,
     description:
-      'IT services company providing dedicated developers, engineering teams and custom software development for international businesses.',
+      'IT services and software development company building custom software, enterprise applications, digital products and business software such as VanSales.',
     email: CONTACT.email,
     telephone: '+91-78800-97779',
     address: {

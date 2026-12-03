@@ -67,24 +67,30 @@ export interface NavItem {
   children?: { label: string; href: string; note?: string }[];
 }
 
+// Order follows the agreed information architecture: Home (logo and mobile
+// menu), About, Services, Solutions, Products, Industries, Insights, Contact.
+// Case studies, technologies and careers are linked from the footer and pages.
 export const PRIMARY_NAV: NavItem[] = [
+  { label: 'About', href: '/about' },
   {
     label: 'Services',
     href: '/services',
     children: [
-      { label: 'Dedicated developers', href: '/staff-augmentation', note: 'Staff augmentation' },
-      { label: 'Dedicated teams', href: '/services/dedicated-development-teams' },
       { label: 'Custom software', href: '/services/custom-software-development' },
+      { label: 'Enterprise applications', href: '/services/enterprise-application-development' },
+      { label: 'Web applications', href: '/services/web-application-development' },
       { label: 'Mobile applications', href: '/services/mobile-app-development' },
+      { label: 'UI/UX and product engineering', href: '/services/ui-ux-product-engineering' },
       { label: 'AI and data', href: '/services/ai-and-machine-learning' },
-      { label: 'IT outsourcing', href: '/services/it-outsourcing' },
+      { label: 'Cloud and modernisation', href: '/services/cloud-devops-modernisation' },
+      { label: 'Maintenance and support', href: '/services/application-maintenance-support' },
+      { label: 'Engineering support', href: '/staff-augmentation', note: 'Extend your team' },
       { label: 'All services', href: '/services' },
     ],
   },
+  { label: 'Solutions', href: '/solutions' },
+  { label: 'Products', href: '/products' },
   { label: 'Industries', href: '/industries' },
-  { label: 'Case Studies', href: '/case-studies' },
-  { label: 'About', href: '/about' },
   { label: 'Insights', href: '/blog' },
-  { label: 'Careers', href: '/careers' },
   { label: 'Contact', href: '/contact' },
 ];
