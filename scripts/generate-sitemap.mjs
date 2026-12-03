@@ -30,6 +30,7 @@ const pages = [
   ['/blog', '0.6', 'weekly'],
   ['/contact', '0.8', 'yearly'],
   ['/privacy-policy', '0.2', 'yearly'],
+  ['/cookie-policy', '0.2', 'yearly'],
   ['/terms', '0.2', 'yearly'],
   ...serviceHrefs.map((h) => [h, '0.8', 'monthly']),
   ...caseSlugs.map((s) => [`/case-studies/${s}`, '0.7', 'monthly']),

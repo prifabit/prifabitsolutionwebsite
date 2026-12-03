@@ -4,7 +4,8 @@ import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SEOHead from './components/SEOHead';
-import { initAnalytics, trackPageView } from './lib/analytics';
+import { startAnalytics, trackPageView } from './lib/analytics';
+import CookieConsent from './components/privacy/CookieConsent';
 
 // Route-level code splitting
 const Home = React.lazy(() => import('./pages/Home'));
@@ -26,11 +27,13 @@ const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const StaffAugmentation = React.lazy(() => import('./pages/StaffAugmentation'));
 const HireDevelopers = React.lazy(() => import('./pages/HireDevelopers'));
 const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
+const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
 const Terms = React.lazy(() => import('./pages/Terms'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 // Browser only: the homepage is also rendered at build time (src/entry-server.tsx).
-if (typeof window !== 'undefined') initAnalytics();
+// Consent-aware: loads nothing from Google until the visitor allows analytics.
+if (typeof window !== 'undefined') startAnalytics();
 
 /** Page views and scroll restoration on navigation. */
 const RouteEffects = () => {
@@ -81,7 +84,9 @@ export function AppContent() {
         <div className="flex min-h-screen flex-col bg-white">
           <SEOHead />
           <Header />
-          <main id="main" className="flex-1">
+          {/* Early in the DOM so keyboard users reach it soon; shown fixed at the bottom. */}
+          <CookieConsent />
+          <main id="main" className="flex-1 focus:outline-none">
             <Suspense fallback={<LoadingFallback />}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -101,6 +106,7 @@ export function AppContent() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/cookie-policy" element={<CookiePolicy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/admin/login" element={<AdminLogin />} />

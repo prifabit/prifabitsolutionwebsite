@@ -85,6 +85,12 @@
     <priority>0.2</priority>
   </url>
   <url>
+    <loc>https://prifabit.com/cookie-policy</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
     <loc>https://prifabit.com/terms</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>yearly</changefreq>

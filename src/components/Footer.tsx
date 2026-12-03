@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Linkedin } from 'lucide-react';
 import BrandLogo from './brand/BrandLogo';
+import CookieSettingsLink from './privacy/CookieSettingsLink';
 import { CONTACT, CTAS, OFFICES, SOCIAL } from '../lib/site';
 
 const columns = [
@@ -121,6 +122,14 @@ const Footer = () => {
               <Link to="/privacy-policy" className="hover:text-white">
                 Privacy Policy
               </Link>
+            </li>
+            <li>
+              <Link to="/cookie-policy" className="hover:text-white">
+                Cookie Policy
+              </Link>
+            </li>
+            <li>
+              <CookieSettingsLink className="text-left hover:text-white" />
             </li>
             <li>
               <Link to="/terms" className="hover:text-white">
