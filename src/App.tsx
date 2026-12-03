@@ -123,7 +123,14 @@ export function AppContent() {
 function App() {
   return (
     <HelmetProvider>
-      <Router>
+      {/*
+        React Router 7 wraps navigation updates in React.startTransition by
+        default, which keeps the old page on screen with no loading indicator
+        while the next page's code downloads. useTransitions={false} keeps the
+        V3.2.3 (React Router 6) behaviour: the loading indicator replaces the
+        page straight away. QA section 9 checks this.
+      */}
+      <Router useTransitions={false}>
         <AppContent />
       </Router>
     </HelmetProvider>
