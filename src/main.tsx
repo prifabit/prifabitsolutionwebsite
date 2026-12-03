@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { normaliseCurrentUrl } from './lib/safePath';
 // IBM Plex Sans is self-hosted (OFL licence) instead of loaded from Google Fonts:
 // no render-blocking third-party stylesheet, and visitor IP addresses are not
 // sent to a third party just to render text. Latin subset, the four weights used.
@@ -9,6 +10,10 @@ import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-700.css';
 import './index.css';
+
+// Collapse repeated slashes and cap the path length before the router runs
+// (mitigation for a React Router 6 matching advisory; see lib/safePath.ts).
+normaliseCurrentUrl();
 
 const container = document.getElementById('root')!;
 const app = (
