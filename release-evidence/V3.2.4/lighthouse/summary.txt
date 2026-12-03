@@ -1,0 +1,32 @@
+Lighthouse (same session, interleaved runs, local vite preview, Supabase placeholder blocked, QA analytics ID build)
+Scores: performance/accessibility/best practices/SEO. JS = script bytes transferred.
+
+v323-cookie-policy-mobile-1        97/100/100/100  LCP 2.32s FCP 1.99s SI 1.99s TBT 9ms CLS 0.002 JS 77.4 KiB
+v323-cookie-policy-mobile-2        97/100/100/100  LCP 2.34s FCP 1.99s SI 1.99s TBT 17ms CLS 0.002 JS 77.4 KiB
+v323-cookie-policy-mobile-3        96/100/100/100  LCP 2.34s FCP 2.00s SI 2.00s TBT 19ms CLS 0.002 JS 77.4 KiB
+v323-hire-developers-desktop       100/100/100/100  LCP 0.55s FCP 0.50s SI 0.50s TBT 0ms CLS 0.005 JS 85.0 KiB
+v323-hire-developers-mobile-1      96/100/100/100  LCP 2.50s FCP 2.00s SI 2.00s TBT 21ms CLS 0.002 JS 85.0 KiB
+v323-hire-developers-mobile-2      96/100/100/100  LCP 2.48s FCP 1.99s SI 1.99s TBT 14ms CLS 0.002 JS 85.0 KiB
+v323-hire-developers-mobile-3      96/100/100/100  LCP 2.49s FCP 2.00s SI 2.00s TBT 16ms CLS 0.002 JS 85.0 KiB
+v323-home-desktop                  100/100/100/100  LCP 0.45s FCP 0.37s SI 0.37s TBT 0ms CLS 0.000 JS 159.9 KiB
+v323-home-mobile-1                 99/100/100/100  LCP 1.96s FCP 1.66s SI 1.66s TBT 8ms CLS 0.000 JS 159.9 KiB
+v323-home-mobile-2                 99/100/100/100  LCP 1.96s FCP 1.66s SI 1.66s TBT 32ms CLS 0.000 JS 159.9 KiB
+v323-home-mobile-3                 99/100/100/100  LCP 1.95s FCP 1.65s SI 1.65s TBT 6ms CLS 0.000 JS 159.9 KiB
+v324-cookie-policy-mobile-1        96/100/100/100  LCP 2.34s FCP 2.15s SI 2.15s TBT 19ms CLS 0.002 JS 83.2 KiB
+v324-cookie-policy-mobile-2        96/100/100/100  LCP 2.35s FCP 2.15s SI 2.15s TBT 21ms CLS 0.002 JS 83.2 KiB
+v324-cookie-policy-mobile-3        96/100/100/100  LCP 2.33s FCP 2.14s SI 2.14s TBT 16ms CLS 0.002 JS 83.2 KiB
+v324-hire-developers-desktop       100/100/100/100  LCP 0.55s FCP 0.50s SI 0.50s TBT 0ms CLS 0.005 JS 90.8 KiB
+v324-hire-developers-mobile-1      95/100/100/100  LCP 2.50s FCP 2.15s SI 2.15s TBT 21ms CLS 0.002 JS 90.8 KiB
+v324-hire-developers-mobile-2      95/100/100/100  LCP 2.51s FCP 2.15s SI 2.15s TBT 26ms CLS 0.002 JS 90.8 KiB
+v324-hire-developers-mobile-3      95/100/100/100  LCP 2.49s FCP 2.15s SI 2.15s TBT 18ms CLS 0.002 JS 90.8 KiB
+v324-home-desktop                  100/100/100/100  LCP 0.42s FCP 0.38s SI 0.38s TBT 0ms CLS 0.000 JS 165.8 KiB
+v324-home-mobile-1                 99/100/100/100  LCP 1.95s FCP 1.65s SI 1.65s TBT 50ms CLS 0.000 JS 165.8 KiB
+v324-home-mobile-2                 99/100/100/100  LCP 1.88s FCP 1.57s SI 1.57s TBT 12ms CLS 0.000 JS 165.8 KiB
+v324-home-mobile-3                 99/100/100/100  LCP 1.97s FCP 1.65s SI 1.65s TBT 12ms CLS 0.000 JS 165.8 KiB
+
+Medians (mobile: 3 runs each; desktop: 1 run):
+cookie-policy-mobile     v323: perf 97 LCP 2.34s FCP 1.99s TBT 17ms CLS 0.002 JS 77.4 KiB | v324: perf 96 LCP 2.34s FCP 2.15s TBT 19ms CLS 0.002 JS 83.2 KiB
+hire-developers-desktop  v323: perf 100 LCP 0.55s FCP 0.50s TBT 0ms CLS 0.005 JS 85.0 KiB | v324: perf 100 LCP 0.55s FCP 0.50s TBT 0ms CLS 0.005 JS 90.8 KiB
+hire-developers-mobile   v323: perf 96 LCP 2.49s FCP 2.00s TBT 16ms CLS 0.002 JS 85.0 KiB | v324: perf 95 LCP 2.50s FCP 2.15s TBT 21ms CLS 0.002 JS 90.8 KiB
+home-desktop             v323: perf 100 LCP 0.45s FCP 0.37s TBT 0ms CLS 0.000 JS 159.9 KiB | v324: perf 100 LCP 0.42s FCP 0.38s TBT 0ms CLS 0.000 JS 165.8 KiB
+home-mobile              v323: perf 99 LCP 1.96s FCP 1.66s TBT 8ms CLS 0.000 JS 159.9 KiB | v324: perf 99 LCP 1.95s FCP 1.65s TBT 12ms CLS 0.000 JS 165.8 KiB

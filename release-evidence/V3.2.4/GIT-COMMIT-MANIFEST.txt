@@ -1,0 +1,22 @@
+Commits on release/v3.2.4 after fea0f25 (oldest first), up to 18d133a.
+The evidence commit that follows is listed in the external package manifest (it cannot list itself).
+
+8a86654d49e1288f5ef36838327f680030a5cafb 2026-12-03T19:23:38+00:00
+  V3.2.4: React Router 7.18.7 (dependency and StaticRouter import)
+4a8257613f64caaef44c5042172a56856b1a912d 2026-12-03T19:28:11+00:00
+  V3.2.4: routing regression checks (QA section 9)
+9c5df93eeac36893a582b3c4376e4c2fae8eab40 2026-12-03T19:29:48+00:00
+  V3.2.4: keep V3.2.3 navigation rendering under React Router 7
+290b9cd7b2ee5845a7a2151c550fbcced3740945 2026-12-03T19:30:07+00:00
+  V3.2.4: path guard kept; comments and project skill updated for Router 7
+e707d2638c45f5bfeec0ac243a3539ef280cea31 2026-12-03T19:33:18+00:00
+  V3.2.4: build on Node 22; type-check and lint before deploying
+9ff65bc5ba3517034fa9e917c7350ed0ec298ca1 2026-12-03T19:33:18+00:00
+  V3.2.4: revalidate app.html like index.html
+243b62817d08dd2651e248495a7c079e193d0d18 2026-12-03T19:34:09+00:00
+  V3.2.4: Supabase staging kit checksums and pre-apply checks
+18d133a9d078cec133c54cec1cc2ad3fa3571a04 2026-12-03T20:00:42+00:00
+  V3.2.4: QA report, security report and register K2 updated
+
+Base: fea0f25fa5ea98aa97cc4731f043ebd9c50d5296 (main, V3.2.3)
+Parent of the first release commit: fea0f25fa5ea98aa97cc4731f043ebd9c50d5296

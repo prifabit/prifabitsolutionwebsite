@@ -1,0 +1,21 @@
+Files changed on release/v3.2.4 relative to main (fea0f25fa5ea98aa97cc4731f043ebd9c50d5296)
+Code and document commits up to 18d133a9d078cec133c54cec1cc2ad3fa3571a04. The evidence commit that follows adds only files under release-evidence/V3.2.4/.
+
+M	.claude/skills/ui-ux-professional/SKILL.md
+M	.github/workflows/deploy.yml
+M	docs/CONTENT_VERIFICATION_REGISTER.md
+M	docs/FINAL_QA_REPORT.md
+M	docs/SECURITY_REMEDIATION_REPORT.md
+M	docs/SUPABASE_STAGING_VALIDATION_PLAN.md
+M	netlify.toml
+M	package-lock.json
+M	package.json
+M	public/.htaccess
+M	scripts/qa.mjs
+M	src/App.tsx
+M	src/entry-server.tsx
+M	src/lib/safePath.ts
+M	src/main.tsx
+A	supabase/staging/MIGRATION-SHA256.txt
+
+ 16 files changed, 301 insertions(+), 47 deletions(-)
