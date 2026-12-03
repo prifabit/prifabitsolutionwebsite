@@ -30,7 +30,7 @@ export default function About() {
     <>
       <Seo
         title="About PriFab IT Solutions"
-        description="PriFab IT Solutions is an IT services and software development company. We build custom and enterprise software, develop our own business products, and offer flexible engineering support."
+        description="PriFab IT Solutions is an IT services and software company: custom and enterprise software, our own business products, and flexible engineering support."
         path="/about"
         breadcrumbs={[
           { label: 'Home', href: '/' },

@@ -7,12 +7,15 @@ description: PriFab website UI/UX standards. Read and follow this skill whenever
 
 Mandatory: read and follow this skill whenever you implement, review or modify any PriFab website UI, UX or public content. If a request conflicts with these rules, say so and ask before breaking them.
 
-The goal is a site that makes PriFab look credible, capable and worth contacting for a serious engineering engagement. The goal is not to look trendy.
+The goal is a site that makes PriFab look credible, capable and worth contacting for a serious software or IT services engagement. The goal is not to look trendy.
 
 ## 1. Positioning (do not drift)
 
-- Lead message: **dedicated engineering teams and enterprise software development**.
-- Supporting: staff augmentation, web, mobile, custom and enterprise software, e-commerce, AI and data work, technology consulting.
+- Lead message (V3, owner brief): **an IT services, software development and digital solutions company**. It builds custom software, enterprise applications, web and mobile apps and digital products, and it develops its own products (VanSales, the Merchandising Solution, HRMS, CRM, billing, admissions).
+- Outsourcing, staff augmentation and dedicated teams are **one complementary offering**, presented last in groupings and never as the headline. Do not repeat "dedicated", "hire" or "outsourcing" wording across sections. Prefer "engineering support" or "extend your team".
+- Keep four journeys distinct: **Services** (what we build), **Solutions** (business problems), **Products** (PriFab's own software) and **Engineering support** (`/staff-augmentation`).
+- Product names come from PriFab. Do not rename, remove or replace a product without written approval (see register D4).
+- A first-time visitor should understand within seconds that PriFab builds software and business solutions, and also offers flexible engineering support.
 - Never present PriFab as a freelancer marketplace, a generic website shop, a large multinational, or an AI company.
 - Never invent company size, revenue, client counts, years, certifications, offices, partnerships, delivery capacity, testimonials, ratings, logos or screenshots.
 
@@ -22,7 +25,9 @@ The goal is a site that makes PriFab look credible, capable and worth contacting
 - One restrained, consistent language across every page. Consistency beats variety.
 - Every element must have a job. If you cannot say what a section, badge, icon or animation does for the visitor, remove it.
 - Avoid the generic "AI-generated" look: no gradient blobs, glassmorphism, glowing borders, gradient text, floating shapes, emoji icons, rows of identical icon cards, tracked-uppercase monospace eyebrows, decorative 01/02/03 numbering, or slogans.
-- Do not copy popular templates.
+- Do not copy popular templates, or any competitor's text, layout, icons or section order. Reference sites are for information architecture only.
+- **Carousels:** only the homepage hero. At most 4 slides. Every slide must be distinct and have its own CTAs. Stack the slides in one grid cell so the first slide renders immediately without layout shift. Include previous/next buttons, a slide picker, Left/Right arrow keys and a pause button. Autoplay must pause on hover and focus and be off under `prefers-reduced-motion`. Mark hidden slides `aria-hidden` and `inert`. One page `<h1>` that does not change with the slides.
+- **CTAs:** say what happens next, in context ("Request a VanSales demo", "Plan an enterprise application"). Do not repeat the same label in every band.
 
 ## 3. Design system (source of truth)
 

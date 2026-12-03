@@ -2,10 +2,15 @@
 
 These are public claims that need the owner to confirm them before launch. Each one is still live in neutral wording, unless the Status column says otherwise. When an item is confirmed, record who confirmed it and the date, then update the source file.
 
+**No item in this register has been approved.** Every "Verify", "Legal" and "Owner decision" item is open. "Removed" means the claim is not on the public site, not that it was approved or rejected.
+
 Status values:
-- **Verify:** the owner must confirm it.
+- **Verify:** live on the site in neutral wording; the owner must confirm it.
 - **Legal:** needs legal review.
+- **Owner decision:** a choice only PriFab can make (naming, publication).
 - **Removed:** taken off the public site until it is confirmed.
+
+Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in articles); B1–B7 locations updated after the homepage rewrite; C5–C7, D4–D6 and G1–G4 added for the repositioning and blog changes.
 
 ## A. Company facts
 
@@ -19,23 +24,25 @@ Status values:
 | A6 | UK presence: "Coventry, United Kingdom" with +44 7799 517086. The street fragment was removed | Contact, About | Original site (incomplete) | Verify, and supply a full address or remove |
 | A7 | LinkedIn `linkedin.com/company/prifab-it-solutions` | Footer, JSON-LD `sameAs` | Old seed data | Verify that the URL resolves |
 | A8 | Office hours "Monday to Friday, 10:00 to 19:00 IST" | Contact | Original site | Verify |
-| A9 | Blog author "Dr. Shaikh Husen" on built-in articles | Blog, BlogPosting JSON-LD | Original site | Verify the name and permission |
+| A9 | Blog author "Dr. Shaikh Husen" on the 13 built-in articles | Was: Blog, BlogPosting JSON-LD. The articles are no longer published; they are kept unbundled in `content/legacy-blog/` | Original site | **Removed.** Re-publish an article only with owner approval of the content, date and byline. Add the author to `APPROVED_AUTHORS` in `src/lib/blog.ts` only with written permission |
 
 ## B. Delivery and commercial promises
 
 | # | Claim | Location | Status |
 |---|---|---|---|
-| B1 | Clients can interview shortlisted engineers before they start | Home (models, steps), staff augmentation, services | Verify. Standard practice, but must be true for every engagement |
+| B1 | Clients can interview shortlisted engineers before they start | Staff augmentation, dedicated teams service | Verify. Standard practice, but must be true for every engagement |
 | B2 | "Technical screening by PriFab before profiles reach you" | Staff augmentation | Verify |
 | B3 | "Agreed overlap with your core business hours" | Staff augmentation | Verify |
-| B4 | Dedicated team may include QA and a delivery lead | Home, dedicated teams service | Verify that PriFab can staff these roles |
-| B5 | Project-based delivery, with PriFab responsible for planning, engineering and testing | Home, custom software service | Verify capacity for fixed-scope delivery |
-| B6 | "Monthly review from PriFab" / "regular check-ins" | Staff augmentation, Home | Verify |
-| B7 | Notice periods and allocation changes agreed in the contract | Home, About, services | Verify against the standard contract |
+| B4 | Dedicated team may include QA and a delivery lead | Dedicated teams service, staff augmentation | Verify that PriFab can staff these roles |
+| B5 | Project-based delivery, with PriFab responsible for planning, engineering and testing. The repositioned homepage leads with this | Home (hero, services, delivery approach), Services, Solutions, custom software service | Verify capacity for fixed-scope delivery. **Higher priority now that it leads the site** |
+| B6 | "Monthly review from PriFab" / "regular check-ins" | Staff augmentation, dedicated teams service | Verify |
+| B7 | Scope, roles and notice terms agreed in writing before work starts | Home (Why PriFab, delivery approach), About, services | Verify against the standard contract |
 | B8 | Reply-time promises ("within one business day") | Removed from 5 places | Removed. Reinstate only if PriFab commits to it |
 | B9 | Replacement of engineers who are not a fit | Removed | Removed |
 | B10 | Engineers dedicated exclusively to one client | Removed | Removed |
 | B11 | Onboarding within the first week | Removed | Removed |
+| B12 | Seven-step delivery approach (Discover, Plan, Design, Build, Test, Launch, Support), including testing alongside development and post-launch support | Home | Verify that it describes how PriFab actually delivers |
+| B13 | "Why PriFab" statements: services and products under one roof; experience inside larger teams (count of sectors computed from case studies); written engagements; flexible models | Home | Verify. No figures other than the computed sector count |
 
 ## C. Services, roles and technologies
 
@@ -44,15 +51,21 @@ Status values:
 | C1 | Roles offered: React/Next.js, React Native, Node.js/NestJS, full stack, Angular, Python/Django, PHP/Laravel, Android/iOS, DevOps, QA, UI/UX | Staff augmentation | Verify that each can be staffed now |
 | C2 | Technologies marked as offered but not in a case study (Next.js, Angular, Vue, Flutter, NestJS, Django, PHP/Laravel, .NET, MySQL, MongoDB, Redis, Azure, Docker, Kubernetes, ML, computer vision, data annotation) | Technologies, Home | Verify |
 | C3 | Service pages: data engineering and annotation, digital transformation, cloud and DevOps modernisation, IT outsourcing | `src/data/services.ts` | Verify that they are actively offered. Not featured on the homepage |
-| C4 | Industries pages: wording beyond the case study evidence | `src/pages/Industries.tsx` | Verify |
+| C4 | Industries pages: wording beyond the case study evidence | `src/pages/Industries.tsx`, Home industries list | Verify |
+| C5 | New service pages: UI/UX and Product Engineering; Application Maintenance and Support | `src/data/services.ts`, Home, nav | Verify that both are actively offered. Wording is general and makes no client claims |
+| C6 | Solutions page: seven solution areas (automation, enterprise and workflow, SaaS and platforms, sales and distribution, HR, data and AI, education) | `src/data/solutions.ts`, `/solutions`, Home | Verify each area is one PriFab wants to sell |
+| C7 | IT services positioning: "An IT services and software company"; outsourcing presented as one complementary offering | Home, About, Services, meta descriptions | Owner decision. Confirms the commercial priority set in the V3 brief |
 
 ## D. Products
 
 | # | Claim | Location | Status |
 |---|---|---|---|
-| D1 | Six PriFab products (VanSales, Merchandising Platform, HRMS, Admission and Fees, CRM, Billing) exist and can be demonstrated | `src/pages/Products.tsx` | Verify |
+| D1 | Six PriFab products (VanSales, Merchandising Solution, HRMS, Admission and Fees, CRM, Billing) exist and can be demonstrated | `src/data/products.ts`, Products, Home, Solutions | Verify |
 | D2 | Feature lists for each product (messaging-bot inventory queries, GPS tracking, biometric attendance, multi-currency and others) | Products | Verify each feature |
-| D3 | "Each can be configured for your organisation" | Products hero | Verify |
+| D3 | "Each can be configured for your organisation" | Products hero, Home | Verify |
+| D4 | **Product names.** The site uses "VanSales" (from the previous redesign) and "Merchandising Solution". The original site source calls it "VanSales AI" ("AI-Powered Mobile Sales Management"); the V3 brief calls it "Elite VanSales". The live page `prifabit.com/products#vansales` could not be fetched from the build environment | Products, Home, Solutions, footer, contact form | **Owner decision.** Confirm the exact product names. Not renamed without approval |
+| D5 | Target customer and "what it changes" lines for each product (for example "Distributors, wholesalers and FMCG companies with field and van sales teams") | `src/data/products.ts` | Verify. Written in V3 as plain restatements of the listed features; no metrics |
+| D6 | Product demo CTAs ("Request a VanSales demo") imply a demo can be arranged | Products, Home, Solutions | Verify a demo environment exists |
 
 ## E. Case studies
 
@@ -66,3 +79,12 @@ All 13 are anonymised. Publication approval is tracked in `CASE_STUDY_ATTRIBUTIO
 | F2 | Terms and Conditions (draft) | Legal |
 | F3 | Describing contractors or former staff as "PriFab engineers" in case studies | Legal / Verify |
 | F4 | Cookie consent for GA4 for UK and EU visitors (GA4 loads when `VITE_GA_MEASUREMENT_ID` is set; there is no consent banner) | Legal. Needed before launch if the site targets the UK or EU |
+
+## G. Blog and insights
+
+| # | Item | Status |
+|---|---|---|
+| G1 | The 13 built-in legacy articles (dated 2023–24, generic, one author) are not published. Source kept in `content/legacy-blog/` with stock image URLs removed | Owner decision: approve, rewrite or discard each |
+| G2 | Three example posts seeded in Supabase with fictional authors (Sarah Johnson, Michael Chen, Dr. Emily Davis) | Hidden by the site. Owner decision on the cleanup SQL in `SECURITY_REMEDIATION_REPORT.md` section 6 |
+| G3 | Approved bylines: none. Posts are attributed to "PriFab IT Solutions" in the page and JSON-LD | Owner decision: add names to `APPROVED_AUTHORS` only with written permission |
+| G4 | The homepage Insights section appears only when at least one approved post is published | No action. Informational |

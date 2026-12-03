@@ -2,6 +2,49 @@
 
 What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.md`. Git: `git diff 58f5952..HEAD` shows the full change set.
 
+## 0. V3: independent audit fixes and repositioning (3 December 2026)
+
+### Corrections to earlier reports
+| Earlier statement | Correct position |
+|---|---|
+| Admin client check "falls back safely" (section 6) | False. It failed open. Fixed: `src/lib/adminAccess.ts` |
+| Stock imagery removed | Removed from pages only. URLs stayed in source and seed data until V3 |
+| Supabase "secured" | The migration was written but never applied, and its first draft had a race and trusted a spoofable IP header. Rewritten and tested locally (30/30). **Still not applied** |
+| Security tests | The V2 QA had no admin authentication tests. V3 adds 14 browser checks with mocked auth (`scripts/qa.mjs` section 5) and a database test suite (`npm run test:db`) |
+| V2 build | The committed V3 blog change briefly broke `npm run build` (sitemap script referenced a removed variable). Caught by this pass's build and fixed before packaging |
+| Verification status | No claim in the content register has owner approval. The register now says so explicitly |
+
+### Security and blog
+- **Admin auth fails closed.** A single login form (`src/components/admin/AdminLoginForm.tsx`); the duplicate `src/components/AdminLogin.tsx` was deleted. The QA run also caught and fixed a hang in the new role check. Details in `SECURITY_REMEDIATION_REPORT.md`.
+- **Migration rewritten.**
+  - Drops every legacy policy.
+  - `admin_users` has RLS with no client access.
+  - Idempotent `NOT VALID` constraints.
+  - The guard trigger uses an advisory lock and a trusted IP header.
+  - Rollback script added.
+- **Blog.**
+  - Only Supabase rows with `published = true`.
+  - Seeded fictional authors and slugs are filtered.
+  - Company byline unless an author is approved; JSON-LD uses Organization in that case.
+  - No `localStorage` or bundled fallback.
+  - Legacy articles moved to `content/legacy-blog/` (not bundled).
+  - Blog slugs removed from the sitemap.
+
+### Repositioning: IT services and software first
+| Change | Files |
+|---|---|
+| Navigation: About, Services ▾, Solutions, Products, Industries, Insights, Contact (Home through the logo and the mobile menu). Case studies, technologies and careers are linked from the footer and pages | `src/lib/site.ts`, `Header.tsx`, `Footer.tsx` |
+| Hero carousel, 4 slides: software and digital, enterprise software, product engineering, flexible engineering. All slides are stacked in one grid cell, so there is no layout shift. Previous/next, slide picker and arrow keys; 7 s autoplay that pauses on hover or focus, has a pause button, and is off under reduced motion. Hidden slides are `inert`. Every slide has its own CTAs | `src/components/home/HeroCarousel.tsx`, `HeroVisuals.tsx` |
+| Homepage flow: hero, company intro, 9 core services, 6 solutions, featured products (VanSales and the Merchandising Solution, each with audience, capabilities, value and its own demo CTA), technology, industries, 7-step delivery, Why PriFab, case studies, insights (only when posts exist), three contact paths | `src/pages/Home.tsx` |
+| New Solutions page with 7 anchored areas, each linking its services and any PriFab product | `src/data/solutions.ts`, `src/pages/Solutions.tsx`, route, sitemap |
+| Products moved to shared data, with audience, value and product-specific CTAs (`/contact?service=product-vansales` and so on). Names kept as they were; see register D4 | `src/data/products.ts`, `src/pages/Products.tsx`, contact form options |
+| Services regrouped into Build, Modernise and Support. UI/UX and Product Engineering and Application Maintenance and Support added. Outsourcing services sit last | `src/data/services.ts`, `src/pages/Services.tsx` |
+| Copy: About, Services, the staff augmentation page (now "Engineering support"), footer, meta and JSON-LD descriptions, `index.html` | pages |
+| CTAs varied by context: "Plan an enterprise application", "Request a VanSales demo", "Compare engagement models", "Discuss a similar project" and others. The repeated "Hire dedicated engineers" button was removed from 6 places | pages |
+
+### Repetitive-phrase sweep (`src/`, case-insensitive, before → after)
+Counts are in the final QA report, section 8.
+
 ## 1. Mandatory UI/UX skill
 - Added `.claude/skills/ui-ux-professional/SKILL.md`, a valid Claude Code skill with YAML `name` and `description`.
 - It covers:
@@ -29,8 +72,8 @@ What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.m
 | Headings standardised to semibold. CTA labels standardised to sentence case ("Discuss your project", "Hire dedicated engineers", "Explore our capabilities") | all pages |
 | Illustrative mock-ups are now `aria-hidden`, with a readable "Illustrative" badge | `CaseVisual.tsx` |
 
-## 3. Homepage (Phase E priority)
-The homepage is rebuilt as the 8 sections in the brief (`src/pages/Home.tsx`):
+## 3. Homepage (Phase E priority). Superseded by V3, see section 0
+The homepage was rebuilt as the 8 sections in the brief (`src/pages/Home.tsx`):
 
 1. **Hero.** Headline "Build and scale your engineering team with PriFab". CTAs: Discuss your project, Explore our capabilities. A case study panel sits alongside.
 2. **Credibility.** Four figures, all computed from the case study data: 13 contributions, 7 sectors, 40s → 5s, 8 roles. There are no client counts and no logos.
@@ -58,7 +101,7 @@ Removed as repetitive: "What we bring", "Why PriFab" (6 reasons), the staff augm
 | UK street fragment "Manfield Avenue" | Site config. City only until a full address is supplied |
 | "Engineering teams and software solutions that move businesses forward" | Home hero |
 | "Three things, done properly" / "Principles we hold ourselves to" / "A dependable technology partner…" | About |
-| Hot-linked Pexels stock photos | Blog list, blog post, blog OG image |
+| Hot-linked Pexels stock photos | Blog list, blog post, blog OG image. **Correction (V3):** they were removed from rendering only. Pexels URLs remained in the bundled `blogContent.ts` and in the Supabase seed rows. V3 moved the legacy content out of the bundle and stripped the URLs; the seed rows are covered by the cleanup recommendation |
 | "through a dedicated engineering engagement" (not in the source) | All 10 case studies that said it |
 
 All remaining claims that need owner input are in `CONTENT_VERIFICATION_REGISTER.md`.
@@ -84,7 +127,7 @@ All remaining claims that need owner input are in `CONTENT_VERIFICATION_REGISTER
 | ID | Fix | Status |
 |---|---|---|
 | P0-1 | New migration `supabase/migrations/20261202120000_harden_admin_and_enquiries.sql`. It adds an `admin_users` allow-list and changes `is_admin()` to check it. All "manage" and enquiry-read policies become admin-only | **Written, not applied.** Needs admin user ids inserted and sign-ups disabled first |
-| P0-1 (client) | `/admin` calls `is_admin()` and signs out non-admins. It falls back safely if the function is missing | Done |
+| P0-1 (client) | ~~`/admin` calls `is_admin()` and signs out non-admins. It falls back safely if the function is missing~~ **Correction (V3): this was wrong.** The fallback returned `true` on any RPC error, so the dashboard rendered when the check failed. The auth listener and the old login component could also bypass the check. All fixed in V3. See section 0 and `SECURITY_REMEDIATION_REPORT.md` | Fixed in V3 |
 | P0-2 | `src/lib/sanitize.ts` (DOMPurify 3) sanitises blog HTML before rendering and forces `rel="noopener"` on `_blank` links | Done |
 | P0-3 | The migration adds length and email CHECK constraints (`NOT VALID`, so existing rows are kept). The insert policy requires `status='new'`. A `BEFORE INSERT` trigger forces server fields and rate-limits: 3 per email per hour, 5 per IP per 10 minutes, 30 per minute globally | Written, not applied |
 | T-4 | A second client-side spam signal: submissions completed less than 2.5 seconds after load are dropped, checked after validation so real users still see errors. The honeypot is kept. The server-side limits above are the real control | Done |

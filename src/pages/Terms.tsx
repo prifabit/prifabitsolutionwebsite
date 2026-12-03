@@ -7,7 +7,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and Conditions"
       path="/terms"
-      description="Terms for using the PriFab IT Solutions website."
+      description="Terms and conditions for using the PriFab IT Solutions website, covering website content, intellectual property, liability and governing law."
       updated="December 2026"
     >
       <p>These terms apply to your use of prifabit.com. By using the site you agree to them. Engagements for services are governed by separate written agreements.</p>

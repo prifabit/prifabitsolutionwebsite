@@ -10,8 +10,8 @@ export default function Products() {
   return (
     <>
       <Seo
-        title="Software Products: VanSales, Merchandising, HRMS, CRM, Billing"
-        description="PriFab's own business software: VanSales for field sales, a merchandising platform, HRMS, CRM, billing and admission and fees management for education."
+        title="Software Products: VanSales, Merchandising Solution, HRMS, CRM, Billing"
+        description="PriFab's own business software: VanSales for field sales, the Merchandising Solution for retail execution, HRMS, CRM, billing, and admissions for education."
         path="/products"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -49,7 +49,7 @@ export default function Products() {
                   ))}
                 </ul>
                 <div className="mt-8">
-                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant={i % 2 ? 'primary' : 'brand'} track={`product-${p.id}`}>
+                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant={i % 2 ? 'primary' : 'brand'} track={`product-${p.id}`} className="whitespace-normal text-left">
                     {`Request a ${p.name} demo`}
                   </ButtonLink>
                 </div>

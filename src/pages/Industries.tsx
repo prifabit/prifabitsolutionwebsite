@@ -83,7 +83,7 @@ export default function Industries() {
     <>
       <Seo
         title="Industries: Real Estate, Retail, Financial Services and More"
-        description="PriFab engineering experience across real estate, e-commerce, financial services, insurance, automotive, healthcare, media and food delivery, backed by documented case studies."
+        description="Software and engineering experience across distribution, retail, financial services, real estate, automotive, healthcare, education and media."
         path="/industries"
         breadcrumbs={[
           { label: 'Home', href: '/' },

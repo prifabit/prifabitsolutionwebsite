@@ -57,7 +57,8 @@ for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       h1: document.querySelectorAll('h1').length,
       title: document.title,
-      description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+      description: [...document.querySelectorAll('meta[name="description"]')].pop()?.getAttribute('content') || '',
+      descriptionTags: document.querySelectorAll('meta[name="description"]').length,
       canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
       robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') || '',
       ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
@@ -74,7 +75,7 @@ for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
     const consoleErrors = errors.filter((e) => !IGNORE_CONSOLE.test(e));
     report.pages.push({ width, route: r, overflow: info.overflow, h1: info.h1, imgNoAlt: info.imgNoAlt, smallTargets: info.smallTargets, consoleErrors });
     if (width === 1440) {
-      report.seo.push({ route: r, title: info.title, description: info.description, canonical: info.canonical, robots: info.robots, ogImage: info.ogImage, jsonLd: info.jsonLd });
+      report.seo.push({ route: r, title: info.title, description: info.description, descriptionTags: info.descriptionTags, canonical: info.canonical, robots: info.robots, ogImage: info.ogImage, jsonLd: info.jsonLd });
       info.links.filter((h) => h && h.startsWith('/')).forEach((h) => report.links.push(h.split('#')[0]));
     }
     if (SHOT_WIDTHS[width] && KEY_PAGES.includes(r)) {
@@ -481,6 +482,7 @@ report.summary = {
   imgNoAlt: [...new Set(report.pages.filter((p) => p.imgNoAlt).map((p) => p.route))],
   duplicateTitles: titles.filter((t, i) => titles.indexOf(t) !== i),
   missingDescription: report.seo.filter((s) => !s.description).map((s) => s.route),
+  multipleDescriptionTags: report.seo.filter((s) => s.descriptionTags !== 1).map((s) => `${s.route} (${s.descriptionTags})`),
   descriptionLength: report.seo.filter((s) => s.description && (s.description.length < 70 || s.description.length > 165)).map((s) => `${s.route} (${s.description.length})`),
   missingCanonical: report.seo.filter((s) => !s.canonical && !/admin|does-not-exist/.test(s.route)).map((s) => s.route),
   invalidJsonLd: report.seo.filter((s) => s.jsonLd.includes('INVALID')).map((s) => s.route),

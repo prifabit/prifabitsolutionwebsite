@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminLoginForm from '../components/admin/AdminLoginForm';
+import Seo from '../components/Seo';
 import { getSession } from '../lib/supabase';
 
 /**
@@ -23,5 +24,10 @@ export default function AdminLogin() {
     };
   }, [navigate]);
 
-  return <AdminLoginForm onSignedIn={() => navigate('/admin', { replace: true })} />;
+  return (
+    <>
+      <Seo title="Admin sign in" description="Sign-in page for PriFab IT Solutions website administrators. Not for public use; access requires an approved administrator account." path="/admin/login" noindex />
+      <AdminLoginForm onSignedIn={() => navigate('/admin', { replace: true })} />
+    </>
+  );
 }

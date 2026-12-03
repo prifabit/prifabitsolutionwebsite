@@ -1,139 +1,207 @@
-# PriFab website: final QA report
+# PriFab website: final QA report (V3)
 
-Date: 2 December 2026. Environment: production build (`npm run build`) served by `vite preview` on localhost, headless Google Chrome (Linux) driven by Playwright. Supabase was pointed at a placeholder URL and all requests to it were intercepted, so no real database was contacted. **Nothing has been deployed.**
+Date: 3 December 2026.
 
-## Recommendation
+**Environment:**
+- Production build (`npm run build`) served by `vite preview` on localhost.
+- Headless Google Chrome (Linux) driven by Playwright.
+- Supabase points at a placeholder URL (`example.supabase.co`). Every request to it is intercepted or mocked, so no real database was contacted.
+- **Nothing has been deployed.**
 
-**READY FOR FINAL OWNER REVIEW.** It is **not ready for production** until the blockers in section 9 are cleared. The most important blocker is applying the Supabase hardening migration (P0-1/P0-3).
+## Status
 
-## 1. Commands and results
+**READY FOR STAGING VALIDATION.** The code, tests and documents are ready for the Supabase staging steps in `SECURITY_REMEDIATION_REPORT.md` section 5.
+
+It is **not ready for production**. Production waits on:
+- the Supabase hardening, applied and verified on staging
+- real form tests on staging
+- owner verification of the content register
+- legal review
+
+See section 9.
+
+## 0. Corrections to the V2 QA report
+
+| V2 statement | Correction |
+|---|---|
+| "Missing meta description 0; outside 70–165 characters 0" | **Inaccurate.** Every page carried two description tags: the static one in `index.html` and the per-page one from Helmet. The V2 script read only the first, static, tag. V3 fixes the duplicate (`data-rh="true"`). The script now reads the last tag and flags any count other than 1 |
+| "Interaction tests 15/15", presented as covering security | They included **no admin authentication tests**. The admin client failed open on RPC errors and could be bypassed (see `SECURITY_REMEDIATION_REPORT.md`) |
+| "Blog: article renders sanitised content" | It tested a bundled legacy article that is no longer published. Replaced with tests against mocked Supabase rows |
+| Supabase | Unchanged: still **not verified against any real project** |
+
+## 1. Commands and results (all run in this pass)
 
 | Command | Result |
 |---|---|
-| `npx tsc -p tsconfig.app.json --noEmit` (`npm run typecheck`) | **0 errors** (baseline: 39) |
-| `npx eslint .` (`npm run lint`) | **0 errors, 1 warning** (pre-existing `react-hooks/exhaustive-deps` in `AdminDashboard.tsx`, intentional mount-only load) |
-| `npm run build` | **Pass.** Sitemap generated (50 URLs). Main JS 219.6 kB (71.7 kB gzip); CSS 56 kB (10.4 kB gzip); every page lazy-loaded |
-| `npm run qa` (`scripts/qa.mjs`) | See sections 2 to 5. Full output in `qa-output/qa-report.json` (git-ignored) |
-| `npm audit --omit=dev` | 2 advisories in production deps: `react-router` 6 (high) and `react-router-dom` (moderate), fixed only in v7 (major). Not exploitable as used (no SSR, no user-controlled navigation targets). Upgrade recommended |
-| `npm audit` (all) | 17 remaining, mostly dev tooling (eslint plugins, vite dev server, brace-expansion via tooling). `npm audit fix` (non-breaking) applied |
+| `npm ci` | Pass. Clean install from the lockfile |
+| `npm run typecheck` | **0 errors** |
+| `npm run lint` | **0 errors, 1 warning.** The warning is pre-existing: `react-hooks/exhaustive-deps` in `AdminDashboard.tsx`, an intentional mount-only load |
+| `npm run build` | **Pass.** The sitemap has 40 URLs, with blog slugs no longer listed. Main JS is 213.6 kB (69.9 kB gzip) and CSS 51.7 kB; every page is lazy-loaded. The committed blog change had broken this build script with a stale variable; this build found it and it was fixed |
+| `npm run test:db` (PGlite migration tests) | **30/30 pass** |
+| `npm run qa` (full) | 344 page checks, 57 links, 34 axe scans, 45/45 interactions. Details are in sections 2 to 5. The last full run came before six meta descriptions were shortened; see section 3 |
+| `npm audit --omit=dev` | 2 advisories in react-router 6 (1 high, 1 moderate). They are fixed only in v7, a major upgrade, which was not done |
+| `npm audit` (all) | 17 (2 low, 12 moderate, 3 high), mostly in dev tooling |
 
 ## 2. Routes, responsive layout and console
 
-53 sitemap routes, plus `/admin/login`, a 404 URL and a filtered case study URL, at **360, 390, 430, 768, 1024, 1280, 1440 and 1920 px**:
+The run covered 40 sitemap routes plus `/admin/login`, a 404 URL and a filtered case study URL. Widths: **360, 390, 430, 768, 1024, 1280, 1440 and 1920 px**.
 
 | Check | Result |
 |---|---|
-| Page loads | **424** |
-| Horizontal overflow | **0** |
-| Console errors (excluding blocked placeholder Supabase/GA requests) | **0** |
-| Pages without exactly one `h1` | 0 public pages. `/admin/login` had none; fixed after the run (now `h1`) |
+| Page loads | **344** |
+| Horizontal overflow | **0.** The first V3 run found overflow on `/products` at 360 px (+46 px) and 390 px (+16 px): the long "Request a Merchandising Solution demo" button did not wrap. Fixed, then re-run clean |
+| Console errors (excluding blocked placeholder Supabase and GA requests) | **0** |
+| Pages without exactly one `h1` | **0.** The carousel has one fixed `h1`; slide headlines are `h2` |
 | Images without `alt` | **0** |
 
 ## 3. SEO
 
-Checked at 1440 px on every route:
-
 | Check | Result |
 |---|---|
 | Duplicate titles | **0** |
-| Missing meta description | **0** |
-| Description outside 70–165 characters | **0** |
+| Description tags per page | **1 on every route.** Re-checked on all 42 routes after the final edits |
+| Description length outside 70–165 characters | **0 after the final edits.** The full run flagged six pages: `/`, `/about` and `/industries` (too long), `/terms` and the 404 page (too short), and `/admin/login` (missing). All six were fixed, then re-checked with a targeted script on all 42 routes |
 | Missing canonical (public pages) | **0** |
-| Invalid JSON-LD | **0** (types: Organization, WebSite, BreadcrumbList, Service, CollectionPage, Article, BlogPosting, ContactPage) |
-| Internal links checked | 62 unique, **0 broken** |
-| `robots.txt` | Allows all, disallows `/admin`, references sitemap |
-| Admin routes | `noindex` |
+| Invalid JSON-LD | **0** |
+| Internal links | 57 unique, **0 broken** |
+| Blog JSON-LD author | Organization unless the author is approved (tested) |
 
-Limitation: the site renders on the client. Google renders JavaScript, but other crawlers and social previews see the `index.html` defaults. Prerendering is recommended (P2).
+Limitation: the site renders on the client. Prerendering is still recommended.
 
 ## 4. Accessibility
 
-`@axe-core/playwright` with the wcag2a, wcag2aa, wcag21a, wcag21aa and wcag22aa tags, on 16 key pages at 1440 px and 390 px (32 scans, reduced motion):
+axe-core scans (WCAG 2.0, 2.1 and 2.2 A/AA tags) ran on 17 key pages, including `/`, `/solutions` and the new UI/UX service page. Each page was scanned at 1440 and 390 px with reduced motion. Result: **0 violations.**
 
-**0 violations.** The first run found contrast, label-name, link-name and scrollable-region issues, which were fixed and then re-tested.
-
-Manual and keyboard checks (automated in the interaction tests):
-- the skip link is the first Tab stop
-- the services menu closes with Escape
-- form errors are linked with `aria-describedby`
-- the visible focus outline is defined globally
+Carousel accessibility, all automated:
+- `aria-roledescription` on the carousel and on each slide
+- hidden slides are `aria-hidden` and `inert`
+- the active slide picker is marked `aria-current`
+- arrow keys change slides
+- every control is at least 44 px
+- the live region is polite only when autoplay is off
 
 Not done: screen-reader testing with NVDA, JAWS or VoiceOver, and testing on physical devices.
 
-## 5. Interaction tests (15/15 passed)
+## 5. Interaction tests: 45/45 passed
 
-1. Contact: empty submit shows inline errors linked to fields
-2. Contact: invalid email rejected
-3. Contact: backend failure shows an error with an email fallback
-4. Contact: success state and correct payload (`status: 'new'`)
-5. Contact: a submission within 2.5 s of load is dropped (bot signal)
-6. Contact: `?service=` preselects the option
-7. Hiring: empty submit shows validation
-8. Hiring: success and structured payload
-9. Case studies: 13 listed, the filter narrows to 2 and updates the URL
-10. Case study: discontinued status shown on the pension fund dashboard
-11. Case study: 40s → 5s result shown
-12. Header: services menu opens and closes with Escape
-13. Keyboard: the first Tab reaches the skip link
-14. Blog: article renders sanitised content
-15. Mobile: menu opens, navigates and closes
+**Forms (8)**
+- contact form validation
+- invalid email rejected
+- backend failure shows an email fallback
+- success state and payload
+- submissions within 2.5 s are dropped (bot signal)
+- `?service=` preset
+- hiring form validation
+- hiring form success and payload
 
-After the run, the privacy-policy links in both forms were changed from `<a>` to router `<Link>`. Re-checked: the link navigates to `/privacy-policy`, and axe is clean on `/contact` and `/staff-augmentation`.
+**Case studies and navigation (6)**
+- case study filter
+- discontinued status shown
+- 40s → 5s result shown
+- services menu closes with Escape
+- skip link is the first Tab stop
+- mobile menu
 
-## 6. Lighthouse (measured)
+**Carousel (9)**
+- 4 slides, with the first visible on load
+- hidden slides are inert
+- next, previous and wrap-around
+- slide picker and arrow keys
+- `aria-current` on the active picker
+- autoplay advances after 7 s and pauses while hovered
+- the pause button stops autoplay
+- reduced motion disables autoplay
+- all 8 slide CTAs resolve, including the `#models` anchor
 
-Lighthouse 12, local production build (not the live host), default mobile throttling and the desktop preset:
+**Products and solutions (4)**
+- homepage products section with the VanSales demo CTA
+- product demo preset on the contact form
+- VanSales and Merchandising Solution anchors
+- 7 solution areas
 
-| Page | Mobile P / A / BP / SEO | Mobile LCP / CLS | Desktop P / A / BP / SEO |
-|---|---|---|---|
-| `/` | 94 / 100 / 100 / 100 | 2.7 s / 0.008 | 100 / 100 / 100 / 100 |
-| `/staff-augmentation` | 94 / 100 / 100 / 100 | 2.7 s / 0 | 100 / 100 / 100 / 100 |
-| `/case-studies` | 95 / 100 / 100 / 100 | 2.6 s / 0 | 100 / 100 / 100 / 100 |
-| `/case-studies/enterprise-analytics-performance` | 95 / 100 / 100 / 100 | 2.7 s / 0 | 100 / 100 / 100 / 100 |
-| `/contact` | 97 / 100 / 100 / 100 | 2.3 s / 0 | 100 / 100 / 100 / 100 |
+**Blog (5)**
+- backend unavailable shows the unavailable state and no legacy posts
+- the query sends `published=eq.true` and the seeded example is hidden
+- an unapproved author is shown as the company, the JSON-LD author is Organization, and a script in the content does not run
+- a seeded slug is not shown
+- nothing is written to localStorage
 
-Before the CLS fix, desktop performance was 83–88 (CLS 0.32). Re-measure on the deployed host, where TLS, CDN, GA4 and real Supabase calls will change the numbers.
+**Admin authentication (13)**
+- Listed in `SECURITY_REMEDIATION_REPORT.md` section 2.
+- Covers a valid admin, a non-admin, sign-out, an unauthenticated visitor, an RPC 500, a network failure, `null` and `"true"` responses, an expired session, an existing session on `/admin/login`, a failed login followed by typing, and valid non-admin and admin logins.
+- These tests found a real hang in the new role check, which was fixed.
+
+All 45 were re-run after the final code edits, and all pass.
+
+## 6. Lighthouse (measured on the final build, local preview)
+
+Lighthouse 12, with default mobile throttling and the desktop preset. Supabase requests were blocked.
+
+| Page | Mobile P/A/BP/SEO | Mobile LCP / CLS | Desktop P/A/BP/SEO | Desktop CLS |
+|---|---|---|---|---|
+| `/` (carousel) | 92/100/100/100 | 3.1 s / 0 | 99/100/100/100 | 0 |
+| `/services` | 95/100/100/100 | 2.7 s / 0.024 | 100/100/100/100 | 0 |
+| `/solutions` | 96/100/100/100 | 2.4 s / 0 | 100/100/100/100 | 0.001 |
+| `/products` | 98/100/100/100 | 2.1 s / 0 | 100/100/100/100 | 0 |
+| `/contact` | 97/100/100/100 | 2.4 s / 0 | 100/100/100/100 | 0.02 |
+
+Home mobile LCP rose from 2.7 s in V2 to 3.1 s, with the carousel and a longer page. Re-measure on the real host.
 
 ## 7. Security verification
 
 | Check | Result |
 |---|---|
-| Secrets in repo or bundle | None. Only `VITE_SUPABASE_URL` and the anon key via env. No service-role key referenced anywhere |
-| Real client, partner or project names in `src/`, `public/`, `dist/`, `docs/`, `.claude/` | **0 matches** (searched all 15 names) |
-| Blog HTML rendering | Sanitised with DOMPurify. Script, iframe, event-handler and style attributes removed |
-| Admin RLS | **Vulnerable in the current live schema** (any authenticated user). Fix written in `supabase/migrations/20261202120000_harden_admin_and_enquiries.sql`, **not applied** |
-| Enquiry insert | Constraints, forced status and rate limits written in the same migration, **not applied**. Client-side honeypot and timing check active |
-| Headers | X-Frame-Options, nosniff, Referrer-Policy and Permissions-Policy present. CSP added in report-only mode |
+| Secrets in the repo or bundle | None. Only the Supabase URL and anon key are read from env. `.env.local` is git-ignored and excluded from the zip |
+| Real client, partner or project names in `src/`, `public/`, `dist/`, `docs/`, `.claude/`, `content/`, `scripts/` and `supabase/` | **0 matches** for every name in the confidential register (re-run in V3) |
+| Admin client | Fails closed. 13 browser scenarios pass |
+| Admin RLS | **Still vulnerable in the live schema.** The fix is written and tested locally, but **not applied** |
+| Enquiry abuse controls | Written and tested locally, but **not applied.** Concurrency is untested; staging step 8 covers it |
+| Blog HTML | Sanitised with DOMPurify. A script in post content does not execute (tested) |
+| Headers | X-Frame-Options, nosniff, Referrer-Policy and Permissions-Policy are set. CSP is report-only |
 
-## 8. Supabase verification status
+## 8. Repositioning checks
 
-**Not verified against the live project.** No credentials were available, and the brief forbids touching production data. To verify on staging:
-- Confirm that `contact_submissions` and `blog_posts.published` exist as in the migrations.
-- Apply the hardening migration.
-- Insert admin ids into `admin_users` and disable public sign-ups.
-- Then test:
-  1. A new non-admin account cannot select from `contact_submissions` or update `blog_posts`.
-  2. An admin can.
-  3. Anon inserts succeed with `status='new'` and fail with any other status.
-  4. A fourth enquiry from the same email within an hour is rejected.
-  5. The site's contact and hiring forms show success, and the row appears in Admin → Enquiries.
+**Acceptance test (first-time visitor).** At 390, 1024 and 1440 px, the first screen shows:
+- the company line "software development, digital solutions and IT services"
+- the headline "Custom software, enterprise apps and digital products."
+- a body text that mentions PriFab's own products
 
-## 9. Production deployment blockers
+Flexible engineering is the fourth slide, and engineering support is listed last among the services. Screenshots: `screenshots/desktop-home.png` and `screenshots/mobile-home.png`.
 
-1. **Apply the Supabase hardening migration** on staging, then production, and disable e-mail sign-ups (P0-1, P0-3).
-2. Run one real enquiry on each form against staging and confirm it appears in the admin dashboard.
-3. Get owner confirmation of the items in `CONTENT_VERIFICATION_REGISTER.md` (company facts, delivery promises, products, roles).
-4. Get legal review of the Privacy Policy, the Terms, and the GA4 consent position for UK and EU visitors.
-5. Decide on case study name approvals. The site can launch anonymised.
-6. Set the `VITE_*` secrets in GitHub Actions / Netlify. Check the CSP report-only console on staging, then enforce it.
+**Repetitive-phrase sweep in `src/`** (lines matching, case-insensitive, V2 → V3):
 
-Recommended soon after launch (not blockers):
-- Upgrade to React Router 7.
-- Add prerendering.
-- Add Turnstile verification through an Edge Function.
-- Supply an SVG logo.
-- Wire email notifications server-side.
+| Phrase | V2 | V3 |
+|---|---|---|
+| hire dedicated | 11 | 0 |
+| dedicated engineer | 17 | 3 (case study engagement facts) |
+| dedicated developer | 14 | 2 |
+| staff augmentation | 27 | 11 (service name, page and form value) |
+| dedicated team | 9 | 4 (service name) |
+| IT outsourcing | 7 | 4 (service page) |
+| dedicated resources, hire developers, resource augmentation | 0 | 0 |
+
+## 9. Production blockers
+
+1. Apply the Supabase migration on **staging**, following `SECURITY_REMEDIATION_REPORT.md` section 5:
+   - disable sign-ups
+   - add the admin IDs
+   - run the permission and enquiry tests, including the concurrency test and the IP header check
+2. Submit real contact and hiring forms on staging, and confirm the rows appear in the admin dashboard.
+3. Get owner approval of the content register, especially:
+   - D4: product names, including "Elite VanSales"
+   - B5 and B12: delivery claims, which now lead the site
+   - C5 to C7: the new services and positioning
+   - G1 to G3: the blog
+4. Run the database cleanup for the seeded blog posts, after owner approval.
+5. Get legal review of the Privacy Policy, the Terms, GA4 consent for UK and EU visitors, and the "PriFab engineers" wording in case studies.
+6. Apply the production migration only with written approval. Then set the deployment secrets, and enforce the CSP after reviewing its reports.
+
+Recommended:
+- Turnstile with an Edge Function for the forms
+- React Router 7
+- prerendering
+- re-run Lighthouse on the real host
 
 ## 10. Screenshots
 
-Full-page screenshots of 16 key pages at 390 px (mobile) and 1440 px (desktop), plus the open mobile menu. They are in `qa-output/screenshots/` when `npm run qa` runs, and copies are delivered alongside the zip.
+`npm run qa` writes full-page screenshots of 17 key pages at 390 and 1440 px, plus the open mobile menu, to `qa-output/screenshots/`. Copies are delivered with the zip.

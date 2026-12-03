@@ -3,7 +3,7 @@ import Seo from '../components/Seo';
 
 const NotFound = () => (
   <>
-    <Seo title="Page not found" description="The page you are looking for could not be found." path="/404" noindex />
+    <Seo title="Page not found" description="The page you are looking for could not be found. Try our services, solutions, products or case studies, or contact PriFab IT Solutions." path="/404" noindex />
     <section className="bg-paper">
       <div className="shell flex min-h-[65vh] flex-col justify-center py-20">
         <p className="text-sm text-brand-700">404</p>

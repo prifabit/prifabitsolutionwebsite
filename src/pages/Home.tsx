@@ -167,7 +167,7 @@ export default function Home() {
     <>
       <Seo
         title="PriFab IT Solutions | Software Development, Enterprise Applications and IT Services"
-        description="PriFab builds custom software, enterprise applications, web and mobile apps and digital products, develops its own business software such as VanSales, and offers flexible engineering support."
+        description="PriFab builds custom software, enterprise and mobile applications and digital products, develops business software such as VanSales, and offers engineering support."
         path="/"
         jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }]}
       />
@@ -290,7 +290,7 @@ export default function Home() {
                   </div>
                 </dl>
                 <div className="mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-7">
-                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant="brand" track={`home-product-${p.id}`}>
+                  <ButtonLink to={`/contact?service=${p.enquiry}`} variant="brand" track={`home-product-${p.id}`} className="whitespace-normal text-left">
                     {`Request a ${p.name} demo`}
                   </ButtonLink>
                   <Link to={`/products#${p.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-300 hover:text-white">
