@@ -1,6 +1,8 @@
-# Supabase staging validation plan (V3.2.3)
+# Supabase staging validation plan (V3.2.3, reviewed for V3.2.4)
 
 Date: 3 December 2026. Applies to `supabase/migrations/20261202120000_harden_admin_and_enquiries.sql`.
+
+**V3.2.4 (3 December 2026): BLOCKED — OWNER INPUT REQUIRED.** The V3.2.4 release run was unattended and had no staging project, URL, keys or accounts, so no staging step was run and no production credentials were used. The migration, rollback and staging scripts are byte-for-byte unchanged from V3.2.3; their SHA-256 values are in `supabase/staging/MIGRATION-SHA256.txt`. V3.2.4 changes only the website router (React Router 7) and build settings, which do not touch the database. Section 4 now starts with a staging identity check, a checksum check and a backup check (steps 0 to 2).
 
 **Status: prepared, not executed on staging or production.** No staging project, URL or keys were provided, and none were invented. Every result below marked "Local" comes from a database emulation on the build machine, not from Supabase. **Supabase security must not be called verified until section 4 has been run on a real staging project and every check passes.**
 
@@ -48,23 +50,28 @@ Local evidence: `test-db.txt` (44/44), `test-db-concurrency.txt` (5/5) and `test
 2. Two staging accounts, created in the staging dashboard (Authentication → Users → Add user):
    - an **admin** account, to be added to `admin_users` in step 4.5
    - an ordinary **non-admin** account
-3. Node 20 or later, the repository checked out at V3.2.3, and the Supabase CLI if you prefer `supabase db push` to the SQL editor.
+3. Node 22 (the version V3.2.4 was tested on; Node 20 or later is the minimum), the repository checked out at the `release/v3.2.4` branch, and the Supabase CLI if you prefer `supabase db push` to the SQL editor.
 4. Written owner approval to change the staging project.
 
 Do not put staging keys or passwords in any committed file. Export them in your shell for the session only.
 
 ## 4. Steps (staging only)
 
+0. **Prove this is staging, and that the files are the tested ones (V3.2.4).** Do not continue unless every item is true, and write each answer in section 7:
+   - The staging project ref (the part before `.supabase.co`) is different from the production ref, and the project name shown in the dashboard header says staging.
+   - `SUPABASE_URL` and the database connection string you are about to use both contain the staging ref and do not contain the production ref.
+   - From the repository root, `sha256sum -c supabase/staging/MIGRATION-SHA256.txt` (on macOS, `shasum -a 256 -c supabase/staging/MIGRATION-SHA256.txt`) prints `OK` for all six files. If any line fails, stop: the file is not the one that was tested.
 1. **Turn off public sign-ups on staging.** Authentication → Providers → Email → turn off "Allow new users to sign up". (Repeat on production before any production apply.)
 2. **Back up.** Take a dashboard backup or `pg_dump` the schema and `public` data:
    ```bash
-   pg_dump "$STAGING_DB_URL" --schema=public --file=staging-before-v323.sql
+   pg_dump "$STAGING_DB_URL" --schema=public --file=staging-before-v324.sql
    ```
+   Check the backup before going on: the file is not empty, and `grep -c 'CREATE TABLE' staging-before-v324.sql` shows the expected tables. Record its size and SHA-256 (`sha256sum staging-before-v324.sql`) in section 7. Keep it outside the repository.
 3. **Preflight.** Run `supabase/staging/01_preflight_readonly.sql` in the staging SQL editor. Save the output. Check query 1 shows the staging project. If the constraint query lists rows, they are kept (the constraints are `NOT VALID`), but tell the owner.
 4. **Apply the migration.**
    1. Open the SQL editor of the **staging** project and confirm the project name in the header.
    2. Paste the whole migration file and run it, or run `supabase link --project-ref <staging-ref>` followed by `supabase db push`.
-   3. Run the migration a second time. It must succeed again (it is written to be re-runnable).
+   3. Run the migration a second time. It must succeed again (it is written to be re-runnable). Then run `02_verify_after_apply.sql` and keep the output: it must be the same after the first and second run (V3.2.4 idempotency check).
    4. Note the UUID of the admin test account (Authentication → Users).
    5. Add it to the allow-list:
       ```sql
@@ -99,7 +106,7 @@ Do not put staging keys or passwords in any committed file. Export them in your 
    6. Sign in as the admin account: the three enquiries appear under Enquiries with the right service values; change one status; delete them.
    7. Sign out, open `/blog`: published posts load.
 9. **Clean up.** Run `supabase/staging/03_cleanup_test_rows.sql`. Expect 0 rows on its second run.
-10. **Record the results** in section 7 below (date, operator, staging ref, `27/27`, screenshots of step 8). Update the table in section 1.
+10. **Record the results** in section 7 below (date, operator, staging ref, `27/27`, screenshots of step 8). Update the table in section 1. Keep the evidence together: the outputs of steps 3, 4.3 and 5, the `rest-checks.mjs` JSON file, the step 8 screenshots and the backup checksum. Check that none of them contains a key, password or connection string before sharing them.
 
 ## 5. Rollback
 
@@ -125,6 +132,10 @@ Do not put staging keys or passwords in any committed file. Export them in your 
 | Date and time | Not run |
 | Operator | Not run |
 | Staging project ref | Not run |
+| Staging ref differs from production ref; dashboard name says staging (step 0) | Not run |
+| `MIGRATION-SHA256.txt`: all six files OK (step 0) | Not run (verified on the build machine only, 3 December 2026) |
+| Backup taken, size and SHA-256 recorded (step 2) | Not run |
+| Second run of the migration succeeded; verify output unchanged (step 4.3) | Not run |
 | `02_verify_after_apply.sql`: all expectations met | Not run |
 | `rest-checks.mjs` result | Not run |
 | Recorded `source_ip` equals the operator's public IP | Not run |
@@ -133,7 +144,7 @@ Do not put staging keys or passwords in any committed file. Export them in your 
 | Cleanup left 0 test rows | Not run |
 | Owner approval for production apply | Not given |
 
-## 8. Production (not part of V3.2.3)
+## 8. Production (not part of V3.2.3 or V3.2.4)
 
 Only after section 7 is complete with every check passing **and** the owner approves in writing:
 
