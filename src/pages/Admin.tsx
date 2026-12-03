@@ -1,100 +1,61 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { supabase } from '../lib/supabase';
-import AdminLogin from '../components/AdminLogin';
+import { Navigate } from 'react-router-dom';
 import AdminDashboard from '../components/AdminDashboard';
+import { useAdminAccess } from '../lib/adminAccess';
 
-/**
- * Client-side role check. The real protection is Row Level Security (see
- * supabase/migrations/20261202120000_harden_admin_and_enquiries.sql); this
- * only stops a signed-in non-admin from seeing an empty dashboard.
- * If the is_admin() function is unavailable we fall back to the session so
- * that existing admins are not locked out before the migration is applied.
- */
-async function hasAdminRole(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_admin');
-  if (error) {
-    console.warn('is_admin() check unavailable:', error.message);
-    return true;
-  }
-  if (data === false) {
-    await supabase.auth.signOut();
-    return false;
-  }
-  return true;
-}
-
-const Admin = () => {
-  const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check initial session
-    const checkSession = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        setIsAuthenticated(!!session && (await hasAdminRole()));
-      } catch (error) {
-        console.error('Error checking session:', error);
-        setIsAuthenticated(false);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkSession();
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setIsAuthenticated(!!session);
-        
-        if (event === 'SIGNED_OUT' || !session) {
-          navigate('/admin/login');
-        }
-      }
-    );
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
-
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      navigate('/admin/login');
-    }
-  }, [isAuthenticated, isLoading, navigate]);
-
-  const handleLogin = (authenticated: boolean) => {
-    setIsAuthenticated(authenticated);
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      {isAuthenticated ? (
-        <AdminDashboard onLogout={handleLogout} />
-      ) : (
-        <AdminLogin onLogin={handleLogin} />
-      )}
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <div role="alert" className="w-full max-w-md rounded border border-line bg-white p-7 shadow-panel">
+        <h1 className="text-xl font-semibold text-ink-900">{title}</h1>
+        <div className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{children}</div>
+      </div>
     </div>
   );
-};
+}
 
-export default Admin;
+/**
+ * /admin. Renders the dashboard only after is_admin() returns exactly true.
+ * Database RLS remains the authoritative control; this is defence in depth.
+ */
+export default function Admin() {
+  const { access, retry, signOut } = useAdminAccess();
+
+  switch (access.status) {
+    case 'loading':
+    case 'checking':
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-paper" role="status" aria-live="polite">
+          <p className="text-sm text-ink-500">Verifying access…</p>
+        </div>
+      );
+    case 'signed-out':
+      return <Navigate to="/admin/login" replace />;
+    case 'admin':
+      return <AdminDashboard onLogout={signOut} />;
+    case 'denied':
+      return (
+        <Panel title="No admin access">
+          <p>
+            {access.email ? <strong className="font-medium text-ink-900">{access.email}</strong> : 'This account'} is signed in but is not on the admin list. Ask an existing administrator to add it.
+          </p>
+          <button type="button" onClick={signOut} className="btn-primary mt-6">
+            Sign out
+          </button>
+        </Panel>
+      );
+    case 'error':
+      return (
+        <Panel title="Could not verify access">
+          <p>{access.message} You are still signed in.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={retry} className="btn-primary">
+              Try again
+            </button>
+            <button type="button" onClick={signOut} className="btn-secondary">
+              Sign out
+            </button>
+          </div>
+        </Panel>
+      );
+  }
+}
