@@ -527,6 +527,156 @@ if (GA_ID) {
     const mainJs = mainSrc ? readFileSync(`dist/${mainSrc}`, 'utf8') : '';
     test('Consent: prerendered homepage HTML has no banner, no gtag and no measurement call; main bundle does not contain gtag.js loader', !/cookie-banner|googletagmanager|gtag\/js/.test(html) && html.includes('Cookie settings') && mainJs.length > 0 && !/googletagmanager/.test(mainJs), { mainSrc });
   }
+  // V3.2.3: consent changes while react-ga4 is still downloading, and renewed
+  // consent on the same page. The react-ga4 chunk is held by a deferred
+  // response until the test releases it, so the timing is deterministic.
+  {
+    const deferred = () => {
+      let resolve;
+      const promise = new Promise((r) => (resolve = r));
+      return { promise, resolve };
+    };
+    const holdGaChunk = async (ctx) => {
+      const state = { requests: 0, gate: null, seen: null };
+      await ctx.route(`${BASE}/assets/*.js`, async (route) => {
+        const res = await route.fetch();
+        const body = await res.text();
+        if (body.includes('googletagmanager.com/gtag/js')) {
+          state.requests++;
+          if (state.gate) {
+            state.seen?.resolve();
+            await state.gate.promise;
+          }
+        }
+        await route.fulfill({ response: res, body });
+      });
+      return state;
+    };
+    const setAnalytics = async (page, on) => {
+      await page.click('footer button:has-text("Cookie settings")');
+      await dialog(page).waitFor({ timeout: 3000 });
+      if ((await page.isChecked('#cc-analytics')) !== on) await page.click('label[for="cc-analytics"]');
+      await page.click('[role=dialog] button:has-text("Save my preferences")');
+      await page.waitForTimeout(400);
+    };
+    const commands = async (page) => (await dataLayer(page)).map((a) => a[0]);
+    const grantsAd = (dl) => dl.some((a) => a[0] === 'consent' && Object.entries(a[2] || {}).some(([k, v]) => k !== 'analytics_storage' && v === 'granted'));
+    const optOut = (page) => page.evaluate((id) => window[`ga-disable-${id}`], GA_ID);
+
+    const { ctx, page, net } = await consentContext();
+    const chunk = await holdGaChunk(ctx);
+    // 1. First visit without a choice.
+    await page.goto(BASE + '/about', { waitUntil: 'networkidle' });
+    const dl0 = await dataLayer(page);
+    test('Consent edge (V3.2.3) 1: first visit loads neither react-ga4 nor gtag.js', (await bannerVisible(page)) && chunk.requests === 0 && net.gtagRequests === 0 && dl0.length === 1 && (await optOut(page)) === true, { chunk: chunk.requests, dl0 });
+    // 2. Accept analytics; react-ga4 starts downloading and is held.
+    chunk.gate = deferred();
+    chunk.seen = deferred();
+    await page.click('#cookie-banner button:has-text("Accept all")');
+    await chunk.seen.promise;
+    const whileLoading = await commands(page);
+    test('Consent edge 2: after Accept all, react-ga4 is requested; nothing is configured or sent while it downloads', chunk.requests === 1 && !whileLoading.includes('js') && !whileLoading.includes('config') && net.gtagRequests === 0 && net.collect.length === 0, whileLoading);
+    // 3-4. Withdraw before the download finishes, then let it finish.
+    await setAnalytics(page, false);
+    chunk.gate.resolve();
+    chunk.gate = null;
+    await page.waitForTimeout(1500);
+    const dl3 = await dataLayer(page);
+    test(
+      'Consent edge 3-4: withdrawing before react-ga4 resolves stops initialisation; no Google script is added, the opt-out flag stays on, nothing is sent',
+      net.gtagRequests === 0 && (await page.locator('script[src*="googletagmanager"]').count()) === 0 && !dl3.some((a) => a[0] === 'js' || a[0] === 'config') && !dl3.some((a) => a[0] === 'consent' && a[2]?.analytics_storage === 'granted') && (await optOut(page)) === true && net.collect.length === 0 && (await gaCookies(ctx)).length === 0 && (await storedJson(page))?.choices.analytics === false,
+      { gtag: net.gtagRequests, dl: dl3.map((a) => a[0]), collect: net.collect.length },
+    );
+    // 6. Navigate while consent is denied.
+    await spaGo(page, '/services');
+    await spaGo(page, '/about');
+    test('Consent edge 6: navigating while consent is denied sends no page view', net.collect.length === 0 && net.gtagRequests === 0);
+    // Consent again: GA4 starts, the current page is counted once.
+    await setAnalytics(page, true);
+    await page.waitForTimeout(1200);
+    const afterFirstGrant = pageViews(net);
+    test('Consent edge: allowing analytics after the cancelled start initialises GA4 once and counts the current page once', net.gtagRequests === 1 && JSON.stringify(afterFirstGrant) === JSON.stringify(['/about']) && (await commands(page)).filter((c) => c === 'config').length === 1 && (await optOut(page)) === false, { gtag: net.gtagRequests, pageViews: afterFirstGrant });
+    // 5. Withdraw after GA4 has loaded.
+    await setAnalytics(page, false);
+    const lastConsent = (await dataLayer(page)).filter((a) => a[0] === 'consent').pop();
+    test('Consent edge 5: withdrawing after GA4 loaded sets the opt-out flag, sends the denied update and deletes _ga', (await optOut(page)) === true && JSON.stringify(lastConsent?.[2]) === '{"analytics_storage":"denied"}' && (await gaCookies(ctx)).length === 0, lastConsent);
+    // 7-8. Re-enable on the same page, without navigating.
+    const before = net.collect.length;
+    await setAnalytics(page, true);
+    await page.waitForTimeout(1200);
+    const renewed = net.collect.slice(before).map((c) => `${c.en}:${c.dp}`);
+    await page.waitForTimeout(800);
+    test(
+      'Consent edge 7-8: renewing consent on the same page resumes analytics with exactly one page view for that page and no second initialisation',
+      JSON.stringify(renewed) === JSON.stringify(['page_view:/about']) && net.collect.length === before + 1 && net.gtagRequests === 1 && (await page.locator('script[src*="googletagmanager"]').count()) === 1 && (await commands(page)).filter((c) => c === 'config').length === 1 && (await commands(page)).filter((c) => c === 'js').length === 1 && (await optOut(page)) === false,
+      { renewed, gtag: net.gtagRequests },
+    );
+    // Saving the same choice again does not count the page again.
+    await setAnalytics(page, true);
+    await page.waitForTimeout(600);
+    test('Consent edge: saving an unchanged choice does not add a page view', net.collect.length === before + 1, net.collect.slice(before));
+    // 9. Navigate again: one page view per route.
+    await spaGo(page, '/services');
+    await spaGo(page, '/contact');
+    test('Consent edge 9: after renewed consent, each route change sends exactly one page view', JSON.stringify(pageViews(net)) === JSON.stringify(['/about', '/about', '/services', '/contact']), pageViews(net));
+    // 10. Advertising signals stay denied throughout.
+    const dlAll = await dataLayer(page);
+    const def = dlAll.find((a) => a[0] === 'consent' && a[1] === 'default');
+    test('Consent edge 10: ad_storage, ad_user_data and ad_personalization are denied by default and never granted', JSON.stringify(def?.[2]) === JSON.stringify(ALL_DENIED) && !grantsAd(dlAll) && net.collect.every((c) => c.ads === 'denied'), { default: def?.[2], collect: net.collect.map((c) => c.ads) });
+    await ctx.close();
+  }
+  {
+    // Accept, withdraw and accept again, all before react-ga4 has downloaded.
+    const deferredGate = () => {
+      let resolve;
+      const promise = new Promise((r) => (resolve = r));
+      return { promise, resolve };
+    };
+    const { ctx, page, net } = await consentContext();
+    const gate = deferredGate();
+    const seen = deferredGate();
+    let chunkRequests = 0;
+    await ctx.route(`${BASE}/assets/*.js`, async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      if (body.includes('googletagmanager.com/gtag/js')) {
+        chunkRequests++;
+        seen.resolve();
+        await gate.promise;
+      }
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
+    await page.click('#cookie-banner button:has-text("Accept all")');
+    await seen.promise;
+    for (const on of [false, true]) {
+      await page.click('footer button:has-text("Cookie settings")');
+      await dialog(page).waitFor({ timeout: 3000 });
+      if ((await page.isChecked('#cc-analytics')) !== on) await page.click('label[for="cc-analytics"]');
+      await page.click('[role=dialog] button:has-text("Save my preferences")');
+      await page.waitForTimeout(300);
+    }
+    gate.resolve();
+    await page.waitForTimeout(1500);
+    const dl = await dataLayer(page);
+    test('Consent edge: accept, withdraw and accept again during the download gives one initialisation and one page view', chunkRequests === 1 && net.gtagRequests === 1 && dl.filter((a) => a[0] === 'config').length === 1 && JSON.stringify(pageViews(net)) === JSON.stringify(['/services']), { chunkRequests, gtag: net.gtagRequests, pageViews: pageViews(net) });
+    await ctx.close();
+  }
+  // URL path guard (mitigation for React Router 6 advisory GHSA-x8j4-g9rr-8j87).
+  {
+    const { ctx, page } = await consentContext();
+    await page.goto(`${BASE}//hire-developers///?engagement=team#enquiry`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(400);
+    const collapsed = page.url().replace(BASE, '');
+    const hireShown = /Hire developers/.test((await page.locator('h1').textContent().catch(() => '')) || '');
+    await page.goto(`${BASE}/services${'/'.repeat(3000)}x`, { waitUntil: 'networkidle' });
+    const runUrl = page.url().replace(BASE, '');
+    await page.goto(`${BASE}/${'a'.repeat(600)}`, { waitUntil: 'networkidle' });
+    const longUrl = page.url().replace(BASE, '');
+    const notFound = await page.evaluate(() => document.title.startsWith('Page not found'));
+    test('Path guard: repeated slashes are collapsed and over-long paths go to the not-found page before the router matches', collapsed === '/hire-developers/?engagement=team#enquiry' && hireShown && runUrl === '/services/x' && longUrl === '/not-found' && notFound, { collapsed, runUrl, longUrl: longUrl.slice(0, 40) });
+    await ctx.close();
+  }
 } else {
   // Build without a measurement ID: there is nothing optional to consent to.
   const { ctx, page, net } = await consentContext();

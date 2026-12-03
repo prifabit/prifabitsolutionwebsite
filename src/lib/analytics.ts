@@ -15,6 +15,10 @@
  *   deletes existing _ga cookies and stops every further event.
  * - Page views are sent by the router (App.tsx) and de-duplicated here, so
  *   granting consent and an SPA navigation cannot double-count a page.
+ * - V3.2.3: a decision made while react-ga4 is still downloading wins over
+ *   the earlier one (no initialisation and no Google script after a
+ *   withdrawal), and renewing consent on the same page counts that page
+ *   once. gtag.js is added at most once per page load.
  */
 import { COOKIE_CONSENT } from '../config/cookieConsent';
 import { getConsent, subscribeConsent } from './cookieConsent';
@@ -26,10 +30,16 @@ const DISABLE_KEY = `ga-disable-${MEASUREMENT_ID}`;
 const ALL_DENIED = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' } as const;
 
 let ga: ReactGA | null = null;
-let loading: Promise<void> | null = null;
+let modulePromise: Promise<ReactGA> | null = null;
 let enabled = false;
 let started = false;
 let lastPagePath: string | null = null;
+/**
+ * Increases on every consent decision. An enable() call that was waiting for
+ * react-ga4 to download only continues if no later decision was made, so a
+ * withdrawal while the library is loading always wins (V3.2.3).
+ */
+let generation = 0;
 
 /** The standard gtag queue function. Must push the `arguments` object. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -60,35 +70,59 @@ export function deleteAnalyticsCookies() {
   }
 }
 
-async function enable() {
-  if (!MEASUREMENT_ID) return;
+const currentPath = () => window.location.pathname + window.location.search;
+const analyticsAllowed = () => getConsent().choices.analytics;
+
+/** Download react-ga4 once. Downloading it does not load anything from Google. */
+function loadModule(): Promise<ReactGA> {
+  if (!modulePromise) {
+    modulePromise = import('react-ga4').then((m) => m.default);
+    // A failed download (offline, blocked) can be retried at the next decision.
+    modulePromise.catch(() => {
+      modulePromise = null;
+    });
+  }
+  return modulePromise;
+}
+
+async function enable(decision: number) {
+  if (!MEASUREMENT_ID || enabled) return;
+  let mod: ReactGA;
+  try {
+    mod = await loadModule();
+  } catch {
+    return;
+  }
+  // Consent changed while the library was downloading: the later decision wins.
+  // Nothing has been sent to Google and no Google script has been added.
+  if (decision !== generation || !analyticsAllowed() || enabled) return;
   setOptOut(false);
   gtag('consent', 'update', { analytics_storage: 'granted' });
-  if (!loading) {
-    loading = (async () => {
-      const mod = await import('react-ga4');
-      ga = mod.default;
-      // react-ga4 keeps window.dataLayer, so the consent commands above stay ahead of 'js' and 'config'.
-      ga.initialize(MEASUREMENT_ID, { gtagOptions: { send_page_view: false } });
-    })();
+  if (!ga) {
+    // Adds gtag.js once. react-ga4 keeps window.dataLayer, so the consent
+    // commands above stay ahead of 'js' and 'config'.
+    mod.initialize(MEASUREMENT_ID, { gtagOptions: { send_page_view: false } });
+    ga = mod;
   }
-  await loading;
-  if (!getConsent().choices.analytics) return; // withdrawn while loading
   enabled = true;
-  trackPageView(window.location.pathname + window.location.search, document.title);
+  // Count the page the visitor is on once: after first consent, and again
+  // after consent is renewed (disable() clears lastPagePath).
+  trackPageView(currentPath(), document.title);
 }
 
 function disable() {
-  const wasActive = enabled || loading !== null;
+  const gaActive = ga !== null;
   enabled = false;
+  lastPagePath = null;
   if (!MEASUREMENT_ID) return;
   setOptOut(true);
-  if (wasActive) gtag('consent', 'update', { analytics_storage: 'denied' });
+  if (gaActive) gtag('consent', 'update', { analytics_storage: 'denied' });
   deleteAnalyticsCookies();
 }
 
 function apply() {
-  if (getConsent().choices.analytics) void enable();
+  generation += 1;
+  if (analyticsAllowed()) void enable(generation);
   else disable();
 }
 
