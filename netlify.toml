@@ -43,3 +43,10 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# The SPA shell for every route except "/" (V3.2.4): revalidate so a new
+# release is picked up straight away.
+[[headers]]
+  for = "/app.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

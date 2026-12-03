@@ -35,8 +35,10 @@
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # Prevent caching index.html so updates are immediate
-  <FilesMatch "index\.html$">
+  # Revalidate the two HTML entry points so updates are immediate: index.html
+  # (prerendered homepage) and app.html (SPA shell for every other route,
+  # added in V3.2.4; it previously had no Cache-Control header).
+  <FilesMatch "^(index|app)\.html$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 </IfModule>
