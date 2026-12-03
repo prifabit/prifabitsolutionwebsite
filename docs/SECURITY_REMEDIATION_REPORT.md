@@ -4,6 +4,8 @@ Date: 3 December 2026. Scope: the findings of the independent V2 audit, plus eve
 
 **Status: not applied to any database.** The Supabase migration has been run only against local emulations: PGlite (Postgres 17) and, from V3.2.3, a throwaway local PostgreSQL 16 cluster for the concurrency test. Nothing was deployed, and no live data was read or changed. Section 7 has the V3.2.3 update; the staging procedure is now in `docs/SUPABASE_STAGING_VALIDATION_PLAN.md`.
 
+**V3.2.4 (3 December 2026, branch `release/v3.2.4`):** React Router 6.30.6 is replaced by 7.18.7, which clears the four React Router advisories (`npm audit --omit=dev`: 0). The URL path guard is kept. The database migration is unchanged, and still applied only to local emulations: Supabase staging was not available (blocked on owner input). Details: `release-evidence/V3.2.4/V3.2.4-SECURITY-REPORT.md`.
+
 ## 1. Findings: confirmed or corrected
 
 | # | Audit finding | Verified in code? | Result |

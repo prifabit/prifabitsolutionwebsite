@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3, updated for V3.1, V3.2, V3.2.1, V3.2.2 and V3.2.3)
+# PriFab website: final QA report (V3, updated for V3.1, V3.2, V3.2.1, V3.2.2, V3.2.3 and V3.2.4)
 
 Date: 3 December 2026.
 
@@ -19,6 +19,31 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.2.4: React Router 7 (3 December 2026, branch `release/v3.2.4`)
+
+Status is unchanged: **ready for staging validation, not for production.** V3.2.4 is on its own branch and has not been merged, pushed or deployed. Supabase staging is still blocked on owner input.
+
+What changed: React Router 6.30.6 to 7.18.7 (clears the four React Router advisories), `useTransitions={false}` to keep the V3.2.3 loading behaviour, Node 22 for builds, a type-check and lint step before deploying, and a `Cache-Control` header for `app.html`. Routes, content and design are unchanged.
+
+| Command | Result |
+|---|---|
+| `npm ci`; `npm ls --all` | exit 0; no errors |
+| `npm audit --omit=dev` | 0 vulnerabilities (V3.2.3: 2, React Router) |
+| `npm audit` | 2, development server only (`vite`, `esbuild`) |
+| `npm run typecheck`; `npm run lint` | 0 errors; 1 existing lint warning |
+| `npm run build` (QA analytics ID) | OK; homepage prerender identical to V3.2.3 apart from `data-discover` attributes |
+| `npm run test:db`; `npm run test:db:concurrency` | 44/44; 5/5 (local emulations) |
+| `QA_GA_ID=G-QATEST1234 npm run qa` | **170/170** (159 from V3.2.3 plus 11 new routing and form checks in section 9); 360 page checks; 0 axe violations; 0 broken links of 63 |
+| No analytics ID, `QA_ONLY=consent npm run qa` | 2/2 |
+| Route storage audit | Identical to V3.2.3 in all four consent states |
+| Visual review | 67/67 screenshots pixel-identical to V3.2.3 |
+| Logo slot check (temporary copy) | 31/31 |
+| Lighthouse (same-session comparison) | Home unchanged (99 mobile, 100 desktop). Hire developers and cookie policy, mobile: first paint about 0.15 s slower and performance 1 point lower (95 and 96) because the main bundle grew by about 6 kB gzip |
+
+The new QA section 9 includes a check that the loading indicator replaces the old page while a lazy page downloads. It failed on React Router 7 before the fix, passes after it, and passes on V3.2.3.
+
+Full details: `release-evidence/V3.2.4/` (regression, router migration, security, performance and release decision reports).
 
 ## V3.2.3: controlled remediation (3 December 2026)
 

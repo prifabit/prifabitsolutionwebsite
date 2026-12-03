@@ -20,6 +20,8 @@ Revised 3 December 2026 (V3.2.2, Hire a Developer refinements and cookie consent
 
 Revised 3 December 2026 (V3.2.3, controlled remediation): section K added (owner, developer and staging decisions from V3.2.3). No public claim, product name, service or page content was changed in V3.2.3.
 
+Revised 3 December 2026 (V3.2.4, React Router 7, branch `release/v3.2.4`): K2 updated (implemented on the release branch, awaiting owner approval for staging). No public claim, product name, service or page content was changed in V3.2.4. The V3.2.4 owner input register is `release-evidence/V3.2.4/V3.2.4-OWNER-INPUT-REGISTER.md`.
+
 Revised 3 December 2026 (V3.2, refinement and polish): D6 extended to the Merchandising demo CTA; D9 added (Products hero overview); section H added (logo, navigation labels and the standard calls to action). Product names are unchanged.
 
 ## A. Company facts
@@ -157,7 +159,7 @@ Added on 3 December 2026 for V3.2.3. None of these change public wording; they a
 | # | Item | Location | Status |
 |---|---|---|---|
 | K1 | **GA4 enhanced measurement can double-count page views.** If "Page changes based on browser history events" is on in the GA4 web stream (it is on by default), GA4 may record its own page view on each navigation as well as the one the site sends | GA4 admin → Data streams → Enhanced measurement → Page views → advanced settings | **Owner.** Turn that option off, then confirm one page view per navigation on staging (cookie audit, section 9, step 3) |
-| K2 | **React Router 7 upgrade.** `react-router` 6.30.6 has four advisories with no fix in version 6. A trial upgrade to 7.18.7 on a separate branch (`trial/react-router-7`) passes the full QA suite (150/150) with a one-line code change, and clears every production advisory. It adds about 6 kB gzip to the main bundle. It is **not** in V3.2.3 | `package.json`, `src/entry-server.tsx` | **Owner decision.** Recommended: approve it as its own small release (V3.2.4), with staging validation, rather than inside this remediation |
+| K2 | **React Router 7 upgrade.** `react-router` 6.30.6 had four advisories with no fix in version 6. **V3.2.4 implements the upgrade to 7.18.7 on `release/v3.2.4`** (from `fea0f25`, not from the older trial branch): one import change, `useTransitions={false}` to keep the V3.2.3 loading behaviour, and 11 new QA checks. Full QA 170/170; `npm audit --omit=dev` 0; screenshots pixel-identical; main bundle about 6 kB gzip larger. Not merged, pushed or deployed | `package.json`, `src/entry-server.tsx`, `src/App.tsx`, `release-evidence/V3.2.4/` | **Owner decision.** Approve V3.2.4 for staging (V3.2.4 owner register O-1), then for production only after the Supabase staging run (K3) |
 | K3 | **Supabase staging run.** The hardening migration has only been tested on local emulations. Nothing was applied to staging or production | `docs/SUPABASE_STAGING_VALIDATION_PLAN.md` | **Owner and developer.** Provide a staging project, run the plan, record the results. **Production blocker** |
 | K4 | **Which client IP Supabase passes to the database** (`cf-connecting-ip` or `x-forwarded-for`). The per-IP rate limit depends on it; it cannot be known without staging | Staging plan, steps 6 and 7 (checks C3, F1, F2) | **Developer, on staging** |
 | K5 | **Spam protection beyond the honeypot and timing check.** Recommended: Cloudflare Turnstile plus a Supabase Edge Function (security report, section 3). Needs a site key and secret from PriFab | Forms, Supabase | **Owner decision** |
