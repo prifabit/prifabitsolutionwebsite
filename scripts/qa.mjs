@@ -1539,6 +1539,155 @@ if (ONLY_CONSENT) {
   test('Hire (mobile): menu link opens the page with no horizontal overflow', page.url().endsWith('/hire-developers') && overflow <= 0 && (await page.locator('h1').count()) === 1, { overflow });
   await ctx.close();
 }
+// 9. V3.2.4: routing under React Router 7 (runs in every mode except QA_ONLY=consent)
+{
+  const ctx = await newContext({ viewport: { width: 1280, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(e.message.slice(0, 160)));
+  const settle = async () => {
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(300);
+  };
+  const look = () =>
+    page.evaluate(() => ({
+      url: location.pathname + location.search + location.hash,
+      h1: document.querySelector('h1')?.textContent?.trim() || '',
+      title: document.title,
+      canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') || '',
+    }));
+  const isNotFound = (s) => /^Page not found/.test(s.title);
+
+  // Every sitemap route, loaded directly, renders its own page with its own canonical URL.
+  const wrong = [];
+  for (const route of routes) {
+    await page.goto(BASE + route);
+    await settle();
+    const s = await look();
+    if (isNotFound(s) || !s.h1 || s.canonical !== `https://prifabit.com${route === '/' ? '/' : route}`) wrong.push({ route, ...s });
+  }
+  test(`Routing (V3.2.4): all ${routes.length} sitemap routes load directly with their own page and canonical URL`, wrong.length === 0, wrong.slice(0, 5));
+
+  // Refreshing nested routes keeps the page, the query string and the fragment.
+  const caseStudy = routes.find((r) => r.startsWith('/case-studies/'));
+  const reloads = [];
+  for (const u of ['/services/custom-software-development', caseStudy, '/hire-developers?engagement=team#enquiry']) {
+    await page.goto(BASE + u);
+    await settle();
+    const before = await look();
+    await page.reload();
+    await settle();
+    const after = await look();
+    reloads.push({ u, same: before.url === after.url && before.h1 === after.h1 && after.url === u && !isNotFound(after) });
+  }
+  const engagementAfterReload = await page.inputValue('#hd-engagement').catch(() => null);
+  test('Routing (V3.2.4): refreshing nested URLs keeps the page, query string and fragment', reloads.every((r) => r.same) && engagementAfterReload === 'Dedicated development team', { reloads, engagementAfterReload });
+
+  // Back and forward through in-app links stay in one document and restore each page.
+  await page.goto(BASE + '/');
+  await settle();
+  await page.evaluate(() => { window.__qaSameDocument = true; });
+  const trail = [];
+  const mark = async (step) => trail.push({ step, url: (await look()).url, same: await page.evaluate(() => window.__qaSameDocument === true) });
+  await page.click('footer a[href="/services"]'); await settle(); await mark('Services');
+  await page.click('main a[href="/services/custom-software-development"]'); await settle(); await mark('service');
+  await page.click('footer a[href="/contact"]'); await settle(); await mark('Contact');
+  await page.goBack(); await settle(); await mark('back');
+  await page.goBack(); await settle(); await mark('back');
+  await page.goForward(); await settle(); await mark('forward');
+  const expectedTrail = ['/services', '/services/custom-software-development', '/contact', '/services/custom-software-development', '/services', '/services/custom-software-development'];
+  test('Routing (V3.2.4): back and forward after in-app navigation restore each page without a reload', JSON.stringify(trail.map((t) => t.url)) === JSON.stringify(expectedTrail) && trail.every((t) => t.same), trail);
+
+  // An in-app link with a query string and a fragment preselects the form and scrolls to it.
+  await page.goto(BASE + '/hire-developers');
+  await settle();
+  await page.click('a[href="/hire-developers?engagement=team#enquiry"]');
+  await settle();
+  await page.waitForTimeout(700);
+  const qh = { ...(await look()), engagement: await page.inputValue('#hd-engagement').catch(() => null), inView: await page.evaluate(() => { const r = document.getElementById('enquiry')?.getBoundingClientRect(); return r ? r.top < innerHeight && r.bottom > 0 : false; }) };
+  test('Routing (V3.2.4): in-app link with query and fragment keeps both, preselects the form and scrolls to it', qh.url === '/hire-developers?engagement=team#enquiry' && qh.engagement === 'Dedicated development team' && qh.inView, qh);
+
+  // Trailing slash and letter case match as before (React Router matching is case-insensitive).
+  const variants = [];
+  for (const [u, h1From] of [['/about/', '/about'], ['/About', '/about'], ['/hire-developers/', '/hire-developers']]) {
+    await page.goto(BASE + h1From); await settle();
+    const ref = (await look()).h1;
+    await page.goto(BASE + u); await settle();
+    const s = await look();
+    variants.push({ u, ok: s.h1 === ref && !isNotFound(s) });
+  }
+  test('Routing (V3.2.4): trailing-slash and upper-case variants render the same page as before', variants.every((v) => v.ok), variants);
+
+  // Redirects: the old service URL replaces itself; signed-out admin goes to sign-in.
+  await page.goto(BASE + '/contact'); await settle();
+  await page.goto(BASE + '/services/staff-augmentation'); await settle();
+  const redirected = (await look()).url;
+  await page.goBack(); await settle();
+  const afterBack = (await look()).url;
+  await page.goto(BASE + '/admin'); await settle();
+  const admin = (await look()).url;
+  test('Routing (V3.2.4): redirects keep working (old service URL replaced, signed-out /admin goes to sign-in)', redirected === '/staff-augmentation' && afterBack === '/contact' && admin === '/admin/login', { redirected, afterBack, admin });
+
+  // Unknown, malformed and encoded paths show the not-found page without a script error.
+  const bad = [];
+  for (const u of ['/unknown/deep/path', '/services/not-a-real-service', '/case-studies/not-a-real-case', '/services%2Fx', '/services/%E0%A4%A', '/%5Cevil.example']) {
+    await page.goto(BASE + u); await settle();
+    const s = await look();
+    bad.push({ u, notFound: isNotFound(s), stayed: new URL(page.url()).origin === new URL(BASE).origin });
+  }
+  test('Routing (V3.2.4): unknown, malformed and encoded paths show the not-found page and stay on the site', bad.every((b) => b.notFound && b.stayed), bad);
+
+  // Path guard, independent of the analytics build.
+  await page.goto(BASE + '//hire-developers'); await settle();
+  const g1 = (await look()).url;
+  await page.goto(BASE + '/' + 'a'.repeat(600)); await settle();
+  const g2 = await look();
+  await page.goto(BASE + '/services' + '/'.repeat(3000) + 'custom-software-development'); await settle();
+  const g3 = (await look()).url;
+  test('Routing (V3.2.4): path guard still collapses repeated slashes and sends over-long paths to the not-found page', g1 === '/hire-developers' && g2.url === '/not-found' && isNotFound(g2) && g3 === '/services/custom-software-development', { g1, g2: g2.url, g3 });
+
+  test('Routing (V3.2.4): no uncaught script error during the routing checks', pageErrors.length === 0, pageErrors);
+  await ctx.close();
+
+  // Navigating to a page whose code is still downloading shows the loading indicator, as in V3.2.3.
+  const slowCtx = await newContext({ viewport: { width: 1280, height: 900 } });
+  await blockSupabase(slowCtx);
+  await slowCtx.route(/\/assets\/Technologies-[^/]+\.js$/, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  const slow = await slowCtx.newPage();
+  await slow.goto(BASE + '/about', { waitUntil: 'networkidle' });
+  await slow.click('footer a[href="/technologies"]');
+  await slow.waitForTimeout(400);
+  const during = { url: new URL(slow.url()).pathname, indicator: await slow.locator('main [role=status]').first().isVisible().catch(() => false), oldPageVisible: await slow.locator('main h1', { hasText: 'An IT services and software company' }).isVisible().catch(() => false) };
+  await slow.waitForTimeout(2200);
+  const done = { h1: ((await slow.locator('main h1').first().textContent().catch(() => '')) || '').trim(), indicator: await slow.locator('main [role=status]').first().isVisible().catch(() => false) };
+  test('Routing (V3.2.4): while the next page downloads, the loading indicator replaces the old page (V3.2.3 behaviour kept)', during.url === '/technologies' && during.indicator && !during.oldPageVisible && /Technology/.test(done.h1) && !done.indicator, { during, done });
+  await slowCtx.close();
+
+  // Forms: a double click on Send submits once.
+  const formCtx = await newContext({ viewport: { width: 1280, height: 900 } });
+  await blockSupabase(formCtx);
+  const fp = await formCtx.newPage();
+  let posts = 0;
+  await fp.route('**/rest/v1/contact_submissions**', async (route) => {
+    posts += 1;
+    await new Promise((r) => setTimeout(r, 1000));
+    await route.fulfill({ status: 201, body: '' });
+  });
+  await fp.goto(BASE + '/contact', { waitUntil: 'networkidle' });
+  await fp.fill('#cf-name', 'QA Person');
+  await fp.fill('#cf-email', 'qa@example.com');
+  await fp.selectOption('#cf-service', 'other');
+  await fp.fill('#cf-message', 'Checking that a double click sends one enquiry.');
+  await fp.waitForTimeout(2600);
+  await fp.dblclick('form button[type=submit]');
+  await fp.waitForSelector('text=Your enquiry has been received', { timeout: 5000 }).catch(() => {});
+  test('Forms (V3.2.4): a double click on Send submits the enquiry once', posts === 1 && (await fp.locator('text=Your enquiry has been received').count()) > 0, { posts });
+  await formCtx.close();
+}
 await browser.close();
 finish();
 
