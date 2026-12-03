@@ -6,7 +6,9 @@
  * canonical URL and structured data.
  */
 import { StrictMode } from 'react';
-import { StaticRouter } from 'react-router-dom/server';
+// React Router 7 exports StaticRouter from the package root; the v6
+// 'react-router-dom/server' entry no longer exists (V3.2.4).
+import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { AppContent } from './App';
 
