@@ -131,4 +131,4 @@ Review every change at 360, 390, 430, 768, 1024, 1280, 1440 and 1920px wide. Sta
 4. Screenshots reviewed at mobile and desktop.
 5. Report exactly what was and was not tested. Never report an unrun test as passing.
 6. Changes touching enquiries or Supabase: `npm run test:db` and `npm run test:db:concurrency` pass; form field limits stay equal to the database constraints. These are local emulations: never describe Supabase security as verified until `docs/SUPABASE_STAGING_VALIDATION_PLAN.md` has passed on real staging.
-7. Routing changes: keep `normaliseCurrentUrl()` (`src/lib/safePath.ts`) running before the router while React Router 6 is in use.
+7. Routing changes: keep `normaliseCurrentUrl()` (`src/lib/safePath.ts`) running before the router (defence in depth and clean URLs). The site uses React Router 7 in declarative mode (`BrowserRouter`, `Routes`); keep `useTransitions={false}` on the router unless the owner approves the different loading behaviour, and keep QA section 9 (routing) passing. `StaticRouter` is imported from `react-router-dom` (there is no `/server` entry in v7).

@@ -12,7 +12,7 @@ import '@fontsource/ibm-plex-sans/latin-700.css';
 import './index.css';
 
 // Collapse repeated slashes and cap the path length before the router runs
-// (mitigation for a React Router 6 matching advisory; see lib/safePath.ts).
+// (defence in depth and clean URLs; see lib/safePath.ts).
 normaliseCurrentUrl();
 
 const container = document.getElementById('root')!;
