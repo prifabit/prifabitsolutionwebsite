@@ -1,7 +1,10 @@
 // Enquiry submission. Uses the existing Supabase `contact_submissions`
-// table (anon INSERT is allowed by the RLS policy in
-// supabase/migrations/20250704092917_bright_palace.sql). Submissions are
-// visible to signed-in admins in the dashboard "Enquiries" tab.
+// table. Public INSERT is allowed with status 'new' only ("Public submits
+// enquiries" in supabase/migrations/20261202120000_harden_admin_and_enquiries.sql,
+// once applied; the older policy in 20250704092917_bright_palace.sql before).
+// Only allow-listed admins can read submissions, in the dashboard
+// "Enquiries" tab. The lengths below match the database constraints; the
+// form fields carry the same maxLength so nothing is cut off silently.
 
 export interface EnquiryInput {
   name: string;

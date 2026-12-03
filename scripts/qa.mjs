@@ -765,6 +765,145 @@ if (ONLY_CONSENT) {
   await page.waitForSelector('text=We have your request', { timeout: 5000 }).catch(() => {});
   test('Hiring: success and structured payload', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || ''), captured?.service);
 
+  // Forms (V3.2.3): failure-state preservation, message length, service value, spam signals, field limits, privacy.
+  {
+    let reads = 0;
+    page.on('request', (req) => {
+      if (req.url().includes('/rest/v1/contact_submissions') && req.method() !== 'POST') reads += 1;
+    });
+
+    mode = 'fail';
+    captured = null;
+    await page.goto(BASE + '/contact', { waitUntil: 'networkidle' });
+    await page.fill('#cf-name', '  QA Person  ');
+    await page.fill('#cf-email', 'qa.person@example.com');
+    await page.fill('#cf-company', 'QA Company');
+    await page.fill('#cf-phone', '+44 20 0000 0001');
+    await page.selectOption('#cf-service', 'application-maintenance-support');
+    await page.fill('#cf-message', 'too short');
+    await page.click('form button[type=submit]');
+    const shortErr = (await page.locator('#cf-message-err').textContent().catch(() => '')) || '';
+    test('Forms (V3.2.3): Contact rejects a 9-character message with an inline error and sends nothing', /at least 10 characters/.test(shortErr) && captured === null, shortErr);
+
+    await page.fill('#cf-message', 'Our existing booking application needs ongoing maintenance.');
+    await page.waitForTimeout(2600);
+    await page.click('form button[type=submit]');
+    await page.waitForSelector('[role=alert]', { timeout: 5000 }).catch(() => {});
+    const kept = await page.evaluate(() => Object.fromEntries(['cf-name', 'cf-email', 'cf-company', 'cf-phone', 'cf-service', 'cf-message'].map((id) => [id, document.getElementById(id)?.value])));
+    const contactMailto = decodeURIComponent((await page.getAttribute('[role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '');
+    test(
+      'Forms (V3.2.3): Contact keeps every answer after a failed submission, and the email fallback carries them',
+      kept['cf-name'] === '  QA Person  ' && kept['cf-email'] === 'qa.person@example.com' && kept['cf-company'] === 'QA Company' && kept['cf-phone'] === '+44 20 0000 0001' && kept['cf-service'] === 'application-maintenance-support' && /booking application/.test(kept['cf-message'] || '') &&
+        /subject=Website enquiry: Maintenance and support for an existing application/.test(contactMailto) && /Name:\s+QA Person/.test(contactMailto) && ['Email: qa.person@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0001', 'booking application'].every((t) => contactMailto.includes(t)),
+      { kept, mailto: contactMailto.slice(0, 160) },
+    );
+    test(
+      'Forms (V3.2.3): Contact payload has the chosen service value, trimmed fields, phone and status new',
+      captured?.service === 'application-maintenance-support' && captured?.name === 'QA Person' && captured?.phone === '+44 20 0000 0001' && captured?.company === 'QA Company' && captured?.status === 'new' && Object.keys(captured || {}).sort().join() === 'company,email,message,name,phone,service,status',
+      captured,
+    );
+
+    mode = 'ok';
+    captured = null;
+    await page.goto(BASE + '/contact', { waitUntil: 'networkidle' });
+    await page.fill('#cf-name', 'No Phone');
+    await page.fill('#cf-email', 'nophone@example.com');
+    await page.selectOption('#cf-service', 'other');
+    await page.fill('#cf-message', '1234567890');
+    await page.waitForTimeout(2600);
+    await page.click('form button[type=submit]');
+    await page.waitForSelector('text=Your enquiry has been received', { timeout: 5000 }).catch(() => {});
+    test('Forms (V3.2.3): Contact accepts exactly 10 characters; optional phone and company are sent as null', (await page.locator('text=Your enquiry has been received').count()) > 0 && captured?.phone === null && captured?.company === null && captured?.message === '1234567890', captured);
+
+    captured = null;
+    await page.goto(BASE + '/contact', { waitUntil: 'networkidle' });
+    await page.fill('#cf-name', 'Bot');
+    await page.fill('#cf-email', 'bot@example.com');
+    await page.selectOption('#cf-service', 'other');
+    await page.fill('#cf-message', 'Automated message from a bot.');
+    await page.locator('#cf-website').fill('https://spam.example', { force: true });
+    await page.waitForTimeout(2600);
+    await page.click('form button[type=submit]');
+    await page.waitForTimeout(800);
+    test('Forms (V3.2.3): Contact with the hidden honeypot filled sends nothing and shows no success', captured === null && (await page.locator('text=Your enquiry has been received').count()) === 0);
+
+    const contactLimits = await page.evaluate(() => ({
+      ...Object.fromEntries(['cf-name', 'cf-email', 'cf-company', 'cf-phone', 'cf-message'].map((id) => [id, document.getElementById(id)?.maxLength])),
+      longestService: Math.max(...[...document.querySelectorAll('#cf-service option')].map((o) => o.value.length)),
+    }));
+    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    const hiringLimits = await page.evaluate(() => Object.fromEntries(['hf-name', 'hf-email', 'hf-company', 'hf-requirements'].map((id) => [id, document.getElementById(id)?.maxLength])));
+    test(
+      'Forms (V3.2.3): field limits match the database (name, email, company 200; phone 50; message 5000; service value 100), so nothing is cut off silently',
+      contactLimits['cf-name'] === 200 && contactLimits['cf-email'] === 200 && contactLimits['cf-company'] === 200 && contactLimits['cf-phone'] === 50 && contactLimits['cf-message'] === 5000 && contactLimits.longestService <= 100 &&
+        hiringLimits['hf-name'] === 200 && hiringLimits['hf-email'] === 200 && hiringLimits['hf-company'] === 200 && hiringLimits['hf-requirements'] > 0 && hiringLimits['hf-requirements'] <= 4800,
+      { contactLimits, hiringLimits },
+    );
+
+    mode = 'fail';
+    captured = null;
+    await page.fill('#hf-name', 'Hiring Manager');
+    await page.fill('#hf-email', 'cto@example.co.uk');
+    await page.fill('#hf-company', 'Example Ltd');
+    await page.selectOption('#hf-technology', 'DevOps');
+    await page.selectOption('#hf-headcount', '1');
+    await page.selectOption('#hf-duration', '3–6 months');
+    await page.fill('#hf-requirements', 'One DevOps engineer for a cloud migration, Gulf hours.');
+    await page.waitForTimeout(2600);
+    await page.click('#hire button[type=submit]');
+    await page.waitForSelector('#hire [role=alert]', { timeout: 5000 }).catch(() => {});
+    const hiringAlert = (await page.locator('#hire [role=alert]').first().textContent().catch(() => '')) || '';
+    const hiringMailto = decodeURIComponent((await page.getAttribute('#hire [role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '');
+    const hiringKept = await page.evaluate(() => Object.fromEntries(['hf-name', 'hf-email', 'hf-company', 'hf-technology', 'hf-headcount', 'hf-duration', 'hf-requirements'].map((id) => [id, document.getElementById(id)?.value])));
+    test(
+      'Forms (V3.2.3): Hiring form failure shows the error, keeps every answer and pre-fills the email fallback',
+      /could not send/i.test(hiringAlert) && hiringKept['hf-technology'] === 'DevOps' && hiringKept['hf-headcount'] === '1' && hiringKept['hf-duration'] === '3–6 months' && /cloud migration/.test(hiringKept['hf-requirements'] || '') &&
+        /subject=Hiring enquiry: DevOps/.test(hiringMailto) && ['Name: Hiring Manager', 'Email: cto@example.co.uk', 'Company: Example Ltd', 'Required technology: DevOps', 'Number of developers: 1', 'Engagement duration: 3–6 months', 'cloud migration'].every((t) => hiringMailto.includes(t)) &&
+        captured?.service === 'staff-augmentation',
+      { hiringKept, mailto: hiringMailto.slice(0, 160) },
+    );
+
+    // Timing signal: the page's clock is frozen, so the form sees a submission 0 ms after it rendered
+    // (as a bot would produce), however long the browser itself takes. Deterministic on slow machines.
+    // Playwright's clock applies to a whole browser context, so this uses its own context.
+    const fastCtx = await newContext({ viewport: { width: 1440, height: 900 } });
+    await blockSupabase(fastCtx);
+    const fastPage = await fastCtx.newPage();
+    let fastCaptured = null;
+    await fastPage.route('**/rest/v1/contact_submissions**', (route) => {
+      fastCaptured = route.request().postDataJSON();
+      return route.fulfill({ status: 201, body: '' });
+    });
+    await fastPage.clock.setFixedTime(new Date());
+    await fastPage.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    const fillBot = async (pg) => {
+      await pg.fill('#hf-name', 'Bot');
+      await pg.fill('#hf-email', 'bot@example.com');
+      await pg.fill('#hf-company', 'Bot Ltd');
+      await pg.selectOption('#hf-technology', 'DevOps');
+      await pg.selectOption('#hf-headcount', '1');
+      await pg.selectOption('#hf-duration', '3–6 months');
+      await pg.fill('#hf-requirements', 'Automated message from a bot.');
+    };
+    await fillBot(fastPage);
+    await fastPage.click('#hire button[type=submit]');
+    await fastPage.waitForTimeout(800);
+    const fastDropped = fastCaptured === null && (await fastPage.locator('#hire .field-error').count()) === 0 && (await fastPage.locator('text=We have your request').count()) === 0;
+    await fastCtx.close();
+
+    captured = null;
+    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await fillBot(page);
+    await page.locator('#hf-website').fill('https://spam.example', { force: true });
+    await page.waitForTimeout(2600);
+    await page.click('#hire button[type=submit]');
+    await page.waitForTimeout(800);
+    test('Forms (V3.2.3): Hiring form drops submissions made within 2.5 s or with the honeypot filled', fastDropped && captured === null && (await page.locator('text=We have your request').count()) === 0, { fastDropped, captured });
+
+    test('Forms (V3.2.3): public form pages only ever insert enquiries; they never read, update or delete them', reads === 0, reads);
+    mode = 'ok';
+  }
+
   await page.goto(BASE + '/case-studies', { waitUntil: 'networkidle' });
   const all = await page.locator('main article').count();
   await page.click('button:has-text("Financial Services")');

@@ -109,23 +109,23 @@ export default function ContactForm({ defaultService: requested = '' }: { defaul
           <label htmlFor="cf-name" className="field-label">
             Name <span className="text-red-700">*</span>
           </label>
-          <input id="cf-name" name="name" autoComplete="name" className="field" value={fields.name} onChange={onChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'cf-name-err' : undefined} required />
+          <input id="cf-name" name="name" autoComplete="name" maxLength={200} className="field" value={fields.name} onChange={onChange} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'cf-name-err' : undefined} required />
           {errors.name && <p id="cf-name-err" className="field-error">{errors.name}</p>}
         </div>
         <div>
           <label htmlFor="cf-email" className="field-label">
             Business email <span className="text-red-700">*</span>
           </label>
-          <input id="cf-email" name="email" type="email" autoComplete="email" className="field" value={fields.email} onChange={onChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'cf-email-err' : undefined} required />
+          <input id="cf-email" name="email" type="email" autoComplete="email" maxLength={200} className="field" value={fields.email} onChange={onChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'cf-email-err' : undefined} required />
           {errors.email && <p id="cf-email-err" className="field-error">{errors.email}</p>}
         </div>
         <div>
           <label htmlFor="cf-company" className="field-label">Company</label>
-          <input id="cf-company" name="company" autoComplete="organization" className="field" value={fields.company} onChange={onChange} />
+          <input id="cf-company" name="company" autoComplete="organization" maxLength={200} className="field" value={fields.company} onChange={onChange} />
         </div>
         <div>
           <label htmlFor="cf-phone" className="field-label">Phone</label>
-          <input id="cf-phone" name="phone" type="tel" autoComplete="tel" className="field" value={fields.phone} onChange={onChange} />
+          <input id="cf-phone" name="phone" type="tel" autoComplete="tel" maxLength={50} className="field" value={fields.phone} onChange={onChange} />
         </div>
       </div>
       <div>
@@ -146,7 +146,7 @@ export default function ContactForm({ defaultService: requested = '' }: { defaul
         <label htmlFor="cf-message" className="field-label">
           Project details <span className="text-red-700">*</span>
         </label>
-        <textarea id="cf-message" name="message" rows={6} className="field resize-y" value={fields.message} onChange={onChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'cf-message-err' : 'cf-message-hint'} placeholder="What are you building, what stage is it at, and where do you need help?" required />
+        <textarea id="cf-message" name="message" rows={6} maxLength={5000} className="field resize-y" value={fields.message} onChange={onChange} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'cf-message-err' : 'cf-message-hint'} placeholder="What are you building, what stage is it at, and where do you need help?" required />
         {errors.message ? <p id="cf-message-err" className="field-error">{errors.message}</p> : <p id="cf-message-hint" className="field-hint">Timelines and budget range are helpful if you have them.</p>}
       </div>
       {/* Honeypot field, hidden from people */}

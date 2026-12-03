@@ -122,7 +122,7 @@ export default function HiringForm() {
       <label htmlFor={`hf-${id}`} className="field-label">
         {label} <span className="text-red-700">*</span>
       </label>
-      <input id={`hf-${id}`} name={id} type={type} autoComplete={autoComplete} className="field" value={fields[id]} onChange={onChange} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `hf-${id}-err` : undefined} required />
+      <input id={`hf-${id}`} name={id} type={type} autoComplete={autoComplete} maxLength={200} className="field" value={fields[id]} onChange={onChange} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `hf-${id}-err` : undefined} required />
       {errors[id] && <p id={`hf-${id}-err`} className="field-error">{errors[id]}</p>}
     </div>
   );
@@ -144,7 +144,7 @@ export default function HiringForm() {
         <label htmlFor="hf-requirements" className="field-label">
           Project requirements <span className="text-red-700">*</span>
         </label>
-        <textarea id="hf-requirements" name="requirements" rows={5} className="field resize-y" value={fields.requirements} onChange={onChange} aria-invalid={Boolean(errors.requirements)} aria-describedby={errors.requirements ? 'hf-requirements-err' : undefined} placeholder="Seniority, key skills, time zone overlap, start date and anything else we should know." required />
+        <textarea id="hf-requirements" name="requirements" rows={5} maxLength={4800} className="field resize-y" value={fields.requirements} onChange={onChange} aria-invalid={Boolean(errors.requirements)} aria-describedby={errors.requirements ? 'hf-requirements-err' : undefined} placeholder="Seniority, key skills, time zone overlap, start date and anything else we should know." required />
         {errors.requirements && <p id="hf-requirements-err" className="field-error">{errors.requirements}</p>}
       </div>
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
