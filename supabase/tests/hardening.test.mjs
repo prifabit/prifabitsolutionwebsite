@@ -102,6 +102,24 @@ r = await as('anon', null, "SELECT id FROM contact_submissions"); ok('Anon still
 row = (await db.query("SELECT count(*)::int AS n FROM admins WHERE username='admin'")).rows[0];
 ok('Placeholder admin row removed', row.n === 0);
 
+// --- V3.2.3 additions: the remaining protected-table and enquiry permission checks ---
+r = await as('anon', null, 'SELECT count(*)::int AS n FROM admins'); ok('Anon cannot read the legacy admins table (password hashes)', !!r.error || r.rows?.[0]?.n === 0, JSON.stringify(r).slice(0, 120));
+r = await as('authenticated', USER, 'SELECT count(*)::int AS n FROM admins'); ok('Non-admin cannot read the legacy admins table', !!r.error || r.rows?.[0]?.n === 0, JSON.stringify(r).slice(0, 120));
+r = await as('authenticated', USER, 'SELECT * FROM admin_users'); ok('Non-admin cannot read admin_users', !!r.error || r.rows.length === 0, r.error);
+r = await as('anon', null, "UPDATE contact_submissions SET status='replied' RETURNING id"); ok('Anon cannot update enquiries', (r.rows?.length ?? 0) === 0, JSON.stringify(r).slice(0, 120));
+r = await as('anon', null, 'DELETE FROM contact_submissions RETURNING id'); ok('Anon cannot delete enquiries', (r.rows?.length ?? 0) === 0, JSON.stringify(r).slice(0, 120));
+r = await as('authenticated', USER, "UPDATE contact_submissions SET status='replied' RETURNING id"); ok('Non-admin cannot update enquiries', (r.rows?.length ?? 0) === 0, JSON.stringify(r).slice(0, 120));
+r = await as('authenticated', USER, 'DELETE FROM contact_submissions RETURNING id'); ok('Non-admin cannot delete enquiries', (r.rows?.length ?? 0) === 0, JSON.stringify(r).slice(0, 120));
+r = await as('authenticated', USER, ins('member@x.test'), [], { 'cf-connecting-ip': '198.51.100.20' }); ok('Signed-in non-admin can submit an enquiry under the same rules as the public', !r.error, r.error);
+r = await as('authenticated', USER, "SELECT count(*)::int AS n FROM contact_submissions WHERE email='member@x.test'"); ok('Non-admin cannot read back their own enquiry', r.rows?.[0]?.n === 0, JSON.stringify(r));
+r = await as('authenticated', ADMIN, "UPDATE contact_submissions SET status='replied' WHERE email='a@x.test' RETURNING status"); ok('Admin can update an enquiry', r.rows?.[0]?.status === 'replied', JSON.stringify(r));
+r = await as('authenticated', ADMIN, "DELETE FROM contact_submissions WHERE email='b@x.test' RETURNING id"); ok('Admin can delete an enquiry', r.rows?.length === 1, JSON.stringify(r));
+r = await as('anon', null, 'SELECT public.contact_submissions_guard()'); ok('Clients cannot call the insert guard function directly', !!r.error, r.error);
+const rls = (await db.query("SELECT relname, relrowsecurity FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname IN ('admins','admin_users','blog_posts','job_postings','clients','social_media','contact_submissions') ORDER BY 1")).rows;
+ok('RLS enabled on all seven protected tables', rls.length === 7 && rls.every((t) => t.relrowsecurity), rls.map((t) => `${t.relname}:${t.relrowsecurity}`).join(' '));
+const fn = (await db.query("SELECT proname, prosecdef, proconfig FROM pg_proc WHERE proname IN ('is_admin','contact_submissions_guard') AND pronamespace = 'public'::regnamespace ORDER BY 1")).rows;
+ok('is_admin() and the guard are SECURITY DEFINER with a fixed search_path', fn.length === 2 && fn.every((f) => f.prosecdef && (f.proconfig || []).some((c) => c.startsWith('search_path='))), JSON.stringify(fn));
+
 const failed = results.filter(x => !x.pass).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
 process.exit(failed ? 1 : 0);

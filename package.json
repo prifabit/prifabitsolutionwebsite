@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "qa": "node scripts/qa.mjs",
     "visual-review": "node scripts/visual-review.mjs",
-    "test:db": "node supabase/tests/hardening.test.mjs"
+    "test:db": "node supabase/tests/hardening.test.mjs",
+    "test:db:concurrency": "bash supabase/tests/local-postgres.test.sh"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.2.8",

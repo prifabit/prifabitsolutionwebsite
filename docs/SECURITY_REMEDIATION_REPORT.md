@@ -2,7 +2,7 @@
 
 Date: 3 December 2026. Scope: the findings of the independent V2 audit, plus everything found while fixing them.
 
-**Status: not applied to any database.** The Supabase migration has been run only against a local PGlite (Postgres 17) emulation. Nothing was deployed, and no live data was read or changed.
+**Status: not applied to any database.** The Supabase migration has been run only against local emulations: PGlite (Postgres 17) and, from V3.2.3, a throwaway local PostgreSQL 16 cluster for the concurrency test. Nothing was deployed, and no live data was read or changed. Section 7 has the V3.2.3 update; the staging procedure is now in `docs/SUPABASE_STAGING_VALIDATION_PLAN.md`.
 
 ## 1. Findings: confirmed or corrected
 
@@ -88,7 +88,7 @@ The tests cover:
 - the placeholder admin row is removed
 
 ### Limits of that verification (be precise)
-- **Not concurrent.** PGlite has one connection. The advisory lock is correct by analysis: each statement in the plpgsql function takes a fresh snapshot after the lock is acquired. It has not been tested under parallel load. Test on staging (section 5, step 7).
+- **Not concurrent (V3.2.2).** PGlite has one connection. *Update in V3.2.3:* the lock is now tested with 20 real parallel connections on a local PostgreSQL 16 cluster (`npm run test:db:concurrency`, 5/5). Removing the lock makes the same test fail, so the test does detect the race. This is still local emulation, not Supabase. See section 7.
 - **The emulated roles are not Supabase.** Grants, `auth.uid()` and request headers were emulated.
 - **IP trust depends on the hosting path.** `cf-connecting-ip` is trustworthy only if every request comes through Cloudflare. The right-most `X-Forwarded-For` entry is trustworthy only if Supabase's own proxy appends it, which is the documented behaviour. Confirm on staging what `request.headers` contains. If neither header is reliable, the per-IP limit is weak, and the email and global limits still apply.
 - **Database rate limits are a backstop, not spam protection.** A determined sender can vary emails and IPs. The global limit then protects the inbox, at the cost of blocking real users during an attack.
@@ -144,3 +144,42 @@ UPDATE public.blog_posts
 ```
 
 Also review `clients` and `social_media` rows for stock logos or placeholder links. Their content was not inspected, because no live data was accessed.
+
+## 7. V3.2.3 update (3 December 2026)
+
+**Still not applied to any database. Supabase security is not verified:** that needs the staging run in `docs/SUPABASE_STAGING_VALIDATION_PLAN.md`.
+
+### Added tests (local emulation)
+- `npm run test:db` (PGlite) grows from 30 to **44 checks, 44/44 pass**. The 14 new checks:
+  - anon and non-admin cannot read the legacy `admins` table (it holds password hashes)
+  - non-admin cannot read `admin_users`
+  - anon and non-admin cannot update or delete enquiries
+  - a signed-in non-admin can submit an enquiry but cannot read it back
+  - the admin can update and delete enquiries
+  - clients cannot call the insert guard function
+  - RLS is enabled on all seven protected tables
+  - both functions are SECURITY DEFINER with a fixed `search_path`
+- `npm run test:db:concurrency` (new; local PostgreSQL 16, 20 connections): **5/5 pass**.
+  - 20 parallel inserts from one email store 3.
+  - 20 from one IP store 5.
+  - 40 distinct inserts are capped at 30 per minute.
+  - Every row has status `new` and a server-set IP.
+  - Anon still reads nothing.
+  - **Negative control:** the same test against a copy of the migration without `pg_advisory_xact_lock` fails (6 stored where the limit is 5). Evidence: `test-db-concurrency-without-lock.txt`.
+
+### Staging kit (prepared, not run)
+- `supabase/staging/01_preflight_readonly.sql`, `02_verify_after_apply.sql` and `03_cleanup_test_rows.sql`.
+- `supabase/staging/rest-checks.mjs`: 27 REST checks as signed-out, non-admin and admin users, including rate limits, concurrency and spoofed IP headers.
+  - It refuses to run without `STAGING_CONFIRM=yes`, or against a URL containing the production ref.
+  - It never uses the service-role key.
+  - Only its guards were exercised (offline); the checks have not been run against any server.
+
+### Unchanged
+- The migration and rollback SQL are unchanged from V3.2.2.
+- No RLS policy was weakened.
+- No Supabase credentials exist in the repository; `.env.local` holds dummy values and is git-ignored.
+
+### Dependencies
+- Production: `react-router` 6.30.6 still has 4 advisories; the fix is the major version 7. See `docs/V3.2.3_REMEDIATION_REPORT.md`, section 3, for the reachability analysis, the path-length guard added in `src/lib/safePath.ts`, and the separately validated React Router 7 trial (not merged).
+- Development: `npm audit fix` updated dev tooling only. The remaining dev-only advisories (Vite 5 and esbuild dev server) need a Vite major upgrade and do not ship in the built site.
+
