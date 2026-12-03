@@ -1,8 +1,41 @@
-# PriFab website: visual review report (V3.1, updated for V3.2)
+# PriFab website: visual review report (V3.1, updated for V3.2 and V3.2.2)
 
 Date: 3 December 2026. Scope: the V3.1 brief "Visual Refinement, Content Quality and Design Improvement". This was a focused refinement on top of V3. The architecture, design tokens, security controls, admin authentication, migrations, RLS work and blog sanitisation are unchanged.
 
 Nothing has been deployed and no database has been touched.
+
+## V3.2.2 cookie consent and Hire a Developer (3 December 2026)
+
+Screenshots in `screenshots/visual-review/`, captured from the test-ID build with reduced motion. The page captures use a stored "reject optional" choice so the banner does not cover them; the cookie captures start with no choice.
+
+| Screen | Files |
+|---|---|
+| Banner, desktop | `cookie-banner-1440.png` (also `cookie-banner-768.png`) |
+| Banner, mobile | `cookie-banner-390.png` |
+| Preferences dialog (no choice yet) | `cookie-preferences-1440.png`, `cookie-preferences-390.png` |
+| After Accept all (reopened from the footer) | `cookie-preferences-accepted-1440.png`, `-390.png` |
+| After Reject optional (reopened from the footer) | `cookie-preferences-rejected-1440.png`, `-390.png` |
+| Footer Cookie settings link (keyboard focus shown) | `cookie-footer-link-1440.png`, `-390.png` |
+| Cookie Policy | `cookie-policy-1440.png`, `cookie-policy-390.png` |
+| Hire a Developer after the refinements | `hire-developers-1440.png`, `-768.png`, `-390.png` |
+
+### Review
+
+- **Banner:**
+  - It uses the site's own type, colours and buttons: a white panel with a top border, like the header.
+  - At 1440 px the text sits on the left and the three buttons on the right, all on one row.
+  - At 390 px the text is followed by Accept all and Reject optional side by side, then Cookie settings full width. It takes about a third of the screen and leaves the header and menu button clear.
+  - Accept all and Reject optional are the same dark button at the same width. Cookie settings is the outlined secondary button.
+- **Dialog:**
+  - It is centred at desktop widths and a bottom sheet on mobile, with a dimmed page behind.
+  - The status line states the current choice and the date. The analytics switch shows On or Off in text as well as position.
+  - In the dialog, Reject optional and Accept all share one style, and Save my preferences is the primary action.
+- **Footer:** Cookie settings sits with the legal links and is styled like them. It is a button, because it opens the dialog rather than a page.
+- **Hire a Developer:** the hero panel now reads "Technologies you can ask for", with the availability note under the chips. The Technologies section is retitled. The layout is otherwise unchanged at all three widths.
+
+### Issue found and fixed
+
+1. **Cookie Policy table on mobile.** At 390 px the four-column storage table scrolled sideways, and its text looked cut off at the right edge. Below 640 px the same items are now shown as a list with Type, Purpose and How long; the table is kept from 640 px. The page was re-checked: 0 overflow at 6 widths, 0 axe violations.
 
 ## V3.2 refinement and final polish (3 December 2026)
 

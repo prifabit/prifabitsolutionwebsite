@@ -13,7 +13,7 @@ The goal is a site that makes PriFab look credible, capable and worth contacting
 
 - Lead message (V3, owner brief): **an IT services, software development and digital solutions company**. It builds custom software, enterprise applications, web and mobile apps and digital products, and it develops its own products (VanSales, the Merchandising Solution, HRMS, CRM, billing, admissions).
 - General messaging focuses on technology services, software development, enterprise solutions and PriFab products. Outsourcing, staff augmentation and dedicated teams are **one complementary service**, "Engineering Support and Flexible Engagements" (`/staff-augmentation`), with three models: individual engineering support, project or workstream delivery, and long-term dedicated development teams.
-- **Hire a Developer** (`/hire-developers`, added in V3.2 at the owner's request) is part of the same engineering support journey: the hiring landing page, with three engagement options (Hire Individual Developers, Dedicated Development Teams, Project-Based Engagement), technologies, the selection and onboarding process and its own enquiry form (stored as `service = "hire-developers"` through `submitEnquiry`). It sits in the Services mega-menu under "Support and extend", in the footer, as a panel in the Services "Support and extend" group, and in two homepage places (hero slide 4 and the "Add developers to your team" contact path). It is never a top-level header item, and "Book a consultation" stays the only header CTA.
+- **Hire a Developer** (`/hire-developers`, added in V3.2 at the owner's request) is part of the same engineering support journey. Never promise that developers are available; availability is confirmed after the discovery call (register J3). In search tags, `/staff-augmentation` is about engineering capacity for the client's own team and `/hire-developers` is about individual developers, dedicated teams and project-based engagements; keep them separate, and do not redirect or merge them without the owner's approval. The page is: the hiring landing page, with three engagement options (Hire Individual Developers, Dedicated Development Teams, Project-Based Engagement), technologies, the selection and onboarding process and its own enquiry form (stored as `service = "hire-developers"` through `submitEnquiry`). It sits in the Services mega-menu under "Support and extend", in the footer, as a panel in the Services "Support and extend" group, and in two homepage places (hero slide 4 and the "Add developers to your team" contact path). It is never a top-level header item, and "Book a consultation" stays the only header CTA.
 - Outsourcing terms ("outsourcing", "staff augmentation", "dedicated team", "hire") may appear on that service page, its two child pages, `/hire-developers`, the contact form and where they accurately describe an engagement model or a case study's attribution. They must not be the dominant message on the homepage, the footer, service cards or the company introduction. Elsewhere say "engineering support".
 - On the Services page the three models appear inside the one engineering support card, never as three separate service cards.
 - Keep four journeys distinct: **Services** (what we build), **Solutions** (business problems), **Products** (PriFab's own software) and **Engineering support** (`/staff-augmentation` and `/hire-developers`).
@@ -106,6 +106,20 @@ Review every change at 360, 390, 430, 768, 1024, 1280, 1440 and 1920px wide. Sta
 - Preserve routing, Supabase, admin, enquiries and GA4 (`src/lib/analytics.ts`).
 - Any HTML from Supabase must go through `sanitizeHtml` (`src/lib/sanitize.ts`) before rendering.
 - Every route needs a unique title, description, canonical and accurate JSON-LD via `<Seo>`.
+
+## 9a. Cookies, analytics and privacy (V3.2.2)
+
+- **Never call GA, gtag or react-ga4 directly, and never add a tracking or advertising script, pixel or embed outside the consent manager.** Use `trackEvent`, `trackCta` and `trackPageView` from `src/lib/analytics.ts`; they do nothing without consent.
+- **Categories:** they live in `src/config/cookieConsent.ts`. Mark one active only when the technology really exists on the site. When a category is added or its purpose changes materially, raise `version`, so that every visitor is asked again. Update the Cookie Policy and `docs/COOKIE_AND_TRACKING_AUDIT.md` in the same change.
+- **Opt-in for everyone:**
+  - optional categories are off by default, with no pre-ticked boxes
+  - Reject optional is styled exactly like Accept all
+  - dismissing is not consent
+  - the site works fully without consent
+- **The consent record holds only** version, decision, choices and timestamp. No identifiers, profiles or fingerprinting.
+- **New site storage:** do not set a cookie or storage key from site code without listing it in the Cookie Policy. Unless it is strictly necessary, put it behind consent.
+- **Policy pages:** list only storage and providers actually observed. Never invent cookie names, durations or providers, and never claim legal compliance.
+- **Tests:** QA builds with `VITE_GA_MEASUREMENT_ID=G-QATEST1234` and runs with `QA_GA_ID` set (section 8). The other sections seed a "reject optional" record. Keep both.
 
 ## 10. Definition of done for any UI change
 

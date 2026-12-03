@@ -15,7 +15,14 @@
  *   - Mobile navigation open, and with the Services section expanded, at 390px
  *   - VanSales and Merchandising showcases, and the Solutions sales and
  *     distribution section, at each width
- * Supabase requests are intercepted. Reduced motion is on so autoplay and
+ *   - V3.2.2 cookie consent (needs a build with VITE_GA_MEASUREMENT_ID set):
+ *     banner at 1440, 768 and 390px, preferences dialog, preferences after
+ *     Accept all and after Reject optional, the footer Cookie settings link
+ *     and the Cookie Policy page
+ * The page captures above use a stored "reject optional" choice so the
+ * banner does not cover them; the cookie captures start with no choice.
+ * Supabase and Google requests are intercepted (gtag.js is replaced by an
+ * empty script, so nothing is sent to Google). Reduced motion is on so autoplay and
  * transitions do not change what is captured.
  */
 import { chromium } from 'playwright-core';
@@ -55,6 +62,25 @@ async function settle(page) {
   await page.waitForTimeout(250);
 }
 
+const CONSENT_KEY = 'prifab-cookie-consent';
+const REJECTED = JSON.stringify({ version: 1, decision: 'reject_optional', choices: { analytics: false, marketing: false }, timestamp: new Date().toISOString() });
+async function newContext(width, { seedConsent }) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+  await ctx.route('**/example.supabase.co/**', (route) => route.fulfill({ status: 503, body: '{}' }));
+  await ctx.route('**/www.googletagmanager.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '/* visual review: gtag.js not loaded */' }));
+  await ctx.route('**/*google-analytics.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+  if (seedConsent) {
+    await ctx.addInitScript(([k, v]) => {
+      try {
+        if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+      } catch {
+        /* about:blank */
+      }
+    }, [CONSENT_KEY, REJECTED]);
+  }
+  return ctx;
+}
+
 const written = [];
 const shot = async (target, name, opts = {}) => {
   const path = `${OUT}/${name}.png`;
@@ -73,8 +99,7 @@ const shotEl = async (page, selector, name) => {
 };
 
 for (const width of WIDTHS) {
-  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
-  await ctx.route('**/example.supabase.co/**', (route) => route.fulfill({ status: 503, body: '{}' }));
+  const ctx = await newContext(width, { seedConsent: true });
   const page = await ctx.newPage();
 
   for (const [name, path] of PAGES) {
@@ -120,6 +145,51 @@ for (const width of WIDTHS) {
     await page.waitForSelector('#m-services');
     await shot(page, `mobile-nav-services-${width}`);
   }
+  await ctx.close();
+}
+
+// Cookie consent (V3.2.2).
+for (const width of WIDTHS) {
+  const ctx = await newContext(width, { seedConsent: false });
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await settle(page);
+  if ((await page.locator('#cookie-banner').count()) === 0) {
+    console.error('No cookie banner: build with VITE_GA_MEASUREMENT_ID set to capture the consent screens.');
+    await ctx.close();
+    break;
+  }
+  await shot(page, `cookie-banner-${width}`);
+  if (width === 768) {
+    await ctx.close();
+    continue;
+  }
+  await page.click('#cookie-banner button:has-text("Cookie settings")');
+  await page.waitForSelector('[role=dialog]');
+  await page.waitForTimeout(150);
+  await shot(page, `cookie-preferences-${width}`);
+  await page.click('[role=dialog] button:has-text("Accept all")');
+  await page.waitForTimeout(400);
+  await page.click('footer button:has-text("Cookie settings")');
+  await page.waitForSelector('[role=dialog]');
+  await page.waitForTimeout(150);
+  await shot(page, `cookie-preferences-accepted-${width}`);
+  await page.click('[role=dialog] button:has-text("Reject optional")');
+  await page.waitForTimeout(400);
+  await page.click('footer button:has-text("Cookie settings")');
+  await page.waitForSelector('[role=dialog]');
+  await page.waitForTimeout(150);
+  await shot(page, `cookie-preferences-rejected-${width}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  // Footer link with keyboard focus, so it is easy to find in the capture.
+  await page.focus('footer a[href="/privacy-policy"]');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await shotEl(page, 'footer', `cookie-footer-link-${width}`);
+  await page.goto(BASE + '/cookie-policy', { waitUntil: 'networkidle' });
+  await settle(page);
+  await shot(page, `cookie-policy-${width}`, { fullPage: true });
   await ctx.close();
 }
 

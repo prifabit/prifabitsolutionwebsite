@@ -2,6 +2,22 @@
 
 What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.md`. Git: `git diff 58f5952..HEAD` shows the full change set.
 
+## 0000. V3.2.2: Hire a Developer refinements and cookie consent (3 December 2026)
+
+An incremental release on V3.2.1. Layout, navigation, branding and the logo configuration are unchanged. There were no database, policy or migration changes. Nothing was deployed.
+
+| Area | Before (checked in source) | After |
+|---|---|---|
+| Analytics | GA4 initialised on every page load whenever `VITE_GA_MEASUREMENT_ID` was set, with no consent step (`anonymize_ip`, which GA4 ignores) | GA4 only after opt-in. Consent Mode default denied for all four signals before any Google code; opt-out flag; react-ga4 imported on demand (out of the main bundle); one page view per route, de-duplicated; withdrawal stops tracking and deletes `_ga` cookies. `src/lib/analytics.ts` |
+| Consent | None | `src/config/cookieConsent.ts`, the only place to change categories, storage key, version and expiry. `src/lib/cookieConsent.ts`, the manager that validates, stores, expires and syncs across tabs |
+| Banner | None | Bottom banner with the approved wording; Accept all, Reject optional (identical style) and Cookie settings; not modal; space reserved under the page; hidden on the server so the prerendered homepage is unchanged. Shown only when GA4 is configured |
+| Preferences | None | Modal dialog: Strictly necessary (always active), Analytics (switch, off by default, names GA4), Marketing ("Not used", no control); Save my preferences, Accept all, Reject optional; focus trap, Escape, focus return, live announcement |
+| Footer | Privacy Policy and Terms | Adds Cookie Policy and a Cookie settings button on every page |
+| Policies | Privacy Policy said "IP anonymisation is enabled" and mentioned a blog cache that no longer exists | New `/cookie-policy` (in the sitemap) listing only observed storage. Privacy Policy corrected and linked. Both are marked as drafts for legal review |
+| Hire a Developer | Hero "Mid-level and senior developers working with"; Technologies "Developers for the stacks we work with … core technologies in PriFab's client work"; "suitable profiles" | "Technologies you can ask for", with an availability note; "Technologies you can request", with availability confirmed after the discovery call; "confirm what we can offer". Ten technologies, four categories and three engagement options unchanged. Original wording kept in register J3 and J4 |
+| SEO | `/staff-augmentation` description listed the same three models as `/hire-developers` | Staff augmentation: engineering capacity for your own team (title, description, `serviceType`, menu note). Hire: individual developers, dedicated teams and project-based engagement (description, menu note). No redirect, no merge |
+| QA | 87 interaction tests | 138 (51 new: consent, Hire form and admin). Existing tests unchanged and run as a returning visitor; the consent paths run from a first visit |
+
 ## 000a. V3.2 addendum: Hire a Developer (3 December 2026)
 
 Added at the owner's request as an incremental change: a "Hire a Developer" service offering. Nothing was redesigned; every existing page, route, form, the logo configuration and the header CTA are unchanged.

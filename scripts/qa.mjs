@@ -39,11 +39,31 @@ async function blockSupabase(ctx) {
   await ctx.route('**/example.supabase.co/**', (route) => route.fulfill({ status: 503, body: '{}' }));
 }
 
+// Sections 1-7 run as a returning visitor who has already rejected optional
+// cookies, so the consent banner does not cover what they check. First visits,
+// the banner, the preferences dialog and every consent path are tested in
+// section 8 with no stored choice.
+const SEEDED_CONSENT = JSON.stringify({ version: 1, decision: 'reject_optional', choices: { analytics: false, marketing: false }, timestamp: new Date().toISOString() });
+async function newContext(options) {
+  const ctx = await browser.newContext(options);
+  await ctx.addInitScript((v) => {
+    try {
+      if (!localStorage.getItem('prifab-cookie-consent')) localStorage.setItem('prifab-cookie-consent', v);
+    } catch {
+      /* about:blank has no storage */
+    }
+  }, SEEDED_CONSENT);
+  return ctx;
+}
+
 // 1. Every route at every width ------------------------------------------
 // QA_ONLY=interactions skips sections 1-3 (for fast re-runs while fixing).
+// QA_ONLY=consent runs only section 8 (cookie consent).
 const ONLY_INTERACTIONS = process.env.QA_ONLY === 'interactions';
-for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
-  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 } });
+const ONLY_CONSENT = process.env.QA_ONLY === 'consent';
+const SKIP_PAGES = ONLY_INTERACTIONS || ONLY_CONSENT;
+for (const width of SKIP_PAGES ? [] : WIDTHS) {
+  const ctx = await newContext({ viewport: { width, height: width < 768 ? 844 : 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   const errors = [];
@@ -67,13 +87,14 @@ for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
       }).flat(),
       links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
       imgNoAlt: [...document.querySelectorAll('img:not([alt])')].length,
+      cookieSettings: document.querySelectorAll('footer button[aria-haspopup="dialog"]').length,
       smallTargets: [...document.querySelectorAll('a, button, input, select, textarea')].filter((el) => {
         const b = el.getBoundingClientRect();
         return b.width > 0 && b.height > 0 && (b.width < 24 || b.height < 24) && getComputedStyle(el).position !== 'absolute' && !el.closest('p, li, dd, address, nav[aria-label="Breadcrumb"]');
       }).length,
     }));
     const consoleErrors = errors.filter((e) => !IGNORE_CONSOLE.test(e));
-    report.pages.push({ width, route: r, overflow: info.overflow, h1: info.h1, imgNoAlt: info.imgNoAlt, smallTargets: info.smallTargets, consoleErrors });
+    report.pages.push({ width, route: r, overflow: info.overflow, h1: info.h1, imgNoAlt: info.imgNoAlt, smallTargets: info.smallTargets, cookieSettings: info.cookieSettings, consoleErrors });
     if (width === 1440) {
       report.seo.push({ route: r, title: info.title, description: info.description, descriptionTags: info.descriptionTags, canonical: info.canonical, robots: info.robots, ogImage: info.ogImage, jsonLd: info.jsonLd });
       info.links.filter((h) => h && h.startsWith('/')).forEach((h) => report.links.push(h.split('#')[0]));
@@ -87,10 +108,10 @@ for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
 
 // 2. Internal links resolve ----------------------------------------------
 {
-  const ctx = await browser.newContext();
+  const ctx = await newContext();
   await blockSupabase(ctx);
   const page = await ctx.newPage();
-  const unique = ONLY_INTERACTIONS ? [] : [...new Set(report.links)].sort();
+  const unique = SKIP_PAGES ? [] : [...new Set(report.links)].sort();
   report.links = [];
   for (const href of unique) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' }).catch(() => {});
@@ -101,8 +122,8 @@ for (const width of ONLY_INTERACTIONS ? [] : WIDTHS) {
 }
 
 // 3. Accessibility (axe-core, WCAG 2.2 A/AA rules) ------------------------
-for (const [label, width] of ONLY_INTERACTIONS ? [] : [['desktop', 1440], ['mobile', 390]]) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+for (const [label, width] of SKIP_PAGES ? [] : [['desktop', 1440], ['mobile', 390]]) {
+  const ctx = await newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   for (const r of KEY_PAGES) {
@@ -118,10 +139,418 @@ for (const [label, width] of ONLY_INTERACTIONS ? [] : [['desktop', 1440], ['mobi
   await ctx.close();
 }
 
-// 4. Interactions ---------------------------------------------------------
 const test = (name, pass, detail) => report.interactions.push({ name, pass: Boolean(pass), detail });
+
+// 8. V3.2.2: cookie consent and consent-gated Google Analytics 4 -----------
+// Run against a build made with VITE_GA_MEASUREMENT_ID set and pass the same
+// ID as QA_GA_ID. Google's gtag.js cannot be fetched from the QA environment,
+// so it is replaced by a small stand-in that follows the same dataLayer
+// protocol: it honours Consent Mode and the ga-disable opt-out flag, sets a
+// _ga cookie and sends a /g/collect request for each page view or event. That
+// shows when the site loads Google's script and what it asks it to do; the
+// real cookie names and lifetimes must still be confirmed on staging.
+// Without QA_GA_ID the checks for a build with no analytics run instead.
+const GA_ID = process.env.QA_GA_ID || '';
+const GOOGLE = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|googleadservices\.com|googlesyndication\.com/;
+const GTAG_STUB = `(function () {
+  var dl = (window.dataLayer = window.dataLayer || []);
+  var consent = {};
+  var configs = {};
+  window.__qaGtag = { loads: (window.__qaGtag ? window.__qaGtag.loads : 0) + 1 };
+  function send(id, name, params) {
+    if (window['ga-disable-' + id] === true || consent.analytics_storage !== 'granted') return;
+    if (!/(^|; )_ga=/.test(document.cookie)) document.cookie = '_ga=GA1.1.0000000000.0000000000; path=/; max-age=63072000; SameSite=Lax';
+    var q = 'v=2&tid=' + id + '&en=' + encodeURIComponent(name) + '&dp=' + encodeURIComponent((params && params.page_path) || location.pathname) + '&ads=' + (consent.ad_storage || 'unset');
+    fetch('https://www.google-analytics.com/g/collect?' + q, { method: 'POST', mode: 'no-cors', keepalive: true }).catch(function () {});
+  }
+  function handle(a) {
+    if (!a || typeof a.length !== 'number') return;
+    if (a[0] === 'consent') { for (var k in a[2] || {}) consent[k] = a[2][k]; }
+    else if (a[0] === 'config') { configs[a[1]] = a[2] || {}; if (!(a[2] && a[2].send_page_view === false)) send(a[1], 'page_view', {}); }
+    else if (a[0] === 'event') { for (var id in configs) send(id, a[1], a[2] || {}); }
+  }
+  for (var i = 0; i < dl.length; i++) handle(dl[i]);
+  var push = dl.push;
+  dl.push = function () { for (var j = 0; j < arguments.length; j++) handle(arguments[j]); return push.apply(dl, arguments); };
+})();`;
+const CONSENT_KEY = 'prifab-cookie-consent';
+const consentAudit = { gaId: GA_ID || null, scenarios: [] };
+
+async function consentContext(viewport = { width: 1440, height: 900 }, opts = {}) {
+  const ctx = await browser.newContext({ viewport, ...opts });
+  await blockSupabase(ctx);
+  const net = { gtagRequests: 0, collect: [], google: [] };
+  ctx.on('request', (req) => { if (GOOGLE.test(req.url())) net.google.push(req.url().split('?')[0]); });
+  await ctx.route('**/www.googletagmanager.com/gtag/js**', (route) => {
+    net.gtagRequests++;
+    route.fulfill({ status: 200, contentType: 'text/javascript', body: GTAG_STUB });
+  });
+  await ctx.route('**/www.google-analytics.com/g/collect**', (route) => {
+    const u = new URL(route.request().url());
+    net.collect.push({ en: u.searchParams.get('en'), dp: u.searchParams.get('dp'), ads: u.searchParams.get('ads') });
+    route.fulfill({ status: 204, body: '' });
+  });
+  const page = await ctx.newPage();
+  return { ctx, page, net };
+}
+const pageViews = (net) => net.collect.filter((c) => c.en === 'page_view').map((c) => c.dp);
+const stored = (page) => page.evaluate((k) => localStorage.getItem(k), CONSENT_KEY);
+const storedJson = async (page) => JSON.parse((await stored(page)) || 'null');
+const gaCookies = async (ctx) => (await ctx.cookies()).filter((c) => /^_ga|^_gid|^_gat/.test(c.name)).map((c) => c.name);
+const dataLayer = (page) => page.evaluate(() => (window.dataLayer || []).map((a) => JSON.parse(JSON.stringify(Array.from(a)))));
+const bannerVisible = (page) => page.locator('#cookie-banner').isVisible().catch(() => false);
+const dialog = (page) => page.locator('[role=dialog][aria-labelledby="cc-prefs-title"]');
+const spaGo = async (page, href) => {
+  await page.evaluate((h) => { const a = document.querySelector(`footer a[href="${h}"], header a[href="${h}"]`); if (!a) throw new Error(`no link ${h}`); a.click(); }, href);
+  await page.waitForURL(`**${href}`);
+  await page.waitForTimeout(500);
+};
+async function snapshotStorage(page, ctx, label) {
+  const s = await page.evaluate(() => ({ localStorage: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])), sessionStorage: Object.keys(sessionStorage), documentCookie: document.cookie }));
+  const cookies = (await ctx.cookies()).map((c) => ({ name: c.name, domain: c.domain, path: c.path, expires: c.expires, httpOnly: c.httpOnly, sameSite: c.sameSite }));
+  consentAudit.scenarios.push({ label, url: page.url().replace(BASE, ''), ...s, cookies });
+}
+
+if (GA_ID) {
+  const ALL_DENIED = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  // First visit, then Accept all, SPA navigation, a tracked click, a returning visit and withdrawal.
+  {
+    const { ctx, page, net } = await consentContext();
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(800);
+    const banner = await page.evaluate(() => {
+      const b = document.getElementById('cookie-banner');
+      const btn = (name) => [...(b?.querySelectorAll('button') || [])].find((x) => x.textContent?.trim() === name);
+      const look = (el) => { if (!el) return null; const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return { bg: cs.backgroundColor, color: cs.color, size: cs.fontSize, weight: cs.fontWeight, h: Math.round(r.height), w: Math.round(r.width) }; };
+      return {
+        text: b?.innerText?.replace(/\s+/g, ' ').trim() || '',
+        role: b?.getAttribute('role'), modal: b?.getAttribute('aria-modal'),
+        labelled: Boolean(b && document.getElementById(b.getAttribute('aria-labelledby') || '')),
+        buttons: [...(b?.querySelectorAll('button') || [])].map((x) => x.textContent?.trim()),
+        accept: look(btn('Accept all')), reject: look(btn('Reject optional')), settings: look(btn('Cookie settings')),
+        policyLink: b?.querySelector('a[href="/cookie-policy"]') !== null,
+        bottom: b ? Math.round(window.innerHeight - b.getBoundingClientRect().bottom) : null,
+      };
+    });
+    const WORDING = 'Your privacy matters to us. We use essential cookies to make this website work. With your permission, we may also use analytics cookies to understand website usage and improve your experience. You can accept all cookies, reject optional cookies or customise your preferences.';
+    test('Consent: first visit shows the bottom banner with the approved wording and a Cookie Policy link', (await bannerVisible(page)) && banner.text.startsWith(WORDING) && banner.policyLink && banner.bottom === 0 && banner.labelled, banner.text.slice(0, 80));
+    test('Consent: banner offers Accept all, Reject optional and Cookie settings', JSON.stringify(banner.buttons) === JSON.stringify(['Accept all', 'Reject optional', 'Cookie settings']), banner.buttons);
+    test('Consent: Reject optional is styled exactly like Accept all (not visually subordinate)', JSON.stringify(banner.accept) === JSON.stringify(banner.reject), { accept: banner.accept, reject: banner.reject });
+    test('Consent: banner is not a modal; the page stays usable', banner.role !== 'dialog' && banner.modal !== 'true', { role: banner.role, modal: banner.modal });
+    const dl0 = await dataLayer(page);
+    test('Consent: before a choice, Consent Mode default is all four signals denied and nothing else is queued', dl0.length === 1 && dl0[0][0] === 'consent' && dl0[0][1] === 'default' && JSON.stringify(dl0[0][2]) === JSON.stringify(ALL_DENIED), dl0);
+    test('Consent: before a choice, no Google request, no gtag.js, no cookies, nothing stored', net.google.length === 0 && net.gtagRequests === 0 && (await ctx.cookies()).length === 0 && (await stored(page)) === null && (await page.locator('script[src*="googletagmanager"]').count()) === 0 && (await page.evaluate((id) => window[`ga-disable-${id}`], GA_ID)) === true, { google: net.google, cookies: (await ctx.cookies()).length });
+    await snapshotStorage(page, ctx, 'First visit, no choice yet');
+    // Ignoring the banner and browsing is not consent.
+    await spaGo(page, '/about');
+    await page.click('header a.btn-primary');
+    await page.waitForTimeout(400);
+    test('Consent: browsing and clicking with the banner open stores nothing and sends nothing', (await bannerVisible(page)) && (await stored(page)) === null && net.google.length === 0, { stored: await stored(page), google: net.google.length });
+
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.click('#cookie-banner button:has-text("Accept all")');
+    await page.waitForTimeout(1500);
+    const rec = await storedJson(page);
+    test('Consent: Accept all hides the banner and stores only version, decision, choices and timestamp', !(await bannerVisible(page)) && JSON.stringify(Object.keys(rec || {}).sort()) === JSON.stringify(['choices', 'decision', 'timestamp', 'version']) && rec.decision === 'accept_all' && rec.version === 1 && rec.choices.analytics === true && rec.choices.marketing === false && !Number.isNaN(Date.parse(rec.timestamp)), rec);
+    const dl1 = await dataLayer(page);
+    const cmds = dl1.map((a) => (a[0] === 'consent' ? `consent:${a[1]}:${JSON.stringify(a[2])}` : a[0] === 'config' ? `config:${a[1]}:${JSON.stringify(a[2] || {})}` : a[0] === 'event' ? `event:${a[1]}` : a[0]));
+    const idx = (prefix) => cmds.findIndex((c) => c.startsWith(prefix));
+    const grantedAd = dl1.some((a) => a[0] === 'consent' && Object.entries(a[2] || {}).some(([k, v]) => k !== 'analytics_storage' && v === 'granted'));
+    test('Consent: after Accept all, consent is updated before gtag.js is configured, and advertising signals stay denied', idx('consent:default') === 0 && idx('consent:update:{"analytics_storage":"granted"}') === 1 && idx('js') > 1 && idx(`config:${GA_ID}`) > idx('js') && !grantedAd, cmds);
+    test('Consent: after Accept all, gtag.js loads once and sends one page view for the current page', net.gtagRequests === 1 && JSON.stringify(pageViews(net)) === JSON.stringify(['/']) && cmds.filter((c) => c.startsWith('config:')).length === 1 && cmds.includes(`config:${GA_ID}:{"send_page_view":false}`), { gtag: net.gtagRequests, pageViews: pageViews(net) });
+    test('Consent: collect requests carry ad_storage denied', net.collect.every((c) => c.ads === 'denied'), net.collect);
+    test('Consent: analytics cookie appears only after consent', (await gaCookies(ctx)).includes('_ga'), await gaCookies(ctx));
+    await snapshotStorage(page, ctx, 'After Accept all (gtag.js stand-in)');
+    await spaGo(page, '/services');
+    await spaGo(page, '/about');
+    await spaGo(page, '/services');
+    test('Consent: SPA route changes send exactly one page view each, with no second initialisation', JSON.stringify(pageViews(net)) === JSON.stringify(['/', '/services', '/about', '/services']) && net.gtagRequests === 1 && (await page.locator('script[src*="googletagmanager"]').count()) === 1, { pageViews: pageViews(net), gtag: net.gtagRequests });
+    await page.click('header a.btn-primary');
+    await page.waitForTimeout(800);
+    test('Consent: with consent, a tracked CTA click sends its event', net.collect.some((c) => c.en === 'cta_click'), net.collect.map((c) => c.en));
+
+    // Returning visitor.
+    const beforeReload = net.collect.length;
+    await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
+    test('Consent: returning visitor keeps the choice, sees no banner and gets one page view per load', !(await bannerVisible(page)) && (await storedJson(page))?.decision === 'accept_all' && JSON.stringify(net.collect.slice(beforeReload).map((c) => `${c.en}:${c.dp}`)) === JSON.stringify(['page_view:/hire-developers']), net.collect.slice(beforeReload));
+
+    // Withdrawal from the footer.
+    const footerBtn = page.locator('footer button:has-text("Cookie settings")');
+    await footerBtn.click();
+    await dialog(page).waitFor({ timeout: 3000 });
+    const statusText = (await page.locator('[data-testid="cc-status"]').textContent()) || '';
+    const switchOn = await page.isChecked('#cc-analytics');
+    await page.click('#cc-analytics');
+    await page.click('[role=dialog] button:has-text("Save my preferences")');
+    await page.waitForTimeout(600);
+    const after = await storedJson(page);
+    const dl2 = await dataLayer(page);
+    const lastConsent = dl2.filter((a) => a[0] === 'consent').pop();
+    const focusBack = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Cookie settings' && Boolean(document.activeElement?.closest('footer')));
+    test('Consent: footer Cookie settings reopens preferences showing the current choice', switchOn && /analytics cookies allowed/.test(statusText), statusText);
+    test('Consent: withdrawing analytics saves the choice, sets the GA opt-out flag, updates consent to denied and deletes _ga cookies', after?.decision === 'custom' && after?.choices.analytics === false && (await page.evaluate((id) => window[`ga-disable-${id}`], GA_ID)) === true && JSON.stringify(lastConsent?.[2]) === '{"analytics_storage":"denied"}' && (await gaCookies(ctx)).length === 0, { after, lastConsent, cookies: await gaCookies(ctx) });
+    test('Consent: focus returns to the footer button after saving', focusBack);
+    const beforeWithdrawnNav = net.collect.length;
+    await spaGo(page, '/services');
+    await spaGo(page, '/contact');
+    await page.click('header a.btn-primary');
+    await page.waitForTimeout(800);
+    test('Consent: after withdrawal, navigation and clicks send nothing and no cookie returns', net.collect.length === beforeWithdrawnNav && (await gaCookies(ctx)).length === 0, net.collect.slice(beforeWithdrawnNav));
+    await snapshotStorage(page, ctx, 'After withdrawing analytics');
+    await page.goto(BASE + '/about', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(800);
+    test('Consent: after withdrawal, a new page load does not request gtag.js', net.gtagRequests === 2 && net.collect.length === beforeWithdrawnNav && !(await bannerVisible(page)), { gtag: net.gtagRequests });
+    await ctx.close();
+  }
+  // Reject optional.
+  {
+    const { ctx, page, net } = await consentContext({ width: 390, height: 844 });
+    await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+    await page.click('#cookie-banner button:has-text("Reject optional")');
+    await page.waitForTimeout(800);
+    const rec = await storedJson(page);
+    await spaGo(page, '/privacy-policy');
+    await page.goto(BASE + '/contact', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(800);
+    test('Consent: Reject optional stores the refusal, hides the banner and keeps analytics off across pages and reloads', rec?.decision === 'reject_optional' && rec.choices.analytics === false && rec.choices.marketing === false && !(await bannerVisible(page)) && net.google.length === 0 && (await ctx.cookies()).length === 0, { rec, google: net.google });
+    await snapshotStorage(page, ctx, 'After Reject optional');
+    await ctx.close();
+  }
+  // Custom preferences: analytics on its own; marketing has no control.
+  {
+    const { ctx, page, net } = await consentContext();
+    await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
+    await page.click('#cookie-banner button:has-text("Cookie settings")');
+    await dialog(page).waitFor({ timeout: 3000 });
+    const ui = await page.evaluate(() => ({
+      categories: [...document.querySelectorAll('[role=dialog] li[data-category]')].map((li) => ({ id: li.getAttribute('data-category'), inputs: li.querySelectorAll('input').length, badge: li.querySelector('span.rounded-sm')?.textContent?.trim() || null })),
+      checked: [...document.querySelectorAll('[role=dialog] input[type=checkbox]')].filter((i) => i.checked).length,
+      switchRole: document.getElementById('cc-analytics')?.getAttribute('role'),
+      switchLabel: document.querySelector('label[for="cc-analytics"]')?.textContent?.trim(),
+      buttons: [...document.querySelectorAll('[role=dialog] button')].map((b) => b.textContent?.trim() || b.getAttribute('aria-label')),
+      mentionsGa4: /Google Analytics 4/.test(document.querySelector('[role=dialog] li[data-category=analytics]')?.textContent || ''),
+    }));
+    test('Consent: preferences list necessary (always active), analytics (switch, off) and marketing (not used, no control)', JSON.stringify(ui.categories) === JSON.stringify([{ id: 'necessary', inputs: 0, badge: 'Always active' }, { id: 'analytics', inputs: 1, badge: null }, { id: 'marketing', inputs: 0, badge: 'Not used' }]) && ui.checked === 0 && ui.switchRole === 'switch' && ui.switchLabel === 'Analytics cookies' && ui.mentionsGa4, ui);
+    test('Consent: preferences offer Save my preferences, Accept all and Reject optional', ['Save my preferences', 'Accept all', 'Reject optional'].every((b) => ui.buttons.includes(b)), ui.buttons);
+    test('Consent: opening preferences loads nothing', net.google.length === 0 && (await stored(page)) === null);
+    await page.click('label[for="cc-analytics"]');
+    await page.click('[role=dialog] button:has-text("Save my preferences")');
+    await page.waitForTimeout(1500);
+    const rec = await storedJson(page);
+    const dl = await dataLayer(page);
+    test('Consent: custom choice enables analytics alone; marketing stays off and ad signals stay denied', rec?.decision === 'custom' && rec.choices.analytics === true && rec.choices.marketing === false && net.gtagRequests === 1 && JSON.stringify(pageViews(net)) === JSON.stringify(['/services']) && !dl.some((a) => a[0] === 'consent' && Object.entries(a[2] || {}).some(([k, v]) => k !== 'analytics_storage' && v === 'granted')), { rec, pageViews: pageViews(net) });
+    // A tampered record cannot grant a category that is not in use.
+    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ version: 1, decision: 'custom', choices: { analytics: false, marketing: true }, timestamp: new Date().toISOString() })), CONSENT_KEY);
+    await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
+    await page.click('footer button:has-text("Cookie settings")');
+    await dialog(page).waitFor({ timeout: 3000 });
+    test('Consent: a stored grant for an unused category has no effect', (await page.locator('[role=dialog] li[data-category=marketing] input').count()) === 0 && /analytics cookies not allowed/.test((await page.locator('[data-testid="cc-status"]').textContent()) || ''));
+    await ctx.close();
+  }
+  // Closing without choosing, keyboard use and focus.
+  {
+    const { ctx, page, net } = await consentContext();
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.focus('#cookie-banner button:has-text("Cookie settings")');
+    await page.keyboard.press('Enter');
+    await dialog(page).waitFor({ timeout: 3000 });
+    const opened = await page.evaluate(() => ({ focus: document.activeElement?.id, modal: document.querySelector('[role=dialog]')?.getAttribute('aria-modal'), describedBy: Boolean(document.getElementById(document.querySelector('[role=dialog]')?.getAttribute('aria-describedby') || '')), scrollLocked: document.body.style.overflow === 'hidden' }));
+    test('Consent: preferences open as a modal dialog with focus on its heading', opened.focus === 'cc-prefs-title' && opened.modal === 'true' && opened.describedBy && opened.scrollLocked, opened);
+    let trapped = true;
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab');
+      if (!(await page.evaluate(() => Boolean(document.activeElement?.closest('[role=dialog]'))))) trapped = false;
+    }
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Shift+Tab');
+      if (!(await page.evaluate(() => Boolean(document.activeElement?.closest('[role=dialog]'))))) trapped = false;
+    }
+    test('Consent: Tab and Shift+Tab stay inside the dialog', trapped);
+    await page.focus('#cc-analytics');
+    await page.keyboard.press('Space');
+    const toggled = await page.isChecked('#cc-analytics');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const afterEsc = await page.evaluate(() => ({ dialog: Boolean(document.querySelector('[role=dialog]')), focus: document.activeElement?.textContent?.trim(), inBanner: Boolean(document.activeElement?.closest('#cookie-banner')), scroll: document.body.style.overflow }));
+    test('Consent: switch toggles with Space; Escape closes without saving and returns focus to the banner', toggled && !afterEsc.dialog && afterEsc.focus === 'Cookie settings' && afterEsc.inBanner && afterEsc.scroll !== 'hidden' && (await stored(page)) === null && (await bannerVisible(page)), afterEsc);
+    await page.click('#cookie-banner button:has-text("Cookie settings")');
+    await page.mouse.click(10, 10);
+    await page.waitForTimeout(200);
+    const afterBackdrop = await dialog(page).count();
+    await page.click('#cookie-banner button:has-text("Cookie settings")');
+    await page.click('button[aria-label="Close cookie preferences"]');
+    await page.waitForTimeout(200);
+    test('Consent: closing with the backdrop or the close button stores nothing (dismissal is not consent)', afterBackdrop === 0 && (await dialog(page).count()) === 0 && (await stored(page)) === null && (await bannerVisible(page)) && net.google.length === 0);
+    await page.focus('#cookie-banner button:has-text("Reject optional")');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    const kb = await page.evaluate(() => ({ focus: document.activeElement?.id || document.activeElement?.tagName, live: document.querySelector('p[role=status]')?.textContent }));
+    test('Consent: banner works from the keyboard; focus moves to the main content and the choice is announced', (await storedJson(page))?.decision === 'reject_optional' && kb.focus === 'main' && /rejected/i.test(kb.live || ''), kb);
+    await ctx.close();
+  }
+  // Missing, malformed, outdated, expired and tampered records ask again.
+  {
+    const day = 86400000;
+    const base = { version: 1, decision: 'accept_all', choices: { analytics: true, marketing: false } };
+    const cases = [
+      ['malformed JSON', '{not json'],
+      ['older consent version', JSON.stringify({ ...base, version: 0, timestamp: new Date().toISOString() })],
+      ['unknown decision', JSON.stringify({ ...base, decision: 'yes', timestamp: new Date().toISOString() })],
+      ['non-boolean choice', JSON.stringify({ ...base, choices: { analytics: 'true', marketing: false }, timestamp: new Date().toISOString() })],
+      ['expired (13 months old)', JSON.stringify({ ...base, timestamp: new Date(Date.now() - 396 * day).toISOString() })],
+      ['timestamp in the future', JSON.stringify({ ...base, timestamp: new Date(Date.now() + 2 * day).toISOString() })],
+      ['missing timestamp', JSON.stringify({ ...base })],
+    ];
+    const results = [];
+    for (const [label, value] of cases) {
+      const { ctx, page, net } = await consentContext();
+      await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('qa-seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('qa-seeded', '1'); } }, [CONSENT_KEY, value]);
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      results.push({ label, banner: await bannerVisible(page), removed: (await stored(page)) === null, google: net.google.length });
+      await ctx.close();
+    }
+    test('Consent: malformed, outdated, expired or tampered records are discarded and the visitor is asked again', results.every((r) => r.banner && r.removed && r.google === 0), results);
+  }
+  // Two tabs stay in step.
+  {
+    const { ctx, page, net } = await consentContext();
+    const other = await ctx.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await other.goto(BASE + '/about', { waitUntil: 'networkidle' });
+    await page.click('#cookie-banner button:has-text("Reject optional")');
+    await other.waitForTimeout(500);
+    test('Consent: a choice made in one tab applies in other open tabs', !(await bannerVisible(other)) && net.google.length === 0);
+    await ctx.close();
+  }
+  // Layout: no overflow with the banner, footer reachable, mobile menu above it.
+  {
+    const overflow = [];
+    const sizes = [];
+    for (const width of WIDTHS) {
+      const { ctx, page } = await consentContext({ width, height: width < 768 ? 844 : 900 });
+      for (const r of ['/', '/hire-developers', '/contact', '/cookie-policy']) {
+        await page.goto(BASE + r, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(150);
+        const m = await page.evaluate(() => ({ o: document.documentElement.scrollWidth - window.innerWidth, h: document.getElementById('cookie-banner')?.offsetHeight || 0, vh: window.innerHeight }));
+        if (m.o > 0) overflow.push(`${width} ${r} +${m.o}`);
+        if (r === '/') sizes.push({ width, banner: m.h, share: Math.round((m.h / m.vh) * 100) });
+      }
+      if (width === 390 || width === 1440) {
+        await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+        await page.click('footer button:has-text("Cookie settings")');
+        await dialog(page).waitFor({ timeout: 3000 });
+        const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        const fits = await page.evaluate(() => { const r = document.querySelector('[role=dialog]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight + 1; });
+        if (o > 0 || !fits) overflow.push(`${width} dialog overflow ${o} fits ${fits}`);
+      }
+      await ctx.close();
+    }
+    test('Consent: no horizontal overflow with the banner or the dialog at any width', overflow.length === 0, overflow);
+    test('Consent: banner stays compact (at most 40% of the viewport height)', sizes.every((s) => s.share <= 40), sizes);
+    const { ctx, page } = await consentContext({ width: 390, height: 844 });
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(300);
+    const footerClear = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('footer a, footer button')];
+      const last = links[links.length - 1];
+      const r = last.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { text: last.textContent?.trim(), clear: last === hit || last.contains(hit) };
+    });
+    test('Consent (mobile): banner reserves space so the end of the footer is never hidden', footerClear.clear, footerClear);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.click('button[aria-controls=mobile-menu]');
+    await page.waitForTimeout(300);
+    const menuOnTop = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('#mobile-menu a, #mobile-menu button')].filter((el) => el.getBoundingClientRect().height > 0);
+      const lowest = links.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+      const menu = document.getElementById('mobile-menu');
+      const pts = [[20, window.innerHeight - 20], [window.innerWidth / 2, window.innerHeight - 60]];
+      return { menuCoversBottom: pts.every(([x, y]) => menu.contains(document.elementFromPoint(x, y))), toggle: Boolean(document.querySelector('button[aria-controls=mobile-menu]')?.getBoundingClientRect().height), lowest: lowest?.textContent?.trim() };
+    });
+    test('Consent (mobile): the open mobile menu sits above the banner and its toggle stays reachable', menuOnTop.menuCoversBottom && menuOnTop.toggle, menuOnTop);
+    await ctx.close();
+  }
+  // Accessibility with the banner and with the dialog open.
+  {
+    const results = [];
+    for (const [label, width] of [['desktop', 1440], ['mobile', 390]]) {
+      const { ctx, page } = await consentContext({ width, height: 900 }, { reducedMotion: 'reduce' });
+      for (const r of ['/', '/hire-developers', '/cookie-policy']) {
+        await page.goto(BASE + r, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(200);
+        const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        results.push(...res.violations.map((v) => `${label} ${r} banner: ${v.id} ${v.nodes[0]?.target?.join(' ')}`));
+      }
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+      await page.click('#cookie-banner button:has-text("Cookie settings")');
+      await dialog(page).waitFor({ timeout: 3000 });
+      await page.waitForTimeout(200);
+      const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      results.push(...res.violations.map((v) => `${label} dialog: ${v.id} ${v.nodes[0]?.target?.join(' ')}`));
+      await ctx.close();
+    }
+    test('Consent: axe finds no WCAG 2.2 A/AA violations with the banner or the dialog open', results.length === 0, results);
+  }
+  // Footer link on every page type, and the Cookie Policy page.
+  {
+    const { ctx, page, net } = await consentContext();
+    await page.addInitScript((k) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, decision: 'reject_optional', choices: { analytics: false, marketing: false }, timestamp: new Date().toISOString() })); } catch { /* about:blank */ } }, CONSENT_KEY);
+    const opens = [];
+    for (const r of ['/', '/services', '/services/custom-software-development', '/hire-developers', '/products', '/case-studies', '/blog', '/contact', '/cookie-policy', '/this-page-does-not-exist']) {
+      await page.goto(BASE + r, { waitUntil: 'networkidle' });
+      await page.click('footer button:has-text("Cookie settings")');
+      const ok = await dialog(page).waitFor({ timeout: 3000 }).then(() => true, () => false);
+      opens.push({ r, ok });
+      await page.keyboard.press('Escape');
+    }
+    test('Consent: footer Cookie settings opens the preferences on every page type', opens.every((o) => o.ok), opens.filter((o) => !o.ok));
+    await page.goto(BASE + '/cookie-policy', { waitUntil: 'networkidle' });
+    const policy = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, text: document.querySelector('main')?.textContent || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
+    test('Cookie Policy: page explains necessary storage, GA4 after consent, how to change or withdraw, and a contact', policy.h1 === 'Cookie Policy' && policy.canonical === 'https://prifabit.com/cookie-policy' && ['prifab-cookie-consent', 'Google Analytics 4', '_ga', 'Accept all', 'Reject optional', 'Cookie settings', 'withdraw', '12 months', 'denied', '@'].every((t) => policy.text.includes(t)) && !/compliant with|fully compliant|guarantee/i.test(policy.text), policy.text.slice(0, 120));
+    await page.click('main button:has-text("open cookie settings")');
+    test('Cookie Policy: in-page button opens the preferences', await dialog(page).waitFor({ timeout: 3000 }).then(() => true, () => false));
+    await page.keyboard.press('Escape');
+    await page.goto(BASE + '/privacy-policy', { waitUntil: 'networkidle' });
+    const privacy = (await page.locator('main').textContent()) || '';
+    test('Privacy Policy: links to the Cookie Policy and no longer claims IP anonymisation', (await page.locator('main a[href="/cookie-policy"]').count()) >= 1 && !/IP anonymisation/i.test(privacy) && /only if you allow analytics/i.test(privacy));
+    test('Consent: returning visitors with a stored refusal never contact Google', net.google.length === 0, net.google);
+    await ctx.close();
+  }
+  // The prerendered homepage and the main bundle do not include Google's code.
+  {
+    const html = await (await fetch(BASE + '/')).text();
+    const mainSrc = readFileSync('dist/index.html', 'utf8').match(/<script type="module"[^>]*src="\/(assets\/index-[^"]+\.js)"/)?.[1];
+    const mainJs = mainSrc ? readFileSync(`dist/${mainSrc}`, 'utf8') : '';
+    test('Consent: prerendered homepage HTML has no banner, no gtag and no measurement call; main bundle does not contain gtag.js loader', !/cookie-banner|googletagmanager|gtag\/js/.test(html) && html.includes('Cookie settings') && mainJs.length > 0 && !/googletagmanager/.test(mainJs), { mainSrc });
+  }
+} else {
+  // Build without a measurement ID: there is nothing optional to consent to.
+  const { ctx, page, net } = await consentContext();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  const dl = await dataLayer(page);
+  test('Consent (no analytics configured): no banner, no dataLayer, no Google request, no cookies', !(await bannerVisible(page)) && dl.length === 0 && net.google.length === 0 && (await ctx.cookies()).length === 0, { dl, google: net.google });
+  await page.click('footer button:has-text("Cookie settings")');
+  await dialog(page).waitFor({ timeout: 3000 });
+  const ui = await page.evaluate(() => ({ inputs: document.querySelectorAll('[role=dialog] input').length, analytics: document.querySelector('[role=dialog] li[data-category=analytics]')?.textContent || '' }));
+  test('Consent (no analytics configured): Cookie settings still opens and shows analytics as not used', ui.inputs === 0 && /Not used/.test(ui.analytics) && /not enabled on this website/.test(ui.analytics), ui);
+  await snapshotStorage(page, ctx, 'Build without analytics');
+  await ctx.close();
+}
+writeFileSync(`${OUT}/cookie-audit.json`, JSON.stringify(consentAudit, null, 2));
+if (ONLY_CONSENT) {
+  await browser.close();
+  finish();
+  process.exit(report.interactions.every((t) => t.pass) ? 0 : 1);
+}
+
+// 4. Interactions ---------------------------------------------------------
 {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   let captured = null;
@@ -283,7 +712,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 {
   // Reduced motion: no autoplay and no pause button.
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -295,7 +724,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 {
   // Products, solutions and product-specific CTAs.
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -342,7 +771,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 {
   // Blog: only Supabase posts with published = true; seeded fictional authors filtered.
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/blog', { waitUntil: 'networkidle' });
@@ -384,7 +813,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   const session = (exp = now + 3600) => ({ access_token: jwt(exp), refresh_token: 'qa-refresh', token_type: 'bearer', expires_in: exp - now, expires_at: exp, user });
 
   async function adminContext({ stored, rpc, token = 'fail', logout = true }) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ctx = await newContext({ viewport: { width: 1280, height: 900 } });
     await blockSupabase(ctx);
     const calls = { rpc: 0, token: 0, logout: 0 };
     await ctx.route('**/rest/v1/rpc/is_admin**', (route) => {
@@ -415,6 +844,21 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
     await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
     await settle(page);
     test('Admin: valid admin (is_admin = true) sees dashboard', (await dashboardShown(page)) && calls.rpc >= 1, calls);
+    await ctx.close();
+  }
+  {
+    // A Hire a Developer enquiry, as stored by the form, in the Enquiries tab (read mocked; nothing written).
+    const { ctx, page } = await adminContext({ stored: session(), rpc: true });
+    const row = { id: 'qa-1', name: 'QA Person', email: 'qa@example.com', company: 'QA Company', phone: '+44 20 0000 0000', service: 'hire-developers', status: 'new', created_at: '2026-12-03T10:00:00Z', message: 'Engagement option: Individual developers\nRole: Full stack developer\nSkills: React, Node.js, TypeScript\nNumber of developers: 2–3\nExperience: Senior\nDuration: 6–12 months\nExpected start date: 2027-02-01\nBudget: To be discussed' };
+    let method = '';
+    await ctx.route('**/rest/v1/contact_submissions**', (route) => {
+      method = route.request().method();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([row]) });
+    });
+    await page.goto(BASE + '/admin', { waitUntil: 'networkidle' });
+    await settle(page);
+    const item = (await page.locator('li:has-text("QA Person")').first().innerText().catch(() => '')) || '';
+    test('Admin: Enquiries tab shows a Hire a Developer enquiry with phone, service and every answer', method === 'GET' && (await page.locator('button:has-text("Enquiries (1)")').count()) === 1 && ['QA Company', 'qa@example.com', '+44 20 0000 0000', 'hire-developers', 'Engagement option: Individual developers', 'Budget: To be discussed', 'Expected start date: 2027-02-01'].every((t) => item.includes(t)), item.slice(0, 300));
     await ctx.close();
   }
   {
@@ -500,7 +944,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   }
 }
 {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -514,7 +958,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 // 6. V3.2: navigation, brand slot, standard CTAs and the prerendered home page
 {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   const consoleMsgs = [];
@@ -606,7 +1050,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 {
   // Mobile: accordion sections expand and their links navigate.
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -624,7 +1068,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 // 7. Hire a Developer (/hire-developers): page, navigation, links and enquiry form
 {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   let captured = null;
@@ -664,6 +1108,8 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   test('Hire: process, selection, onboarding, communication and delivery sections present', sections);
   const banned = (await page.locator('main').textContent())?.match(/guarantee|certified|within (24|48) hours|risk-free|replacement/gi) || [];
   test('Hire: no guarantee, certification or replacement claims', banned.length === 0, banned);
+  const mainText = (await page.locator('main').textContent()) || '';
+  test('Hire (V3.2.2): no promise of developer availability; availability confirmed after the discovery call', !/Mid-level and senior developers working with|core technologies in PriFab|suitable profiles|developers available|immediately available|ready to start/i.test(mainText) && /Availability depends on the role/.test(mainText) && /confirm whether we can provide developers/.test(mainText), mainText.match(/availab[^.]*\./gi));
 
   // SEO.
   const seo = await page.evaluate(() => ({
@@ -676,10 +1122,35 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   try { service = seo.ld.map((t) => JSON.parse(t)).find((j) => j['@type'] === 'Service'); } catch { service = null; }
   test('Hire: SEO title, description, canonical and Service structured data', /Hire Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
 
+  // The engineering support page and this page target different searches.
+  await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
+  const staffSeo = await page.evaluate(() => ({ title: document.title, description: document.querySelector('meta[name=description]')?.getAttribute('content') || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
+  test(
+    'Hire (V3.2.2): engineering support and Hire a Developer keep separate canonicals, titles and descriptions',
+    staffSeo.canonical === 'https://prifabit.com/staff-augmentation' && staffSeo.title !== seo.title && staffSeo.description !== seo.description && /capacity/i.test(staffSeo.description) && !/dedicated development team/i.test(staffSeo.description) && /dedicated development team/i.test(seo.description) && /project/i.test(seo.description),
+    { staff: staffSeo, hire: { title: seo.title, description: seo.description } },
+  );
+  await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+  await page.waitForSelector('#options article', { timeout: 5000 }).catch(() => {});
+
   // Engagement option CTA preselects the form.
   await page.click('#team a:has-text("Request a dedicated team")');
   await page.waitForTimeout(400);
   test('Hire: engagement option CTA preselects the form', page.url().includes('engagement=team') && (await page.inputValue('#hd-engagement')) === 'Dedicated development team');
+  const preselects = [];
+  for (const [id, cta, value] of [['individual', 'Request individual developers', 'Individual developers'], ['team', 'Request a dedicated team', 'Dedicated development team'], ['project', 'Discuss a project', 'Project-based engagement']]) {
+    await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
+    await page.click(`#${id} a:has-text("${cta}")`);
+    await page.waitForTimeout(400);
+    const fromCta = await page.inputValue('#hd-engagement');
+    await page.goto(`${BASE}/hire-developers?engagement=${id}#enquiry`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#hd-engagement', { timeout: 5000 }).catch(() => {});
+    preselects.push({ id, fromCta, fromUrl: await page.inputValue('#hd-engagement'), expected: value });
+  }
+  await page.goto(`${BASE}/hire-developers?engagement=bogus#enquiry`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#hd-engagement', { timeout: 5000 }).catch(() => {});
+  const bogus = await page.inputValue('#hd-engagement');
+  test('Hire: all three engagement options preselect the form, from their buttons and from the URL; unknown values are ignored', preselects.every((p) => p.fromCta === p.expected && p.fromUrl === p.expected) && bogus === '', { preselects, bogus });
 
   // Form validation.
   await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
@@ -697,6 +1168,11 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   await page.selectOption('#hd-role', 'Full stack developer');
   await form.locator('label:has-text("React") >> nth=0').click();
   await form.locator('label:has-text("Node.js")').click();
+  const vue = form.locator('input[type=checkbox][value="Vue.js"]');
+  await form.locator('label:has-text("Vue.js")').click();
+  const vueOn = await vue.isChecked();
+  await form.locator('label:has-text("Vue.js")').click();
+  test('Hire form: technology checkboxes toggle on and off', vueOn && !(await vue.isChecked()) && (await form.locator('input[type=checkbox]:checked').count()) === 2);
   await page.fill('#hd-otherSkills', 'TypeScript');
   await page.selectOption('#hd-headcount', '2–3');
   await page.selectOption('#hd-experience', 'Senior');
@@ -712,6 +1188,14 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   await page.waitForSelector('[role=alert]', { timeout: 5000 }).catch(() => {});
   const alertText = (await page.locator('[role=alert]').first().textContent().catch(() => '')) || '';
   test('Hire form: backend failure shows error with email fallback', /could not send/i.test(alertText) && (await page.locator('[role=alert] a[href^="mailto:"]').count()) > 0, alertText.slice(0, 100));
+  const mailto = decodeURIComponent((await page.getAttribute('[role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '');
+  test(
+    'Hire form: email fallback is pre-filled with every answer',
+    /subject=Hire a developer: Full stack developer/.test(mailto) && ['Name: QA Person', 'Email: qa@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0000', 'Engagement option: Individual developers', 'Role: Full stack developer', 'Skills: React, Node.js, TypeScript', 'Number of developers: 2–3', 'Experience: Senior', 'Duration: 6–12 months', 'Expected start date: 2027-02-01', 'Budget: To be discussed'].every((t) => mailto.includes(t)),
+    mailto.slice(0, 200),
+  );
+  const keptAfterFailure = await page.evaluate(() => ({ role: document.querySelector('#hd-role')?.value, other: document.querySelector('#hd-otherSkills')?.value, phone: document.querySelector('#hd-phone')?.value }));
+  test('Hire form: answers are kept after a failed submission', keptAfterFailure.role === 'Full stack developer' && keptAfterFailure.other === 'TypeScript' && keptAfterFailure.phone === '+44 20 0000 0000', keptAfterFailure);
   mode = 'ok';
   await form.locator('button[type=submit]').click();
   await page.waitForSelector('text=We have your hiring request', { timeout: 5000 }).catch(() => {});
@@ -754,7 +1238,7 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
 }
 {
   // Mobile: the page and the menu entry.
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -767,8 +1251,10 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   await ctx.close();
 }
 await browser.close();
+finish();
 
 // Summary -----------------------------------------------------------------
+function finish() {
 const titles = report.seo.filter((s) => !/admin|does-not-exist|\?/.test(s.route)).map((s) => s.title);
 report.summary = {
   pageChecks: report.pages.length,
@@ -776,6 +1262,7 @@ report.summary = {
   consoleErrors: report.pages.filter((p) => p.consoleErrors.length).map((p) => `${p.width} ${p.route}: ${p.consoleErrors[0]}`),
   h1NotOne: [...new Set(report.pages.filter((p) => p.h1 !== 1).map((p) => p.route))],
   imgNoAlt: [...new Set(report.pages.filter((p) => p.imgNoAlt).map((p) => p.route))],
+  missingCookieSettings: [...new Set(report.pages.filter((p) => !p.cookieSettings && !p.route.startsWith('/admin')).map((p) => p.route))],
   duplicateTitles: titles.filter((t, i) => titles.indexOf(t) !== i),
   missingDescription: report.seo.filter((s) => !s.description).map((s) => s.route),
   multipleDescriptionTags: report.seo.filter((s) => s.descriptionTags !== 1).map((s) => `${s.route} (${s.descriptionTags})`),
@@ -790,3 +1277,4 @@ report.summary = {
 };
 writeFileSync(`${OUT}/qa-report.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report.summary, null, 2));
+}

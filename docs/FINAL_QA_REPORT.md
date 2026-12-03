@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3, updated for V3.1, V3.2 and the Hire a Developer addendum)
+# PriFab website: final QA report (V3, updated for V3.1, V3.2, V3.2.1 and V3.2.2)
 
 Date: 3 December 2026.
 
@@ -19,6 +19,124 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.2.2: Hire a Developer refinements and cookie consent (3 December 2026)
+
+Status is unchanged: **ready for staging validation, not for production.**
+- Nothing was deployed.
+- No database, policy or migration changed: `git diff` shows no change under `supabase/`.
+- No compliance claim is made. The Cookie Policy and Privacy Policy are drafts for legal review (register J5).
+
+The cookie and tracking details, including the storage actually observed, are in `COOKIE_AND_TRACKING_AUDIT.md`.
+
+### Build used for testing
+
+The consent banner appears only when a GA4 measurement ID is configured. QA, screenshots and Lighthouse therefore used a production build made with the placeholder ID `VITE_GA_MEASUREMENT_ID=G-QATEST1234`.
+
+The test environment's proxy blocks Google, so the real gtag.js could not load. The QA suite replaces it with a stand-in that follows the same `dataLayer` protocol, honours Consent Mode and the opt-out flag, sets `_ga` and sends `/g/collect` requests. Real Google cookie names and lifetimes must be checked on staging (audit, section 3).
+
+A build without a measurement ID was also tested, using `QA_ONLY=consent` and no `QA_GA_ID`.
+
+### Commands
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 1 warning (pre-existing, `AdminDashboard.tsx`) |
+| `npm run build` (test ID) | Pass. Main JS 222.7 kB (72.4 kB gzip), V3.2.1 221.8 kB (72.3 kB gzip). react-ga4 is now a separate 12.8 kB (4.6 kB gzip) chunk loaded only after consent. New `CookiePolicy` chunk 7.5 kB (2.7 kB gzip). Sitemap 42 URLs |
+| `npm run build` (no ID) | Pass. No react-ga4 chunk is emitted |
+| `npm run test:db` | **30/30 pass** |
+| `npm run qa` (full, test ID) | 360 page checks at 8 widths, **0 overflow**, 0 console errors, one `h1` everywhere, 0 images without alt, 0 SEO issues, footer Cookie settings present on every public route at every width, 63 links with 0 broken, 36 axe scans with **0 violations**, **138/138 interactions pass** (51 new) |
+| `QA_ONLY=consent` (test ID) | 44/44. Re-run after the Cookie Policy mobile table change below |
+| `QA_ONLY=consent` (no ID) | 2/2 |
+| Route storage audit (42 routes × no choice, reject, accept) | No choice or reject: no cookie, no Google request, only `prifab-cookie-consent` in storage after a choice. Accept: the `_ga` cookie (from the stand-in) and the gtag.js and collect requests |
+| `npm run visual-review` | 67 screenshots, including the 13 new cookie screens; reviewed |
+| Name scan | **0 files** |
+| Lighthouse (local preview, first visit with the banner) | Home mobile 99/100/100/100 in 3/3 runs, **LCP 2.0 s** (V3.2 median 2.0 s), CLS 0; desktop 100 ×4, LCP 0.4 s. `/hire-developers` mobile 96/100/100/100 in 3/3, LCP 2.5 s (same as V3.2.1), CLS 0.002; desktop 100 ×4. `/cookie-policy` mobile 97/100/100/100 |
+
+**After the full run, the screenshot review found one issue.** At 390 px the Cookie Policy's storage table was a sideways-scrolling region, and its text looked cut off at the edge. Below 640 px it is now a list of the same items, and the table is kept from 640 px. After the fix, `/cookie-policy` was re-checked at 360, 390, 430, 640, 768 and 1440 px with 0 overflow and 0 axe violations, the consent suite was re-run (44/44), and the screenshots were regenerated. The full suite was not repeated for this change, which touches one page.
+
+The `/hire-developers` CLS of 0.002 (it was 0) is the banner's own text re-wrapping when the web font loads. Lighthouse names `#cc-banner-text`. It is far below the 0.1 threshold.
+
+### How the existing tests were adapted (nothing removed or weakened)
+
+- **Sections 1–7 run as a returning visitor who rejected optional cookies.** A stored record means the banner does not cover the elements those tests click. All their assertions are unchanged.
+- **Section 1 gained a check** that the footer Cookie settings button exists on every route at every width.
+- **The banner itself, first visits and every consent path are tested in the new section 8**, with no stored choice. Section 8 includes overflow at all 8 widths and axe scans with the banner and dialog open.
+- **`QA_ONLY=consent`** runs only section 8.
+
+### Tests added (51)
+
+**Cookie consent (44)**
+- **First visit:**
+  - banner wording and policy link
+  - three buttons, with Accept all and Reject optional styled identically (colour, size, weight, height and width)
+  - not modal
+  - Consent Mode default with all four signals denied and nothing else queued
+  - no Google request, cookie or storage
+  - browsing with the banner open stores and sends nothing
+- **Accept all:**
+  - only version, decision, choices and timestamp stored
+  - consent update before `js` and `config`, and ad signals never granted
+  - gtag.js loaded once, with one page view
+  - collect requests carry ad_storage denied
+  - `_ga` only after consent
+  - one page view per SPA route with no second initialisation
+  - a CTA event sent
+- **Returning visitor:** no banner, one page view per load.
+- **Withdrawal from the footer:**
+  - the current choice is shown
+  - saving sets the opt-out flag, sends the denied update and deletes `_ga`
+  - focus returns to the footer
+  - nothing is sent afterwards
+  - the next load does not request gtag.js
+- **Reject optional (mobile):** persisted, with nothing loaded across pages and reloads.
+- **Custom:**
+  - necessary is always active, analytics is a switch (off) and marketing shows "Not used"
+  - the three required buttons
+  - opening preferences loads nothing
+  - analytics can be enabled alone while marketing and ad signals stay off
+  - a tampered marketing grant is ignored
+- **Keyboard and dismissal:**
+  - the dialog opens with focus on its heading
+  - Tab and Shift+Tab are trapped
+  - Space toggles the switch
+  - Escape closes without saving and returns focus to the banner
+  - the backdrop and the close button store nothing
+  - keyboard use of the banner moves focus to the main content and announces the choice
+- **Records:** seven invalid, outdated, expired or tampered records are discarded and the visitor is asked again.
+- **Other tabs:** they stay in step.
+- **Layout:**
+  - no overflow with the banner or dialog at 8 widths
+  - banner at most 40% of the viewport
+  - the end of the footer is never hidden
+  - the mobile menu sits above the banner
+- **Accessibility:** axe with the banner (3 pages × 2 widths) and with the dialog.
+- **Footer and policy pages:**
+  - footer Cookie settings works on 10 page types
+  - the Cookie Policy content and its in-page button work
+  - the Privacy Policy is corrected
+  - returning refusers never contact Google
+- **Builds:** the prerendered homepage has no banner and no Google code, and the main bundle has no gtag loader.
+
+**No-ID build (2)**
+- no banner, dataLayer, request or cookie
+- the dialog shows analytics as not used
+
+**Hire a Developer and admin (7)**
+- all three engagement options preselect the form from their buttons and from the URL; unknown values are ignored
+- technology checkboxes toggle on and off
+- the email fallback is pre-filled with every answer
+- answers are kept after a failed submission
+- no promise of developer availability on the page
+- the two engagement pages keep separate canonicals, titles and descriptions (engineering support: capacity; Hire: developers, teams and projects)
+- the admin Enquiries tab shows a `hire-developers` enquiry with company, email, phone, service and every answer (read mocked)
+
+The existing Hire form tests still cover:
+- required fields
+- the success payload through the existing `contact_submissions` insert (service, status, company, phone, every answer)
+- the failure state
+- the bot timing check
 
 ## V3.2 addendum: Hire a Developer (3 December 2026)
 
