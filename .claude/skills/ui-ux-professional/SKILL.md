@@ -120,6 +120,8 @@ Review every change at 360, 390, 430, 768, 1024, 1280, 1440 and 1920px wide. Sta
 - **New site storage:** do not set a cookie or storage key from site code without listing it in the Cookie Policy. Unless it is strictly necessary, put it behind consent.
 - **Policy pages:** list only storage and providers actually observed. Never invent cookie names, durations or providers, and never claim legal compliance.
 - **Tests:** QA builds with `VITE_GA_MEASUREMENT_ID=G-QATEST1234` and runs with `QA_GA_ID` set (section 8). The other sections seed a "reject optional" record. Keep both.
+- **Consent decisions are sequenced (V3.2.3).** `apply()` in `src/lib/analytics.ts` numbers every decision; an async step (the react-ga4 import) must check that its decision is still the latest, and that analytics is still allowed, before it initialises or sends anything. Keep this pattern for any future async loader. Timing tests must be deterministic: hold the chunk with a controlled promise (see `holdGaChunk` in `scripts/qa.mjs`), never rely on network speed or real Google access.
+- **Frozen clocks in tests:** Playwright's `page.clock` applies to the whole browser context. Freeze time only in a context of its own.
 
 ## 10. Definition of done for any UI change
 
@@ -128,3 +130,5 @@ Review every change at 360, 390, 430, 768, 1024, 1280, 1440 and 1920px wide. Sta
 3. Copy checked against sections 5 and 6; new claims logged in the verification register.
 4. Screenshots reviewed at mobile and desktop.
 5. Report exactly what was and was not tested. Never report an unrun test as passing.
+6. Changes touching enquiries or Supabase: `npm run test:db` and `npm run test:db:concurrency` pass; form field limits stay equal to the database constraints. These are local emulations: never describe Supabase security as verified until `docs/SUPABASE_STAGING_VALIDATION_PLAN.md` has passed on real staging.
+7. Routing changes: keep `normaliseCurrentUrl()` (`src/lib/safePath.ts`) running before the router while React Router 6 is in use.

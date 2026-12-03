@@ -18,6 +18,8 @@ Revised 3 December 2026 (V3.2 addendum, Hire a Developer): section I added for t
 
 Revised 3 December 2026 (V3.2.2, Hire a Developer refinements and cookie consent): section J added; I2 and I3 wording changed on the site (original wording kept in J3 and J4 for the owner to restore if it is confirmed); F1 and F4 updated.
 
+Revised 3 December 2026 (V3.2.3, controlled remediation): section K added (owner, developer and staging decisions from V3.2.3). No public claim, product name, service or page content was changed in V3.2.3.
+
 Revised 3 December 2026 (V3.2, refinement and polish): D6 extended to the Merchandising demo CTA; D9 added (Products hero overview); section H added (logo, navigation labels and the standard calls to action). Product names are unchanged.
 
 ## A. Company facts
@@ -147,3 +149,19 @@ Changed on 3 December 2026 for V3.2.2. On the Hire a Developer page, wording tha
 | J10 | **No compliance claim.** Neither the site nor the docs say the site is "compliant" with any law. Keep it that way until J5 is closed | All pages | Keep |
 | J11 | **Search positioning of the two engagement pages.** `/staff-augmentation` now targets engineering capacity for the client's own team (title "Engineering Support and Staff Augmentation", new description, `serviceType` "IT staff augmentation and engineering capacity", menu note "Engineering capacity for your own team"). `/hire-developers` targets individual developers, dedicated teams and project-based engagement (new description, menu note "Developers, dedicated teams or a project"). Both pages stay separate, with their own canonicals; no redirect and no merge. The on-page headings and the three models on `/staff-augmentation` are unchanged, so the overlap in I9 remains | Both pages' `Seo` tags, `PRIMARY_NAV` notes | **Verify the wording.** I9 (keep both or merge later) is still an owner decision |
 | J12 | **Engineering support page claim, not changed in V3.2.2:** the Roles intro says "Mid-level and senior engineers. Tell us the skills and seniority you need and we will share relevant profiles." This is the same kind of claim as J3, but it is on a page outside this release's scope | `/staff-augmentation` Roles section | **Verify.** Say if the J3 change should be applied here too |
+
+## K. V3.2.3: remediation decisions and staging items
+
+Added on 3 December 2026 for V3.2.3. None of these change public wording; they are decisions and checks that stand between V3.2.3 and production. Details: `docs/V3.2.3_REMEDIATION_REPORT.md`.
+
+| # | Item | Location | Status |
+|---|---|---|---|
+| K1 | **GA4 enhanced measurement can double-count page views.** If "Page changes based on browser history events" is on in the GA4 web stream (it is on by default), GA4 may record its own page view on each navigation as well as the one the site sends | GA4 admin → Data streams → Enhanced measurement → Page views → advanced settings | **Owner.** Turn that option off, then confirm one page view per navigation on staging (cookie audit, section 9, step 3) |
+| K2 | **React Router 7 upgrade.** `react-router` 6.30.6 has four advisories with no fix in version 6. A trial upgrade to 7.18.7 on a separate branch (`trial/react-router-7`) passes the full QA suite (150/150) with a one-line code change, and clears every production advisory. It adds about 6 kB gzip to the main bundle. It is **not** in V3.2.3 | `package.json`, `src/entry-server.tsx` | **Owner decision.** Recommended: approve it as its own small release (V3.2.4), with staging validation, rather than inside this remediation |
+| K3 | **Supabase staging run.** The hardening migration has only been tested on local emulations. Nothing was applied to staging or production | `docs/SUPABASE_STAGING_VALIDATION_PLAN.md` | **Owner and developer.** Provide a staging project, run the plan, record the results. **Production blocker** |
+| K4 | **Which client IP Supabase passes to the database** (`cf-connecting-ip` or `x-forwarded-for`). The per-IP rate limit depends on it; it cannot be known without staging | Staging plan, steps 6 and 7 (checks C3, F1, F2) | **Developer, on staging** |
+| K5 | **Spam protection beyond the honeypot and timing check.** Recommended: Cloudflare Turnstile plus a Supabase Edge Function (security report, section 3). Needs a site key and secret from PriFab | Forms, Supabase | **Owner decision** |
+| K6 | **Admin dashboard scope.** The Enquiries tab lists the latest 200 enquiries, read-only. The database allows admins to update and delete them, but the dashboard has no controls for that, and older enquiries are not shown | `src/components/AdminDashboard.tsx` | **Owner decision.** Say if status changes, deletion or paging are needed (a separate change) |
+| K7 | **Development-only advisories** in Vite 5 and esbuild (dev server, Windows editor launching). The fix is Vite 6 or later, a major upgrade of the build tool. They do not affect the built site | `package.json` (devDependencies) | **Developer, later.** Do not expose `vite` dev or preview servers to a network |
+| K8 | **Form field limits (done, for information).** Contact and careers form fields now stop at the same lengths the database accepts (for example 5000 characters for a message). Before, longer text was cut off without warning when sent | Contact form, careers form | Done in V3.2.3. No wording changed |
+

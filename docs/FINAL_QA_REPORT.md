@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3, updated for V3.1, V3.2, V3.2.1 and V3.2.2)
+# PriFab website: final QA report (V3, updated for V3.1, V3.2, V3.2.1, V3.2.2 and V3.2.3)
 
 Date: 3 December 2026.
 
@@ -10,7 +10,7 @@ Date: 3 December 2026.
 
 ## Status
 
-**READY FOR STAGING VALIDATION.** The code, tests and documents are ready for the Supabase staging steps in `SECURITY_REMEDIATION_REPORT.md` section 5.
+**READY FOR STAGING VALIDATION.** The code, tests and documents are ready for the Supabase staging steps in `SUPABASE_STAGING_VALIDATION_PLAN.md` (V3.2.3; it supersedes `SECURITY_REMEDIATION_REPORT.md` section 5).
 
 It is **not ready for production**. Production waits on:
 - the Supabase hardening, applied and verified on staging
@@ -19,6 +19,51 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.2.3: controlled remediation (3 December 2026)
+
+Status is unchanged: **ready for staging validation, not for production.** Production blockers: `V3.2.3_REMEDIATION_REPORT.md`, section 10.
+- Nothing was deployed.
+- No database was contacted. The migration SQL is unchanged and was not applied anywhere.
+- Design, routes, content and product names are unchanged.
+
+Full details are in `V3.2.3_REMEDIATION_REPORT.md`.
+
+### Commands and results
+
+| Command | Result |
+|---|---|
+| `npm ci` | Pass |
+| `npm audit` / `--omit=dev` | Before: 17 (2 low, 12 moderate, 3 high) / 2. After `npm audit fix` (dev tools only): 4 / 2. Remaining production advisories: `react-router` 6 (see the remediation report, section 3) |
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 1 warning (pre-existing) |
+| `npm run build` (test ID) | Pass. Main JS 223.11 kB (72.60 kB gzip), +0.4 kB on V3.2.2 |
+| `npm run qa` (full, test ID) | 360 page checks at 8 widths (360 to 1920 px), **0 overflow**, 0 console errors, one `h1` everywhere, 0 images without alt, 0 SEO issues (45 pages), footer Cookie settings on every route at every width, 63 links with 0 broken, 36 axe scans with **0 violations**, **159/159 interactions pass** (21 new: 11 consent edge, 1 path guard, 9 forms) |
+| `QA_ONLY=consent` (no ID build) | 2/2. No react-ga4 chunk is emitted |
+| Consent section on a V3.2.2 build (negative control) | 50/56: the 5 edge cases V3.2.3 fixes, plus the new path guard check, fail as expected |
+| `npm run test:db` | **44/44** (30 + 14 new) |
+| `npm run test:db:concurrency` (new, local PostgreSQL 16) | **5/5**; without the lock 4/5 (negative control) |
+| Route storage audit (`scripts/route-storage-audit.mjs`, 42 routes × 4 states) | No choice or reject: no cookie, no Google request. Accept: consent record, stand-in `_ga`, Google requests. **Accepted then withdrawn: no cookie and no Google request on any route** |
+| Logo slot check (temporary copy, 5 widths) | 31/31 |
+| React Router 7 trial branch, full QA | 150/150 (not merged) |
+| `npm run visual-review` | 67 screenshots, pages and consent states. Reviewed. **Byte-identical to the V3.2.2 screenshots** (git shows no change), so no visual change |
+| Name scan | **0 files** |
+| Lighthouse | Local preview, first visit with the banner. Home mobile 99/100/100/100 in 3/3 runs, LCP 1.9 to 2.0 s (median 2.0 s, same as V3.2.2), CLS 0; desktop 100 ×4, LCP 0.4 s. `/hire-developers` mobile 96/100/100/100 in 3/3, LCP 2.3 to 2.5 s (median 2.5 s, same as V3.2.2), CLS 0.002; desktop 100 ×4, LCP 0.5 s, CLS 0.005. `/cookie-policy` mobile 97/100/100/100, LCP 2.3 s. No performance change is claimed: V3.2.3 made no visual or loading change |
+
+### New checks in the QA suite (V3.2.3)
+- **11 consent edge checks** (section 8). They cover the brief's ten items plus three extra cases. The react-ga4 download is held with a controlled promise, so the results are deterministic.
+- **The path guard check.**
+- **9 form checks** (section 4):
+  - message length 9 versus 10 characters
+  - Contact and careers failure states: answers kept and the email fallback filled in
+  - the Contact payload and service value
+  - optional fields sent as null
+  - honeypot
+  - the careers timing signal, using a frozen page clock in its own browser context
+  - field limits
+  - public pages never reading enquiries
+
+**One test-harness issue was found and fixed during the run.** The first version of the careers timing check froze the clock for the shared browser context, which would have disabled later form tests. It now uses its own context. A control run showed a normal submission still goes through.
 
 ## V3.2.2: Hire a Developer refinements and cookie consent (3 December 2026)
 
@@ -457,6 +502,8 @@ Flexible engineering is the fourth slide, and engineering support is listed last
 | dedicated resources, hire developers, resource augmentation | 0 | 0 |
 
 ## 9. Production blockers
+
+**V3.2.3:** the current, complete list is in `V3.2.3_REMEDIATION_REPORT.md`, section 10. The staging steps are now in `SUPABASE_STAGING_VALIDATION_PLAN.md`. The list below is kept from V3 for reference.
 
 1. Apply the Supabase migration on **staging**, following `SECURITY_REMEDIATION_REPORT.md` section 5:
    - disable sign-ups

@@ -240,7 +240,7 @@ Saving an unchanged choice does not add a page view.
 
 ### Tests added (QA section 8, deterministic)
 
-The react-ga4 chunk is held back by the test until the test releases it, so "withdraw before the download finishes" happens every time rather than by chance. No real Google request is made: gtag.js is the QA stand-in. The new checks:
+The react-ga4 chunk is held back by the test until the test releases it, so "withdraw before the download finishes" happens every time rather than by chance. No real Google request is made: gtag.js is the QA stand-in. There are 11 new checks. They cover the brief's ten items, with 3 and 4, and 7 and 8, each checked together:
 
 1. First visit loads neither react-ga4 nor gtag.js.
 2. After Accept all, react-ga4 is requested and nothing is configured or sent while it downloads.
@@ -264,13 +264,17 @@ On V3.2.2, withdrawing during the download still initialised GA4: `js` and `conf
 
 ### Storage and requests (re-audited)
 
-`scripts/route-storage-audit.mjs` (new, in the repository) repeats the V3.2.2 route audit on all 42 sitemap routes. It adds a fourth state: accepted, then withdrawn, then every route visited. Results are in section 9a of the V3.2.3 evidence (`route-audit.json`). The same limitation applies: Google's real script cannot be loaded here, so cookie names and lifetimes from Google are not represented.
+`scripts/route-storage-audit.mjs` (new, in the repository) repeats the V3.2.2 route audit on all 42 sitemap routes. It adds a fourth state: accepted, then withdrawn, then every route visited. Results (`route-audit.json` in the V3.2.3 evidence folder) match V3.2.2:
+- **No choice:** nothing stored, no cookie, no Google request.
+- **Reject:** only `prifab-cookie-consent` is stored; no cookie, no Google request.
+- **Accept:** `prifab-cookie-consent` plus the stand-in's `_ga`; gtag.js and collect requests.
+- **Accepted then withdrawn:** only `prifab-cookie-consent` is stored, **no cookie and no request to any Google host** on all 42 routes visited after the withdrawal. The same limitation applies: Google's real script cannot be loaded here, so cookie names and lifetimes from Google are not represented.
 
 ### GA4 enhanced measurement: possible duplicate page views (owner or staging action)
 
 GA4 web data streams have "Enhanced measurement" switched on by default. One of its options, **"Page changes based on browser history events"**, makes gtag.js send its own page view whenever a single-page app changes the URL. This site already sends exactly one page view per route itself. If that option is on, GA4 may count each navigation twice.
 
-**Action:** in GA4, go to Admin → Data streams → (the web stream) → Enhanced measurement → Page views → Show advanced settings. Turn off "Page changes based on browser history events". Then confirm in DebugView on staging that one navigation gives one page view. This is a GA4 property setting, not code, and it cannot be checked from this repository. Register item J11.
+**Action:** in GA4, go to Admin → Data streams → (the web stream) → Enhanced measurement → Page views → Show advanced settings. Turn off "Page changes based on browser history events". Then confirm in DebugView on staging that one navigation gives one page view. This is a GA4 property setting, not code, and it cannot be checked from this repository. Register item K1.
 
 After withdrawal, the opt-out flag should also stop enhanced-measurement hits (scrolls, outbound clicks and similar). Confirm this on staging (step 7 below).
 
