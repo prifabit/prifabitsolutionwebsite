@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { COMPANY_NAME, CONTACT, SITE_URL, SOCIAL } from '../lib/site';
+import { BRAND } from '../config/brand';
 
 /**
  * Site-wide head tags. Page-specific title, description, canonical and
@@ -16,7 +17,7 @@ const SEOHead = () => {
     '@type': 'Organization',
     name: COMPANY_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/prifab-logo@2x.png`,
+    logo: BRAND.schemaLogo,
     description:
       'IT services and software development company building custom software, enterprise applications, digital products and business software such as VanSales.',
     email: CONTACT.email,

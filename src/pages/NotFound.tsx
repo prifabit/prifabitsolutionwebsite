@@ -16,7 +16,7 @@ const NotFound = () => (
             { to: '/products', label: 'Products' },
             { to: '/services', label: 'Services' },
             { to: '/case-studies', label: 'Case studies' },
-            { to: '/contact', label: 'Contact us' },
+            { to: '/contact', label: 'Contact PriFab' },
           ].map((l) => (
             <li key={l.to} className="bg-paper">
               <Link to={l.to} className="block px-5 py-4 text-ink-900 hover:bg-white hover:text-brand-700">

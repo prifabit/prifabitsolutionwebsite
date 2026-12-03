@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 // IBM Plex Sans is self-hosted (OFL licence) instead of loaded from Google Fonts:
 // no render-blocking third-party stylesheet, and visitor IP addresses are not
@@ -10,8 +10,21 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-700.css';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!;
+const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
+
+// The homepage HTML is rendered at build time (scripts/prerender.mjs) so its
+// content paints before the JavaScript has loaded; React then hydrates it.
+// Every other route is served the empty shell (app.html) and rendered in the
+// browser as before. If a host serves the homepage file for another URL,
+// discard the markup and render normally.
+if (container.hasChildNodes() && window.location.pathname === '/') {
+  hydrateRoot(container, app);
+} else {
+  container.textContent = '';
+  createRoot(container).render(app);
+}

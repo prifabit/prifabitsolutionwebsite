@@ -230,7 +230,7 @@ export default function CaseStudies() {
         location="case-studies"
         title="Need this kind of experience on your project?"
         body="Tell us about the software you are building or the roles you need. We will suggest a delivery approach or suitable engineers."
-        primary={{ label: 'Tell us about your project', to: '/contact' }}
+        primary={{ label: 'Discuss a software project', to: '/contact?service=custom-software-development' }}
         secondary={{ label: 'Browse our services', to: '/services' }}
       />
     </>

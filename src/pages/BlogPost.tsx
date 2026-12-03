@@ -6,6 +6,7 @@ import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
 import { COMPANY_AUTHOR, fetchPublishedPost, type PublicPost } from '../lib/blog';
 import { sanitizeHtml } from '../lib/sanitize';
+import { BRAND } from '../config/brand';
 
 type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable';
 
@@ -98,7 +99,7 @@ export default function BlogPost() {
             headline: post.title,
             datePublished: post.date,
             author: post.bylineIsPerson ? { '@type': 'Person', name: post.byline } : { '@type': 'Organization', name: COMPANY_AUTHOR },
-            publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: 'https://prifabit.com/prifab-logo@2x.png' } },
+            publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: BRAND.schemaLogo } },
             image: post.image,
             mainEntityOfPage: `https://prifabit.com${path}`,
           },

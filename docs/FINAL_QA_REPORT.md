@@ -1,4 +1,4 @@
-# PriFab website: final QA report (V3, updated for V3.1)
+# PriFab website: final QA report (V3, updated for V3.1 and V3.2)
 
 Date: 3 December 2026.
 
@@ -19,6 +19,78 @@ It is **not ready for production**. Production waits on:
 - legal review
 
 See section 9.
+
+## V3.2 results (3 December 2026)
+
+This section covers the V3.2 refinement (navigation, logo component, standard CTAs, page polish and homepage prerendering). The V3.1 and V3 sections below are kept for reference; where they differ, this section is current. Status is unchanged: ready for staging validation, **not** for production.
+
+### Commands (all run in this pass, on the final code)
+
+| Command | Result |
+|---|---|
+| `npm ci` | Pass (exit 0). 296 packages added from the lockfile. No dependency added, removed or upgraded (`package.json` changed only in the `build` script) |
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 1 warning (pre-existing `react-hooks/exhaustive-deps` in `AdminDashboard.tsx`) |
+| `npm run build` | Pass. Client build, server build and prerender. Main JS 221.4 kB (72.2 kB gzip), up from 213.7 kB (70.1 kB) in V3.1 for the menus, the logo component and hydration. CSS 57.8 kB (10.7 kB gzip). "Prerendered / (94 KB HTML); SPA shell written to dist/app.html" |
+| `npm run test:db` | **30/30 pass** (PGlite; migration files unchanged) |
+| `npm run qa` (full, final build) | 344 page checks at 8 widths, **0 overflow**, 0 console errors, every page has one `h1`, 0 images without alt, 0 SEO issues, 58 links with 0 broken, 34 axe scans with **0 violations**, **71/71 interactions pass** |
+| `npm run visual-review` | 51 screenshots (1440, 768 and 390 px, plus open menus) written to `screenshots/visual-review/` and reviewed |
+| `npm audit` | Unchanged: 17 (2 low, 12 moderate, 3 high). No dependency changed in V3.2 |
+| Name scan (case-insensitive, all confidential names) over `src`, `public`, `docs`, `.claude`, `content`, `scripts`, `supabase`, `dist` | **0 files** |
+
+The first full QA run in this pass found **one accessibility issue** on every page: axe `label-content-name-mismatch` (2 nodes per page). The header and footer logo links are named "PriFab IT Solutions home", but the text wordmark inside them read as "PriFabIT Solutions" because its two words were separate elements with no space between them. A space was added, a spot check on three pages at both widths showed 0 violations, and the full run was repeated on the final build, with the results above.
+
+No test was removed, skipped or weakened. Eighteen tests were added:
+- the prerendered homepage hydrates without errors (console and page errors checked)
+- the Services, Solutions, Products and Company menus open
+- ArrowDown moves focus to the first menu link; Escape closes the menu and returns focus to its button
+- the brand slot is present in the header and links home (desktop and mobile)
+- the header's Book a consultation goes to `/contact?service=consultation`, and that option is preselected
+- all 34 menu links resolve, including anchors
+- the header height is the same on five pages
+- the VanSales and Merchandising demo CTAs have the standard labels and destinations, and the Merchandising preset is selected
+- the Products hero overview is captioned as illustrative and hidden from assistive technology
+- Discuss a software project and the footer consultation button link correctly, and the software project preset is selected
+- the not-found page offers Contact PriFab
+- the raw HTML for `/` contains the H1, exactly one title and exactly one description
+- `/services`, `/products` and `/contact` are served the empty SPA shell
+- the mobile accordion expands a section and its links navigate
+
+### Lighthouse (Lighthouse 12, local `vite preview`, Supabase blocked, final build)
+
+Mobile was run three times per page; the table shows the median run, with the range in brackets.
+
+| Page | Mobile P/A/BP/SEO | Mobile LCP / CLS | Desktop P/A/BP/SEO | Desktop LCP / CLS | V3.1 mobile P / LCP |
+|---|---|---|---|---|---|
+| `/` | 99/100/100/100 (95–99) | **2.0 s** (1.9–2.7) / 0 | 100/100/100/100 | 0.5 s / 0 | 92 / 3.3 s |
+| `/services` | 95/100/100/100 | 2.6 s (2.6–2.7) / 0 | 100/100/100/100 | 0.6 s / 0 | 97 / 2.5 s |
+| `/solutions` | 95/100/100/100 | 2.7 s / 0 | 100/100/100/100 | 0.6 s / 0 | 96 / 2.5 s |
+| `/products` | 96/100/100/100 (95–96) | 2.5 s (2.5–2.6) / 0 | 100/100/100/100 | 0.5 s / 0 | 94 / 2.9 s |
+| `/contact` | 96/100/100/100 | 2.3 s (2.3–2.4) / 0 | 100/100/100/100 | 0.5 s / 0 | 98 / 2.2 s |
+
+Homepage mobile LCP, step by step (Lighthouse mobile, local preview):
+
+| State | Runs | Performance | LCP | FCP |
+|---|---|---|---|---|
+| V3.2 menus and hero, client-rendered | 2 | 89–90 | 3.3 s | 2.3 s |
+| + homepage prerendered at build time | 5 | 98 in 4 runs, 91 in 1 | 2.0 s in 4 runs, 3.1 s in 1 | 2.0 s in 4 runs, 2.4 s in 1 |
+| + body fonts preloaded | 5 | 99 in every run | 2.0 s | 1.5 s |
+| Final build (table above) | 3 | 99, 95, 99 | 2.0, 2.7, 1.9 s | 1.5, 2.0, 1.6 s |
+
+Notes, stated plainly:
+- **The homepage improvement is measured, and it comes from prerendering.** The browser now receives the hero HTML and can paint it before the JavaScript runs. CLS stayed at 0.
+- `/services` and `/solutions` mobile LCP is 0.1–0.2 s slower than in V3.1, and `/contact` 0.1 s slower. These pages are still client-rendered, and the main bundle is 2 kB (gzip) larger. `/products` is 0.4 s faster. These differences are within normal run-to-run variation on a local machine; they were not investigated further.
+- All numbers are from a local preview with simulated throttling. Re-measure on the real host after deployment.
+
+### Prerendering: what to check on the host
+
+- `/` must serve `dist/index.html` (the prerendered page). Every other route must fall back to **`/app.html`** (the empty shell), not to `index.html`. `netlify.toml`, `public/_redirects` and `public/.htaccess` are updated. Another host needs the same rule.
+- If the fallback is left pointing at `index.html`, other routes still work, but visitors briefly see the homepage before their page renders.
+- The QA test "Prerender: other routes are served the empty SPA shell" checks this against the preview server, which uses the same rule.
+
+### Logo restore check
+
+Setting `logo: { light: PREVIOUS_PNG_LOGO, dark: null }` was tested on a copy of the code: it typechecks, the PNG shows at 144 × 40 px in the header at 1440 px and 115 × 32 px at 390 px (proportions kept), the header stays the same height, and the footer shows it on a white plate. The repository keeps the text wordmark.
 
 ## V3.1 results (3 December 2026)
 
@@ -242,11 +314,12 @@ Flexible engineering is the fourth slide, and engineering support is listed last
 4. Run the database cleanup for the seeded blog posts, after owner approval.
 5. Get legal review of the Privacy Policy, the Terms, GA4 consent for UK and EU visitors, and the "PriFab engineers" wording in case studies.
 6. Apply the production migration only with written approval. Then set the deployment secrets, and enforce the CSP after reviewing its reports.
+7. V3.2: configure the host to fall back to `/app.html` for every route except `/` (see "Prerendering: what to check on the host"), and decide the logo (register H1).
 
 Recommended:
 - Turnstile with an Edge Function for the forms
 - React Router 7
-- prerendering
+- prerendering (done for the homepage in V3.2; other pages could follow the same approach)
 - re-run Lighthouse on the real host
 
 ## 10. Screenshots
@@ -254,3 +327,5 @@ Recommended:
 `npm run qa` writes full-page screenshots of 17 key pages at 390 and 1440 px, plus the open mobile menu, to `qa-output/screenshots/`. Copies are delivered with the zip.
 
 V3.1: `npm run visual-review` writes the 29 review screenshots listed in `VISUAL_REVIEW_REPORT.md` section 5 to `screenshots/visual-review/`. They are committed.
+
+V3.2: `npm run visual-review` now writes 51 screenshots (1440, 768 and 390 px, plus the open desktop menus and the mobile accordion), listed in `VISUAL_REVIEW_REPORT.md`. They are committed.

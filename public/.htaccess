@@ -1,13 +1,15 @@
 # ----------------------------------------------------------------------
 # Rewrite rules for Single Page Application (React Router / Vite)
+# "/" is served by index.html, the prerendered homepage. Every other route
+# that is not a real file is served the empty SPA shell, app.html (V3.2).
 # ----------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+  RewriteRule ^(index|app)\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  RewriteRule . /app.html [L]
 </IfModule>
 
 # ----------------------------------------------------------------------

@@ -28,7 +28,8 @@ const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
 const Terms = React.lazy(() => import('./pages/Terms'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
-initAnalytics();
+// Browser only: the homepage is also rendered at build time (src/entry-server.tsx).
+if (typeof window !== 'undefined') initAnalytics();
 
 /** Page views and scroll restoration on navigation. */
 const RouteEffects = () => {
@@ -71,10 +72,10 @@ const LoadingFallback = () => (
   </div>
 );
 
-function App() {
+/** Everything inside the router. Shared by the browser app and the build-time renderer. */
+export function AppContent() {
   return (
-    <HelmetProvider>
-      <Router>
+    <>
         <RouteEffects />
         <div className="flex min-h-screen flex-col bg-white">
           <SEOHead />
@@ -107,6 +108,15 @@ function App() {
           </main>
           <Footer />
         </div>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <HelmetProvider>
+      <Router>
+        <AppContent />
       </Router>
     </HelmetProvider>
   );

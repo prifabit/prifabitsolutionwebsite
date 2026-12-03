@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { signInWithPassword } from '../../lib/supabase';
+import BrandLogo from '../brand/BrandLogo';
 
 interface Props {
   /** Called after Supabase accepts the credentials. Admin rights are checked separately by /admin. */
@@ -45,7 +46,9 @@ export default function AdminLoginForm({ onSignedIn }: Props) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-12">
       <div className="w-full max-w-sm">
-        <img src="/prifab-logo.png" srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x" alt="PriFab IT Solutions" width={148} height={41} className="mx-auto h-10 w-auto" />
+        <div className="flex justify-center">
+          <BrandLogo tone="light" size="auth" />
+        </div>
         <div className="mt-8 rounded border border-line bg-white p-7 shadow-panel">
           <h1 className="text-xl font-semibold text-ink-900">Admin sign in</h1>
           <p className="mt-1 text-sm text-ink-500">Internal content and enquiry management.</p>

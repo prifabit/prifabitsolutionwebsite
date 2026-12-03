@@ -50,7 +50,7 @@ export default function ServiceDetail() {
         lede={<p>{service.intro}</p>}
       >
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} track={`service-${service.slug}`} arrow>
-          Discuss your project
+          Discuss a software project
         </ButtonLink>
         {service.parent === 'staff-augmentation' ? (
           <ButtonLink to="/staff-augmentation#models" variant="secondary">
@@ -166,7 +166,7 @@ export default function ServiceDetail() {
         </section>
       )}
 
-      <CtaBand location={`service-${service.slug}-final`} primary={{ label: 'Discuss your project', to: `/contact?service=${service.slug}` }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location={`service-${service.slug}-final`} primary={{ label: 'Discuss a software project', to: `/contact?service=${service.slug}` }} secondary={{ label: 'See case studies', to: '/case-studies' }} />
     </>
   );
 }

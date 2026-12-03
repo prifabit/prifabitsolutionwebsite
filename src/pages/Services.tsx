@@ -32,8 +32,8 @@ export default function Services() {
         ]}
         lede={<p>Ten services, grouped by the kind of work: building new software, modernising what you have, and supporting it once it is live. Each lists what we typically deliver and the technologies involved.</p>}
       >
-        <ButtonLink to="/contact" track="services-hero" arrow>
-          Request a proposal
+        <ButtonLink to="/contact?service=custom-software-development" track="services-hero" arrow>
+          Discuss a software project
         </ButtonLink>
         <ButtonLink to="/solutions" variant="secondary" track="services-hero">
           Browse solutions by problem
@@ -93,7 +93,7 @@ export default function Services() {
         </div>
       </section>
 
-      <CtaBand location="services" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Read case studies', to: '/case-studies' }} />
+      <CtaBand location="services" secondary={{ label: 'Read case studies', to: '/case-studies' }} />
     </>
   );
 }

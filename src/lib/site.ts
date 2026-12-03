@@ -61,36 +61,155 @@ export const OFFICES: Office[] = [
   },
 ];
 
-export interface NavItem {
+export interface NavLinkItem {
   label: string;
   href: string;
-  children?: { label: string; href: string; note?: string }[];
+  /** Short helper text shown under the label in desktop menus. */
+  note?: string;
 }
 
-// Order follows the agreed information architecture: Home (logo and mobile
-// menu), About, Services, Solutions, Products, Industries, Insights, Contact.
-// Case studies, technologies and careers are linked from the footer and pages.
+export interface NavGroup {
+  heading?: string;
+  links: NavLinkItem[];
+}
+
+export interface NavItem {
+  /** Stable key, used for element ids (`${key}-menu`). */
+  key: string;
+  label: string;
+  /** Landing page for the section; shown as the "All …" link in the menu. */
+  href: string;
+  groups?: NavGroup[];
+  /** Label for the section landing link at the foot of the menu. */
+  allLabel?: string;
+  /** Wide, multi-column panel (Services). Other menus are single-column dropdowns. */
+  mega?: boolean;
+  /** Paths (prefixes) that mark this section as active. */
+  match: string[];
+}
+
+/*
+ * Primary navigation (V3.2). Five sections plus the "Book a consultation" CTA.
+ * Information architecture benchmarked against orangebitsindia.com (menu
+ * depth and grouping only; no labels, layout or styling copied). Every link
+ * points to an existing page or section: no placeholder pages. Labels are
+ * written here, not imported from src/data, so the header does not pull the
+ * service and solution data into the main bundle.
+ */
 export const PRIMARY_NAV: NavItem[] = [
-  { label: 'About', href: '/about' },
   {
+    key: 'services',
     label: 'Services',
     href: '/services',
-    children: [
-      { label: 'Custom software', href: '/services/custom-software-development' },
-      { label: 'Enterprise applications', href: '/services/enterprise-application-development' },
-      { label: 'Web applications', href: '/services/web-application-development' },
-      { label: 'Mobile applications', href: '/services/mobile-app-development' },
-      { label: 'UI/UX and product engineering', href: '/services/ui-ux-product-engineering' },
-      { label: 'AI and data', href: '/services/ai-and-machine-learning' },
-      { label: 'Cloud and modernisation', href: '/services/cloud-devops-modernisation' },
-      { label: 'Maintenance and support', href: '/services/application-maintenance-support' },
-      { label: 'Engineering support', href: '/staff-augmentation', note: 'Extend your team' },
-      { label: 'All services', href: '/services' },
+    allLabel: 'All services',
+    mega: true,
+    match: ['/services', '/staff-augmentation'],
+    groups: [
+      {
+        heading: 'Build software',
+        links: [
+          { label: 'Custom software development', href: '/services/custom-software-development' },
+          { label: 'Web application development', href: '/services/web-application-development' },
+          { label: 'Mobile app development', href: '/services/mobile-app-development' },
+          { label: 'Enterprise software development', href: '/services/enterprise-application-development' },
+          { label: 'E-commerce development', href: '/services/ecommerce-development' },
+          { label: 'UI/UX and product engineering', href: '/services/ui-ux-product-engineering' },
+        ],
+      },
+      {
+        heading: 'Modernise and automate',
+        links: [
+          { label: 'AI and data solutions', href: '/services/ai-and-machine-learning' },
+          { label: 'Digital transformation', href: '/services/digital-transformation' },
+          { label: 'Cloud and application modernisation', href: '/services/cloud-devops-modernisation' },
+        ],
+      },
+      {
+        heading: 'Support and extend',
+        links: [
+          { label: 'Application maintenance and support', href: '/services/application-maintenance-support' },
+          { label: 'Engineering support', href: '/staff-augmentation', note: 'Individual engineers, workstreams or dedicated teams' },
+        ],
+      },
     ],
   },
-  { label: 'Solutions', href: '/solutions' },
-  { label: 'Products', href: '/products' },
-  { label: 'Industries', href: '/industries' },
-  { label: 'Insights', href: '/blog' },
-  { label: 'Contact', href: '/contact' },
+  {
+    key: 'solutions',
+    label: 'Solutions',
+    href: '/solutions',
+    allLabel: 'All solutions',
+    match: ['/solutions'],
+    groups: [
+      {
+        links: [
+          { label: 'Sales, distribution and retail execution', href: '/solutions#sales-distribution', note: 'With VanSales and Merchandising' },
+          { label: 'Business process automation', href: '/solutions#business-automation' },
+          { label: 'Enterprise and workflow applications', href: '/solutions#enterprise-workflow' },
+          { label: 'SaaS and digital platforms', href: '/solutions#digital-platforms' },
+          { label: 'HR and internal operations', href: '/solutions#hr-operations' },
+          { label: 'Data and AI-enabled solutions', href: '/solutions#data-ai' },
+          { label: 'Education management', href: '/solutions#education' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'products',
+    label: 'Products',
+    href: '/products',
+    allLabel: 'All products',
+    match: ['/products'],
+    groups: [
+      {
+        links: [
+          { label: 'VanSales', href: '/products#vansales', note: 'Field and van sales, stock and routes' },
+          { label: 'Merchandising Solution', href: '/products#merchandising', note: 'Retail execution and shelf compliance' },
+          { label: 'Business management tools', href: '/products#more-products', note: 'HRMS, CRM, billing, admissions' },
+        ],
+      },
+      {
+        heading: 'See a product in use',
+        links: [
+          { label: 'Request a VanSales demo', href: '/contact?service=product-vansales' },
+          { label: 'Request a Merchandising demo', href: '/contact?service=product-merchandising' },
+        ],
+      },
+    ],
+  },
+  { key: 'industries', label: 'Industries', href: '/industries', match: ['/industries'] },
+  {
+    key: 'company',
+    label: 'Company',
+    href: '/about',
+    allLabel: 'About PriFab',
+    match: ['/about', '/case-studies', '/technologies', '/careers', '/blog', '/contact'],
+    groups: [
+      {
+        links: [
+          { label: 'About us', href: '/about' },
+          { label: 'How we deliver', href: '/#approach' },
+          { label: 'Case studies', href: '/case-studies' },
+          { label: 'Technology expertise', href: '/technologies' },
+          { label: 'Careers', href: '/careers' },
+          { label: 'Insights', href: '/blog' },
+          { label: 'Contact', href: '/contact' },
+        ],
+      },
+    ],
+  },
 ];
+
+/** The site-wide call to action, used in the header and mobile menu. */
+export const PRIMARY_CTA = { label: 'Book a consultation', href: '/contact?service=consultation' };
+
+/*
+ * Standard calls to action (V3.2 brief, section 7). Use these labels and
+ * destinations wherever the action appears, so wording stays consistent.
+ */
+export const CTAS = {
+  consultation: PRIMARY_CTA,
+  vansalesDemo: { label: 'Request a VanSales demo', href: '/contact?service=product-vansales' },
+  merchandisingDemo: { label: 'Request a Merchandising demo', href: '/contact?service=product-merchandising' },
+  contact: { label: 'Contact PriFab', href: '/contact' },
+  softwareProject: { label: 'Discuss a software project', href: '/contact?service=custom-software-development' },
+} as const;

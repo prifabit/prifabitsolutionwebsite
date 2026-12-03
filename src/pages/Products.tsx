@@ -3,7 +3,7 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
-import { MerchandisingPreview, VanSalesPreview } from '../components/products/ProductPreviews';
+import { MerchandisingPreview, ProductFamilyVisual, VanSalesPreview } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
 
 const PREVIEWS: Record<string, JSX.Element> = {
@@ -33,6 +33,7 @@ export default function Products() {
           { label: 'Products', href: '/products' },
         ]}
         lede={<p>Alongside client work, PriFab develops its own products. VanSales and the Merchandising Solution are our lead products for sales, distribution and retail execution. Each product can be configured for your organisation.</p>}
+        aside={<ProductFamilyVisual />}
       >
         <ButtonLink to="/contact?service=product-vansales" track="products-hero" arrow>
           Request a VanSales demo
@@ -102,8 +103,8 @@ export default function Products() {
         location="products"
         title="Want to see a product in use?"
         body="Tell us which product you are interested in and how your team works today. We will arrange a walkthrough."
-        primary={{ label: 'Request a demo', to: '/contact?service=products' }}
-        secondary={{ label: 'Need something custom? See our services', to: '/services' }}
+        primary={{ label: 'Request a VanSales demo', to: '/contact?service=product-vansales' }}
+        secondary={{ label: 'Request a Merchandising demo', to: '/contact?service=product-merchandising' }}
       />
     </>
   );

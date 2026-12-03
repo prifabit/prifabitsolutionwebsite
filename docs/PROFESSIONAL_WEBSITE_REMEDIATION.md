@@ -2,6 +2,31 @@
 
 What this pass changed, and why. References are to `PROFESSIONAL_WEBSITE_AUDIT.md`. Git: `git diff 58f5952..HEAD` shows the full change set.
 
+## 000. V3.2: refinement and final polish (3 December 2026)
+
+This pass followed the V3.2 brief. It refines V3.1; it is not a redesign. Routing, page structure, Supabase, admin authentication, the migration files, RLS work, enquiry controls, blog sanitisation and analytics are unchanged. Product names are unchanged. Results and screenshots: `FINAL_QA_REPORT.md` (V3.2 results) and `VISUAL_REVIEW_REPORT.md` (V3.2 section).
+
+| Area | Before (checked in source) | After |
+|---|---|---|
+| Navigation | Flat top-level links, with one Services dropdown (a single list of 10 links) | Services mega-menu in three groups (Build software; Modernise and automate; Support and extend) with a consultation panel; Solutions (7 areas), Products (lead products, business tools, demo links) and Company dropdowns; Industries as a direct link. Menus open on click, ArrowDown moves in, Escape closes and returns focus, outside click and focus loss close. Mobile uses the same data as an accordion. One source: `PRIMARY_NAV` in `src/lib/site.ts`. No new pages |
+| Logo | PNG `<img>` repeated in the header, footer and admin sign-in, with the URL repeated in three JSON-LD blocks | One `BrandLogo` component and one config file (`src/config/brand.ts`). Fixed slot heights, SVG first with PNG 1x/2x fallback, light and dark variants, width from the artwork's proportions. Text wordmark until the official logo is supplied; the previous PNG can be restored in one line. Guide: `LOGO.md` |
+| CTAs | 13 "Discuss your project" variants plus page-specific labels | Standard set in `CTAS`: Book a consultation (header, default closing band), Discuss a software project, Request a VanSales demo, Request a Merchandising demo, Contact PriFab. The contact form gained a "consultation" option so the header CTA preselects it |
+| Homepage hero | H1 at the fixed `display-xl` size | H1 sized with a clamp so it sets in 3 lines at 1280–1440 px and 3 at 390 px; tighter spacing; full-width buttons on mobile. The four slides are unchanged |
+| Homepage mobile LCP | 3.3 s (Lighthouse mobile, client-rendered) | The homepage is prerendered at build time and hydrated; the two body font files are preloaded. Measured 2.0 s, performance 99 (see the QA report). Other routes are served the SPA shell `app.html` |
+| Products | Text-only hero | Hero has an illustrative product-family overview on the right, captioned "Illustrative overview, not product screenshots" |
+| Services | Every deliverable listed, up to 6 technologies and a different CTA label per card | 3 deliverables, 4 technologies and the same two actions on every card ("Discuss this service", "Service details") |
+| Solutions | Product links only in the featured area | Overview cards for areas with a PriFab product name it ("With PriFab HRMS", "With PriFab Admission and Fees Management") |
+| Footer | Logo PNG; no consultation button | `BrandLogo`; Book a consultation button; How we deliver and Technology expertise links |
+| QA | 53 interaction tests | 71: menus open and every menu link resolves; keyboard behaviour; brand slot; stable header height; consultation, Merchandising and software project presets; standard CTA destinations; Products overview labelling; prerendered `/` HTML and SPA shell for other routes; hydration without errors; mobile accordion. `visual-review` now covers 768 px and the open menus (51 screenshots) |
+
+Technical notes:
+- **Prerender build.** `npm run build` now runs a second Vite build (`--ssr src/entry-server.tsx`, output `dist-ssr/`, git-ignored) and `scripts/prerender.mjs`. The script waits for the lazy homepage to resolve, injects the HTML and the Helmet head tags into `dist/index.html`, and writes the untouched shell to `dist/app.html`. It fails the build if the page has no `h1` or does not have exactly one title and one description.
+- **Hosting change (required).** `netlify.toml`, `public/_redirects` and `public/.htaccess` now fall back to `/app.html`. Any other host must do the same, or every non-home route would briefly show the homepage before the client router replaces it.
+- **Sanitiser.** `src/lib/sanitize.ts` now checks `DOMPurify.isSupported` and returns an empty string when there is no DOM (only during the build). The browser path is unchanged: the same hook and options.
+- `react-helmet-async` is bundled into the server build (`ssr.noExternal`) because it is CommonJS. No dependency was added or upgraded.
+
+Owner decisions recorded, not taken: the logo (register H1), the "Request a Merchandising demo" label (H3), the consultation wording (H2), the menu labels (H4) and the standard CTA wording (H5).
+
 ## 00. V3.1: visual refinement, content quality and design (3 December 2026)
 
 This pass followed the V3.1 brief. It is a refinement, not a redesign. Routing, Supabase, admin authentication, the migration files, RLS work, enquiry controls, blog sanitisation and analytics are unchanged. Full detail, the screenshot review and the acceptance criteria are in `VISUAL_REVIEW_REPORT.md`.

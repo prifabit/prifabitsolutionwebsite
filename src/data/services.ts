@@ -19,7 +19,6 @@ export interface Service {
   /** Typical deliverables, shown on the Services page (principal services only). */
   deliverables?: string[];
   /** Call to action on the Services page; links to the contact form with this service preselected. */
-  cta?: string;
   seoTitle: string;
   seoDescription: string;
   intro: string;
@@ -38,7 +37,6 @@ export const SERVICES: Service[] = [
     shortName: 'Custom software',
     group: 'build',
     deliverables: ['Internal platforms and back-office tools', 'Customer and partner portals', 'Integrations between existing systems', 'Workflow automation'],
-    cta: 'Discuss a custom build',
     summary:
       'Software designed around how your business works: internal platforms, customer portals, integrations and workflow automation.',
     seoTitle: 'Custom Software Development Company',
@@ -70,7 +68,6 @@ export const SERVICES: Service[] = [
     shortName: 'Web applications',
     group: 'build',
     deliverables: ['Dashboards and admin portals', 'Customer-facing web applications', 'Backend services and APIs', 'Performance improvements to existing front ends'],
-    cta: 'Plan a web application',
     summary:
       'Fast, maintainable web applications in React, Next.js and Angular, from dashboards and portals to customer-facing storefronts.',
     seoTitle: 'Web Application Development Services',
@@ -102,7 +99,6 @@ export const SERVICES: Service[] = [
     shortName: 'Mobile applications',
     group: 'build',
     deliverables: ['iOS and Android apps, cross-platform or native', 'Secure payments and transactions', 'Offline support', 'Release pipelines and automated testing'],
-    cta: 'Discuss a mobile app',
     summary:
       'Cross-platform and native apps for iOS and Android, with secure payments, offline support, CI/CD and automated testing.',
     seoTitle: 'React Native and Mobile App Development',
@@ -134,7 +130,6 @@ export const SERVICES: Service[] = [
     shortName: 'AI and data',
     group: 'modernise',
     deliverables: ['AI features inside existing products', 'Conversational assistants and agent workflows', 'Data pipelines, analytics and dashboards', 'Data annotation for machine learning'],
-    cta: 'Discuss an AI or data project',
     summary:
       'Practical AI features inside real products, and the data work behind them: recommendations, conversational assistants, agent workflows, pipelines and dashboards.',
     seoTitle: 'AI and Data Solutions: AI Integration and Machine Learning',
@@ -196,7 +191,6 @@ export const SERVICES: Service[] = [
     shortName: 'Enterprise applications',
     group: 'build',
     deliverables: ['Internal platforms for large organisations', 'Backend services', 'Integrations that respect existing security and governance', 'Stabilisation of systems that have become hard to change'],
-    cta: 'Plan an enterprise application',
     summary:
       'Systems for large organisations: internal platforms, integrations and modernisation work that has to fit existing security and governance.',
     seoTitle: 'Enterprise Application Development',
@@ -227,7 +221,6 @@ export const SERVICES: Service[] = [
     shortName: 'E-commerce',
     group: 'build',
     deliverables: ['Storefronts and shopping apps', 'Secure checkout and payments', 'Personalisation', 'Performance for large catalogues and traffic peaks'],
-    cta: 'Discuss an e-commerce project',
     summary:
       'Storefronts and shopping apps built for traffic peaks, large catalogues, secure checkout and personalisation.',
     seoTitle: 'E-commerce Development Services',
@@ -259,7 +252,6 @@ export const SERVICES: Service[] = [
     shortName: 'UI/UX and product engineering',
     group: 'build',
     deliverables: ['Discovery and user research', 'Interface designs and prototypes', 'Design systems', 'Front-end engineering to ship the designs'],
-    cta: 'Talk about your product',
     summary:
       'Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.',
     seoTitle: 'UI/UX Design and Product Engineering',
@@ -291,7 +283,6 @@ export const SERVICES: Service[] = [
     shortName: 'Maintenance and support',
     group: 'support',
     deliverables: ['Bug fixes', 'Dependency and security updates', 'Monitoring', 'Small enhancements'],
-    cta: 'Ask about application support',
     summary:
       'Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.',
     seoTitle: 'Application Maintenance and Support Services',
@@ -382,7 +373,6 @@ export const SERVICES: Service[] = [
     shortName: 'Cloud and modernisation',
     group: 'modernise',
     deliverables: ['CI/CD pipelines', 'Cloud infrastructure on AWS or Azure', 'Containerisation', 'Step-by-step modernisation of ageing applications'],
-    cta: 'Discuss a modernisation',
     summary:
       'CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.',
     seoTitle: 'Cloud, DevOps and Application Modernisation',
@@ -413,7 +403,6 @@ export const SERVICES: Service[] = [
     shortName: 'Engineering support',
     group: 'support',
     deliverables: ['Individual engineering support within your team', 'Project or workstream delivery', 'Long-term dedicated development teams'],
-    cta: 'Tell us what you need',
     summary:
       'Flexible ways to add engineering capacity when your own team needs it: individual engineers, a defined project or workstream, or a long-term dedicated team.',
     seoTitle: 'Engineering Support, Staff Augmentation and Dedicated Teams',

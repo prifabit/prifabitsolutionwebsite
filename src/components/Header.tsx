@@ -1,21 +1,59 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X } from 'lucide-react';
-import { PRIMARY_NAV } from '../lib/site';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import BrandLogo from './brand/BrandLogo';
+import { CTAS, PRIMARY_CTA, PRIMARY_NAV, type NavItem } from '../lib/site';
 import { trackCta } from '../lib/analytics';
+
+/*
+ * Site header (V3.2): logo slot, five sections and the primary CTA.
+ * - Services opens a wide panel with three groups; Solutions, Products and
+ *   Company open single-column dropdowns. Menus open on click or Enter/Space,
+ *   ArrowDown opens and moves focus to the first link, Escape closes and
+ *   returns focus to the button, and moving focus or clicking outside closes.
+ * - Below 1024 px a full-height menu with one expandable list per section.
+ */
+
+function isActive(item: NavItem, pathname: string) {
+  return item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+}
+
+function MenuLinks({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+  return (
+    <>
+      {item.groups?.map((g, gi) => (
+        <div key={g.heading ?? gi} className={item.mega ? '' : gi > 0 ? 'mt-2 border-t border-line pt-2' : ''}>
+          {g.heading && <p className={`px-3 pb-1 text-xs font-semibold text-ink-500 ${item.mega ? 'pt-0' : 'pt-2'}`}>{g.heading}</p>}
+          <ul>
+            {g.links.map((l) => (
+              <li key={l.href}>
+                <Link to={l.href} onClick={onNavigate} className="block rounded px-3 py-2 hover:bg-paper focus-visible:bg-paper">
+                  <span className="block text-[0.9375rem] text-ink-900">{l.label}</span>
+                  {l.note && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-ink-500">{l.note}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const dropdownRef = useRef<HTMLLIElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Close menus on navigation.
+  // Close menus on navigation (including hash changes such as /#approach).
   useEffect(() => {
     setMobileOpen(false);
-    setServicesOpen(false);
-  }, [location.pathname]);
+    setOpen(null);
+  }, [location.pathname, location.hash, location.search]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -32,97 +70,138 @@ const Header = () => {
     };
   }, [mobileOpen]);
 
-  // Close the services dropdown on outside click or Escape.
+  // Close the open desktop menu on outside click; Escape closes either menu.
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!open && !mobileOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setServicesOpen(false);
+      if (open && navRef.current && !navRef.current.contains(e.target as Node)) setOpen(null);
     };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setServicesOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (open) {
+        const key = open;
+        setOpen(null);
+        triggerRefs.current[key]?.focus();
+      } else if (mobileOpen) {
+        setMobileOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKey);
     };
-  }, [servicesOpen]);
+  }, [open, mobileOpen]);
 
-  const isSection = (href: string) =>
-    location.pathname === href || (href !== '/' && location.pathname.startsWith(`${href}/`)) ||
-    (href === '/services' && location.pathname === '/staff-augmentation') ||
-    (href === '/about' && location.pathname.startsWith('/case-studies'));
+  const closeIfFocusLeaves = (key: string) => (e: FocusEvent<HTMLLIElement>) => {
+    if (open === key && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(null);
+  };
+
+  const onTriggerKey = (key: string) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    setOpen(key);
+    // Focus the first link once the panel has rendered.
+    window.requestAnimationFrame(() => document.querySelector<HTMLAnchorElement>(`#${key}-menu a`)?.focus());
+  };
 
   const linkCls = (active: boolean) =>
-    `relative py-2 text-[0.9375rem] transition-colors ${
+    `relative inline-flex items-center gap-1 py-2 text-[0.9375rem] transition-colors ${
       active ? 'text-ink-900 after:absolute after:-bottom-[1px] after:left-0 after:right-0 after:h-[2px] after:bg-brand-500' : 'text-ink-600 hover:text-ink-900'
     }`;
 
+  const closeAll = () => setOpen(null);
+
   return (
-    <header className={`sticky top-0 z-50 border-b bg-white transition-shadow ${scrolled ? 'border-line shadow-[0_1px_0_rgba(15,30,36,0.04)]' : 'border-transparent'}`}>
+    <header className={`sticky top-0 z-50 border-b bg-white transition-shadow ${scrolled || open ? 'border-line shadow-[0_1px_0_rgba(15,30,36,0.04)]' : 'border-transparent'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-ink-900 focus:px-3 focus:py-2 focus:text-white">
         Skip to content
       </a>
       <div className="shell flex h-[4.5rem] items-center justify-between gap-6">
-        <Link to="/" className="flex shrink-0 items-center" aria-label="PriFab IT Solutions home">
-          <img
-            src="/prifab-logo.png"
-            srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x"
-            alt="PriFab IT Solutions"
-            width={145}
-            height={40}
-            className="h-9 w-auto sm:h-10"
-          />
+        <Link to="/" className="flex shrink-0 items-center py-1 pr-2" aria-label="PriFab IT Solutions home">
+          <BrandLogo tone="light" size="header" />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-5 xl:gap-7">
-            {PRIMARY_NAV.map((item) =>
-              item.children ? (
-                <li key={item.href} className="relative" ref={dropdownRef}>
+        <nav ref={navRef} aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-6 xl:gap-8">
+            {PRIMARY_NAV.map((item) => {
+              const active = isActive(item, location.pathname);
+              if (!item.groups) {
+                return (
+                  <li key={item.key}>
+                    <NavLink to={item.href} className={() => linkCls(active)}>
+                      {item.label}
+                    </NavLink>
+                  </li>
+                );
+              }
+              const isOpen = open === item.key;
+              return (
+                <li key={item.key} className={item.mega ? '' : 'relative'} onBlur={closeIfFocusLeaves(item.key)}>
                   <button
                     type="button"
-                    className={`${linkCls(isSection(item.href))} inline-flex items-center gap-1`}
-                    aria-expanded={servicesOpen}
-                    aria-controls="services-menu"
-                    onClick={() => setServicesOpen((o) => !o)}
+                    ref={(el) => {
+                      triggerRefs.current[item.key] = el;
+                    }}
+                    className={linkCls(active || isOpen)}
+                    aria-expanded={isOpen}
+                    aria-controls={`${item.key}-menu`}
+                    onClick={() => setOpen((o) => (o === item.key ? null : item.key))}
+                    onKeyDown={onTriggerKey(item.key)}
                   >
                     {item.label}
-                    <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${servicesOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {servicesOpen && (
-                    <div id="services-menu" className="absolute left-1/2 top-full mt-3 w-[22rem] -translate-x-1/2 animate-rise border border-line bg-white p-2 shadow-[0_24px_48px_-24px_rgba(15,30,36,0.35)]">
-                      <ul>
-                        {item.children.map((child) => (
-                          <li key={child.href}>
-                            <Link
-                              to={child.href}
-                              className={`flex items-baseline justify-between gap-4 px-3 py-2.5 text-[0.9375rem] hover:bg-paper ${
-                                child.href === '/services' ? 'mt-1 border-t border-line pt-3 font-medium text-brand-700' : 'text-ink-800'
-                              }`}
-                            >
-                              <span>{child.label}</span>
-                              {child.note && <span className="text-[0.6875rem] text-ink-400">{child.note}</span>}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  {isOpen &&
+                    (item.mega ? (
+                      <div id={`${item.key}-menu`} className="absolute inset-x-0 top-full border-y border-line bg-white shadow-[0_24px_48px_-28px_rgba(15,30,36,0.35)] motion-safe:animate-rise">
+                        <div className="shell grid grid-cols-12 gap-8 py-8">
+                          <div className="col-span-9 grid grid-cols-3 gap-6">
+                            <MenuLinks item={item} onNavigate={closeAll} />
+                          </div>
+                          <div className="col-span-3 flex flex-col rounded border border-line bg-paper p-6">
+                            <p className="font-semibold text-ink-900">Not sure which service fits?</p>
+                            <p className="mt-2 text-sm leading-relaxed text-ink-600">Tell us what you need to build, improve or support. We will suggest a service, one of our products, or a mix of both.</p>
+                            <div className="mt-auto space-y-4 pt-5">
+                              <Link to={PRIMARY_CTA.href} onClick={() => trackCta(PRIMARY_CTA.label, 'services-menu')} className="btn-primary w-full !py-2.5">
+                                {PRIMARY_CTA.label}
+                              </Link>
+                              <Link to={item.href} onClick={closeAll} className="link-arrow text-sm">
+                                {item.allLabel}
+                                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        id={`${item.key}-menu`}
+                        className="absolute left-1/2 top-full mt-3 w-[23rem] -translate-x-1/2 border border-line bg-white p-2 shadow-[0_24px_48px_-24px_rgba(15,30,36,0.35)] motion-safe:animate-rise"
+                      >
+                        <MenuLinks item={item} onNavigate={closeAll} />
+                        {item.allLabel && (
+                          <Link
+                            to={item.href}
+                            onClick={closeAll}
+                            className="mt-2 flex items-center justify-between border-t border-line px-3 pb-1.5 pt-3 text-[0.9375rem] font-medium text-brand-700 hover:text-brand-800"
+                          >
+                            {item.allLabel}
+                            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                          </Link>
+                        )}
+                      </div>
+                    ))}
                 </li>
-              ) : (
-                <li key={item.href}>
-                  <NavLink to={item.href} className={() => linkCls(isSection(item.href))}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to="/contact" className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta('Discuss your project', 'header')}>
-            Discuss your project
+          <Link to={PRIMARY_CTA.href} className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta(PRIMARY_CTA.label, 'header')}>
+            {PRIMARY_CTA.label}
           </Link>
           <button
             type="button"
@@ -132,47 +211,69 @@ const Header = () => {
             aria-controls="mobile-menu"
             onClick={() => setMobileOpen((o) => !o)}
           >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
         <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 overflow-y-auto border-t border-line bg-white lg:hidden">
-          <nav aria-label="Mobile" className="shell py-6">
+          <nav aria-label="Mobile" className="shell py-4">
             <ul className="divide-y divide-line">
               <li>
                 <Link to="/" className="block py-4 text-xl text-ink-900">
                   Home
                 </Link>
               </li>
-              {PRIMARY_NAV.map((item) => (
-                <li key={item.href}>
-                  <Link to={item.href} className="block py-4 text-xl text-ink-900">
-                    {item.label}
-                  </Link>
-                  {item.children && (
-                    <ul className="-mt-1 mb-4 grid grid-cols-1 gap-1 pl-4 sm:grid-cols-2">
-                      {item.children
-                        .filter((c) => c.href !== '/services')
-                        .map((child) => (
-                          <li key={child.href}>
-                            <Link to={child.href} className="block py-2 text-[0.95rem] text-ink-600">
-                              {child.label}
-                            </Link>
-                          </li>
+              {PRIMARY_NAV.map((item) => {
+                const expanded = mobileSection === item.key;
+                return (
+                  <li key={item.key}>
+                    <div className="flex items-center justify-between">
+                      <Link to={item.href} className="block flex-1 py-4 text-xl text-ink-900">
+                        {item.label}
+                      </Link>
+                      {item.groups && (
+                        <button
+                          type="button"
+                          className="-mr-2 inline-flex h-11 w-11 items-center justify-center text-ink-600"
+                          aria-expanded={expanded}
+                          aria-controls={`m-${item.key}`}
+                          aria-label={`${expanded ? 'Hide' : 'Show'} ${item.label.toLowerCase()} links`}
+                          onClick={() => setMobileSection((s) => (s === item.key ? null : item.key))}
+                        >
+                          <ChevronDown aria-hidden="true" className={`h-5 w-5 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
+                        </button>
+                      )}
+                    </div>
+                    {item.groups && expanded && (
+                      <div id={`m-${item.key}`} className="mb-4 space-y-4 pl-4">
+                        {item.groups.map((g, gi) => (
+                          <div key={g.heading ?? gi}>
+                            {g.heading && <p className="pb-1 text-xs font-semibold text-ink-500">{g.heading}</p>}
+                            <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+                              {g.links.map((l) => (
+                                <li key={l.href}>
+                                  <Link to={l.href} className="block py-2.5 text-[0.95rem] text-ink-700">
+                                    {l.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
-            <div className="mt-8 grid gap-3">
-              <Link to="/contact" className="btn-primary w-full" onClick={() => trackCta('Discuss your project', 'mobile-menu')}>
-                Discuss your project
+            <div className="mt-6 grid gap-3 pb-6">
+              <Link to={PRIMARY_CTA.href} className="btn-primary w-full" onClick={() => trackCta(PRIMARY_CTA.label, 'mobile-menu')}>
+                {PRIMARY_CTA.label}
               </Link>
-              <Link to="/products" className="btn-secondary w-full">
-                See our products
+              <Link to={CTAS.vansalesDemo.href} className="btn-secondary w-full" onClick={() => trackCta(CTAS.vansalesDemo.label, 'mobile-menu')}>
+                {CTAS.vansalesDemo.label}
               </Link>
             </div>
           </nav>

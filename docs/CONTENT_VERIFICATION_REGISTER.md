@@ -14,6 +14,8 @@ Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in
 
 Revised 3 December 2026 (V3.1, visual refinement): B12 updated to the seven owner-named stages; B1–B6 locations updated after the engineering support consolidation; C3 updated; C8–C10 added (service deliverables, engagement models, hero copy); C6 extended (solution headlines and outcomes); D2 extended (payment processing restored); D4 rewritten with the three naming options; D7–D8 added (product showcases, sales and distribution diagram).
 
+Revised 3 December 2026 (V3.2, refinement and polish): D6 extended to the Merchandising demo CTA; D9 added (Products hero overview); section H added (logo, navigation labels and the standard calls to action). Product names are unchanged.
+
 ## A. Company facts
 
 | # | Claim (public wording) | Location | Origin | Status |
@@ -72,7 +74,8 @@ Revised 3 December 2026 (V3.1, visual refinement): B12 updated to the seven owne
 | D5 | Target customer and "what it changes" lines for each product (for example "Distributors, wholesalers and FMCG companies with field and van sales teams") | `src/data/products.ts` | Verify. Written in V3 as plain restatements of the listed features; no metrics |
 | D7 | Product showcases: the problem statements, "Who it is for" lists, grouped capabilities and five-step "How it works" workflows for VanSales and the Merchandising Solution, and the two illustrative interface previews (labelled "Illustrative interface, not a product screenshot") | `src/data/products.ts` (`showcase`), `src/components/products/*`, Products | Verify. Each step restates a listed feature. **Replace the previews with approved real screenshots when PriFab supplies them** |
 | D8 | Solutions diagram "How the two products fit together" (field sales with VanSales, head office view from sales analytics and the performance dashboard, stores with the Merchandising Solution) | `src/pages/Solutions.tsx` | Verify that this is how the products are used together; it claims no integration beyond the listed features |
-| D6 | Product demo CTAs ("Request a VanSales demo") imply a demo can be arranged | Products, Home, Solutions | Verify a demo environment exists |
+| D6 | Product demo CTAs ("Request a VanSales demo", and since V3.2 "Request a Merchandising demo" in the Products menu, Products hero and Products closing band) imply a demo can be arranged | Products, Home, Solutions, header menu | Verify a demo environment exists for each product |
+| D9 | Products hero overview (V3.2): a schematic of VanSales (a route list) and the Merchandising Solution (a shelf check), with the other four products named underneath. Captioned "Illustrative overview, not product screenshots" and hidden from screen readers | `ProductFamilyVisual` in `src/components/products/ProductPreviews.tsx`, Products | Verify. Shows only listed capabilities. Replace with approved real screenshots when supplied |
 
 ## E. Case studies
 
@@ -95,3 +98,13 @@ All 13 are anonymised. Publication approval is tracked in `CASE_STUDY_ATTRIBUTIO
 | G2 | Three example posts seeded in Supabase with fictional authors (Sarah Johnson, Michael Chen, Dr. Emily Davis) | Hidden by the site. Owner decision on the cleanup SQL in `SECURITY_REMEDIATION_REPORT.md` section 6 |
 | G3 | Approved bylines: none. Posts are attributed to "PriFab IT Solutions" in the page and JSON-LD | Owner decision: add names to `APPROVED_AUTHORS` only with written permission |
 | G4 | The homepage Insights section appears only when at least one approved post is published | No action. Informational |
+
+## H. Branding, navigation and calls to action (V3.2)
+
+| # | Item | Location | Status |
+|---|---|---|---|
+| H1 | **Logo.** The header, footer and admin sign-in now show a text wordmark ("PriFab IT Solutions") instead of the previous 237 × 66 px PNG, as the V3.2 brief asks for a placeholder until the official high-resolution logo is supplied. The previous PNG is kept and can be restored in one line | `src/config/brand.ts`, `docs/LOGO.md` | **Owner decision, open.** Supply the official SVG (and a dark-background version if needed), or approve restoring the previous PNG until then |
+| H2 | **"Book a consultation"** is the header button and the default closing call to action. It opens the contact form with the new first option "A consultation about my requirements" (stored as `consultation`). The site does not say the consultation is free or give a duration | Header, footer, mobile menu, closing bands, `src/components/forms/ContactForm.tsx` | Verify that PriFab offers consultations and is happy with the wording |
+| H3 | **"Request a Merchandising demo"** is used as the button label for the Merchandising Solution, because "Request a Merchandising Solution demo" is long on mobile. The product name itself is unchanged everywhere else | `src/data/products.ts` (`demoLabel`), Products, Solutions, header menu | **Owner decision, open.** Keep the short label or use the full product name |
+| H4 | **Menu labels and groups** written for V3.2: "Build software", "Modernise and automate", "Support and extend", "Engineering support" (links to the existing engagement page), "Business management tools" (HRMS, Admission and Fees, CRM, Billing), "See a product in use", "How we deliver" (links to the homepage delivery stages), "Technology expertise" and "Insights" (the blog). Each links to an existing page or section; no page was added | `PRIMARY_NAV` in `src/lib/site.ts`, footer | Verify the labels |
+| H5 | **Standard calls to action:** "Book a consultation", "Discuss a software project", "Request a VanSales demo", "Request a Merchandising demo" and "Contact PriFab" replace page-specific labels such as "Discuss your project" and "Start a conversation". Service cards use "Discuss this service" | `CTAS` in `src/lib/site.ts`, all pages | Verify the wording |

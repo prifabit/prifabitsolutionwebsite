@@ -148,7 +148,7 @@ export default function Industries() {
         </div>
       </section>
 
-      <CtaBand location="industries" primary={{ label: 'Discuss your project', to: '/contact' }} secondary={{ label: 'Explore Our Work', to: '/case-studies' }} />
+      <CtaBand location="industries" secondary={{ label: 'See case studies', to: '/case-studies' }} />
     </>
   );
 }

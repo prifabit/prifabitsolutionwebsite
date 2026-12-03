@@ -8,6 +8,7 @@ import CaseVisual from '../components/CaseVisual';
 import NotFound from './NotFound';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, getCaseStudy, getRelatedCaseStudies } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
+import { BRAND } from '../config/brand';
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -85,7 +86,7 @@ export default function CaseStudyDetail() {
             description: study.summary,
             about: study.industry,
             author: { '@type': 'Organization', name: 'PriFab IT Solutions' },
-            publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: 'https://prifabit.com/prifab-logo@2x.png' } },
+            publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: BRAND.schemaLogo } },
             mainEntityOfPage: `https://prifabit.com${path}`,
             keywords: study.stack.join(', '),
           },
@@ -208,7 +209,7 @@ export default function CaseStudyDetail() {
         location={`case-study-${study.slug}`}
         title="Working on something similar?"
         body={`Our engineers have ${study.stack.slice(0, 3).join(', ')} experience. We can deliver a project like this or work alongside your team.`}
-        primary={{ label: 'Discuss a similar project', to: '/contact' }}
+        primary={{ label: 'Discuss a software project', to: '/contact?service=custom-software-development' }}
         secondary={{ label: 'More case studies', to: '/case-studies' }}
       />
     </>

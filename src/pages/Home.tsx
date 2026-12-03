@@ -11,9 +11,9 @@ import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type 
 import { getService, type Service } from '../data/services';
 import { SOLUTIONS } from '../data/solutions';
 import SolutionIcon from '../components/solutions/SolutionIcon';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS, demoLabel } from '../data/products';
 import { TECH_GROUPS } from '../data/technologies';
-import { CONTACT } from '../lib/site';
+import { CONTACT, CTAS } from '../lib/site';
 import { fetchPublishedPosts, type PublicPost } from '../lib/blog';
 
 /*
@@ -31,7 +31,7 @@ const slides: HeroSlide[] = [
     eyebrow: 'Software development and digital solutions',
     title: 'Web and mobile applications, designed and built end to end',
     body: 'Interfaces, backend services and integrations delivered by one team, from the first prototype to release and support.',
-    primary: { label: 'Discuss your project', to: '/contact' },
+    primary: { label: 'Plan a web or mobile app', to: '/contact?service=web-application-development' },
     secondary: { label: 'Development services', to: '/services' },
     visual: <ConnectedProductsVisual />,
   },
@@ -175,20 +175,20 @@ export default function Home() {
 
       {/* 1. Hero: one static, prominent H1 beside the capability carousel */}
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
-        <div className="shell grid grid-cols-1 gap-10 pb-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-16">
+        <div className="shell grid grid-cols-1 gap-8 pb-12 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
           <div className="lg:col-span-5">
             <p className="eyebrow">PriFab IT Solutions</p>
-            <h1 id="home-h1" className="mt-4 font-display text-display-xl text-balance text-ink-900">
+            <h1 id="home-h1" className="mt-4 font-display text-[clamp(2.25rem,1.5vw+1.5rem,2.875rem)] font-semibold leading-[1.08] tracking-[-0.022em] text-balance text-ink-900">
               Custom software and digital solutions for growing businesses
             </h1>
-            <p className="lede mt-6 max-w-[36rem]">
+            <p className="lede mt-5 max-w-[36rem]">
               We design, build and support custom software, enterprise applications and digital products that solve real operational problems, and we develop our own business software.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to="/contact" track="home-hero" arrow>
-                Discuss your project
+              <ButtonLink to={CTAS.softwareProject.href} track="home-hero" arrow className="w-full justify-center sm:w-auto">
+                {CTAS.softwareProject.label}
               </ButtonLink>
-              <ButtonLink to="/products" variant="secondary" track="home-hero">
+              <ButtonLink to="/products" variant="secondary" track="home-hero" className="w-full justify-center sm:w-auto">
                 See our products
               </ButtonLink>
             </div>
@@ -316,7 +316,7 @@ export default function Home() {
                 </dl>
                 <div className="mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-7">
                   <ButtonLink to={`/contact?service=${p.enquiry}`} variant="brand" track={`home-product-${p.id}`} className="whitespace-normal text-left">
-                    {`Request a ${p.name} demo`}
+                    {demoLabel(p)}
                   </ButtonLink>
                   <Link to={`/products#${p.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-300 hover:text-white">
                     Product details <span className="sr-only">for {p.name}</span>
@@ -401,7 +401,7 @@ export default function Home() {
       </section>
 
       {/* 8. Delivery approach: 4 + 3 grid with a closing call to action */}
-      <section className="section" aria-labelledby="approach-h">
+      <section id="approach" className="section scroll-mt-20" aria-labelledby="approach-h">
         <div className="shell">
           <SectionHeading
             eyebrow="How we deliver"
@@ -419,8 +419,8 @@ export default function Home() {
             <li className="flex flex-col justify-between bg-ink-900 p-6 text-white">
               <p className="text-lg font-semibold leading-snug">Start with a conversation about your requirements.</p>
               <div className="pt-6">
-                <ButtonLink to="/contact" variant="brand" track="home-approach">
-                  Discuss your project
+                <ButtonLink to={CTAS.consultation.href} variant="brand" track="home-approach">
+                  {CTAS.consultation.label}
                 </ButtonLink>
               </div>
             </li>
@@ -527,8 +527,8 @@ export default function Home() {
           <SectionHeading tone="light" eyebrow="Next step" title={<span id="contact-h">How can we help?</span>} intro="Choose the route that matches what you need. Each one goes to the same team, with the right context." />
           <div className="mt-12 grid gap-px overflow-hidden rounded bg-line-dark md:grid-cols-3">
             {[
-              { title: 'Build or modernise software', body: 'A new application, a platform, or changes to a system you already run.', label: 'Start a software project', to: '/contact?service=custom-software-development' },
-              { title: 'See a PriFab product', body: 'A walkthrough of VanSales, the Merchandising Solution or another product.', label: 'Book a product demo', to: '/contact?service=product-vansales' },
+              { title: 'Build or modernise software', body: 'A new application, a platform, or changes to a system you already run.', label: CTAS.softwareProject.label, to: CTAS.softwareProject.href },
+              { title: 'See a PriFab product', body: 'A walkthrough of VanSales for field sales, or ask about the Merchandising Solution and our other products.', label: CTAS.vansalesDemo.label, to: CTAS.vansalesDemo.href },
               { title: 'Add engineers to your team', body: 'Developers, QA or a small team working inside your process.', label: 'Discuss engineering support', to: '/contact?service=staff-augmentation' },
             ].map((p) => (
               <div key={p.title} className="flex flex-col bg-ink-900 p-7">

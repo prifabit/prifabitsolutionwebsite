@@ -1,8 +1,44 @@
-# PriFab website: visual review report (V3.1)
+# PriFab website: visual review report (V3.1, updated for V3.2)
 
 Date: 3 December 2026. Scope: the V3.1 brief "Visual Refinement, Content Quality and Design Improvement". This was a focused refinement on top of V3. The architecture, design tokens, security controls, admin authentication, migrations, RLS work and blog sanitisation are unchanged.
 
 Nothing has been deployed and no database has been touched.
+
+## V3.2 refinement and final polish (3 December 2026)
+
+Scope: the V3.2 brief "Refinement & Final Polish". A refinement of V3.1, not a redesign: the page structure, design tokens, components, security controls, admin authentication, migrations and blog sanitisation are unchanged. Product names are unchanged. Sections 1 to 7 below are the V3.1 review and are kept for reference.
+
+### What changed, by brief section
+
+| Brief | Change |
+|---|---|
+| §2 Navigation | Services mega-menu (three groups and a consultation panel), Solutions, Products and Company dropdowns, Industries as a direct link, Book a consultation in the header. Mobile accordion built from the same data. Orangebits was used only as a benchmark for grouping services, solutions and products; no text, layout, colour or branding was copied |
+| §3 Logo | `BrandLogo` component and `src/config/brand.ts`. Text wordmark shown until the official logo is supplied (see `LOGO.md`). No logo was generated or redrawn |
+| §4 Homepage | Headline sized to 3 lines at desktop widths and 3 at 390 px; tighter hero spacing; full-width hero buttons on mobile. The four slides, their copy and controls are unchanged |
+| §5 Products | Illustrative product-family overview beside the hero text, captioned "Illustrative overview, not product screenshots" |
+| §5 Services | Shorter cards: 3 deliverables, 4 technologies, the same two actions on every card |
+| §5 Solutions | Overview cards name the PriFab product for each area that has one |
+| §7 CTAs | One standard set, defined once in `src/lib/site.ts` |
+| §8 Mobile LCP | Homepage prerendered at build time and hydrated, body fonts preloaded |
+
+### Screenshot review: issues found and fixed
+
+1. **Homepage headline too heavy at desktop widths.** At the fixed `display-xl` size it took more lines than needed beside the carousel. It now uses a clamp (36 px at 390 px, about 46 px at 1440 px) and sets in 3 lines at 1280 and 1440 px, 4 at 1024 px, 2 at 768 px and 3 at 390 px.
+2. **Hero buttons on mobile** sat side by side at uneven widths. They are now full width below 640 px.
+3. **Products hero left a large empty area on the right** at desktop widths. It now holds the product-family overview, so the text and visual balance.
+4. **Products overview said "Illustrative" twice** (a label inside the panel and the caption). The inner label was removed; the caption remains.
+5. **Products overview used shortened product names** ("Billing", "Admissions and fees"). They were corrected to the product names used elsewhere ("Billing Software", "Admission and Fees Management"), so no product is renamed.
+6. **Services cards were long and uneven.** They now show at most 3 deliverables and 4 technologies, and the actions line up at the bottom of each card.
+
+### Screenshot files (`screenshots/visual-review/`, 51 files)
+
+- Home, Services, Solutions, Products, About, Industries, Case studies and Contact, full page at 1440, 768 and 390 px (24)
+- Hero slides 1 to 4 at 1440, 768 and 390 px (12)
+- VanSales and Merchandising showcases and the Solutions sales and distribution section at each width (9)
+- Desktop menus open: Services, Solutions, Products, Company at 1440 px (4)
+- Mobile menu open, and with Services expanded, at 390 px (2)
+
+All 51 were opened and reviewed after the final changes.
 
 ## 1. Reference site
 

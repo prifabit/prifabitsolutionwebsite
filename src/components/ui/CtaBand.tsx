@@ -1,4 +1,5 @@
 import ButtonLink from './ButtonLink';
+import { CTAS } from '../../lib/site';
 
 interface CtaBandProps {
   title?: string;
@@ -12,7 +13,7 @@ interface CtaBandProps {
 export default function CtaBand({
   title = 'Tell us what you need to build',
   body = 'Describe the software, the business problem or the team you need. We will reply by email to arrange a conversation with someone technical.',
-  primary = { label: 'Discuss your project', to: '/contact' },
+  primary = { label: CTAS.consultation.label, to: CTAS.consultation.href },
   secondary = { label: 'Explore our services', to: '/services' },
   location,
 }: CtaBandProps) {

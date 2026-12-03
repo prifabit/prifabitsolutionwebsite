@@ -2,9 +2,11 @@
   command = "npm ci --include=dev && npm run build"
   publish = "dist"
 
+# "/" is the prerendered homepage (index.html); every other route gets the
+# SPA shell (app.html). Existing files are served first.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 [context.production]

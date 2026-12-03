@@ -7,6 +7,7 @@ import { ErrorBanner, SuccessPanel, type SubmitState } from './FormStatus';
 import { buildMailto } from '../../lib/mailto';
 
 const SERVICE_OPTIONS = [
+  { value: 'consultation', label: 'A consultation about my requirements' },
   { value: 'custom-software-development', label: 'Custom software development' },
   { value: 'web-application-development', label: 'Web application development' },
   { value: 'mobile-app-development', label: 'Mobile application development' },

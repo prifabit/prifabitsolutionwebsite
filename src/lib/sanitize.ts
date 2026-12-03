@@ -6,14 +6,22 @@ import DOMPurify from 'dompurify';
  * written in the admin dashboard, so a compromised or mis-configured admin
  * account must not be able to inject scripts into public pages.
  */
+// DOMPurify needs a DOM. In the browser it always has one. During the
+// build-time homepage render (Node, no DOM) this module is imported but never
+// used to render content; sanitizeHtml then fails closed and returns ''.
+const purifierReady = typeof window !== 'undefined' && DOMPurify.isSupported;
+
 // Links that open a new tab must not get access to window.opener.
-DOMPurify.addHook('afterSanitizeAttributes', (node) => {
-  if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
-    node.setAttribute('rel', 'noopener noreferrer');
-  }
-});
+if (purifierReady) {
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
+      node.setAttribute('rel', 'noopener noreferrer');
+    }
+  });
+}
 
 export function sanitizeHtml(html: string): string {
+  if (!purifierReady) return '';
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],

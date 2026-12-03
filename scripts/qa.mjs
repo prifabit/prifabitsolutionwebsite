@@ -512,6 +512,116 @@ const test = (name, pass, detail) => report.interactions.push({ name, pass: Bool
   test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/solutions') && (await page.locator('#mobile-menu').count()) === 0);
   await ctx.close();
 }
+// 6. V3.2: navigation, brand slot, standard CTAs and the prerendered home page
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  const consoleMsgs = [];
+  page.on('console', (m) => consoleMsgs.push(`${m.type()}: ${m.text()}`));
+  page.on('pageerror', (e) => consoleMsgs.push(`pageerror: ${e.message}`));
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const hydrationIssues = consoleMsgs.filter((m) => /hydrat|did not match|Minified React error|pageerror/i.test(m));
+  test('Home: prerendered page hydrates without errors', hydrationIssues.length === 0 && (await page.locator('h1').count()) === 1, hydrationIssues);
+
+  // Every desktop menu opens and every link in it resolves.
+  const MENUS = ['services', 'solutions', 'products', 'company'];
+  const navHrefs = new Set();
+  const opened = [];
+  for (const key of MENUS) {
+    await page.click(`header button[aria-controls=${key}-menu]`);
+    opened.push(await page.locator(`#${key}-menu`).isVisible());
+    for (const h of await page.$$eval(`#${key}-menu a[href]`, (as) => as.map((a) => a.getAttribute('href')))) navHrefs.add(h);
+    await page.keyboard.press('Escape');
+  }
+  test('Header: Services, Solutions, Products and Company menus open', opened.every(Boolean), opened);
+
+  // Keyboard: ArrowDown on a trigger opens and focuses the first link; Escape closes and returns focus.
+  await page.focus('header button[aria-controls=services-menu]');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(150); // focus moves on the next animation frame
+  const firstFocused = await page.evaluate(() => document.activeElement === document.querySelector('#services-menu a'));
+  await page.keyboard.press('Escape');
+  const focusBack = await page.evaluate(() => document.activeElement?.getAttribute('aria-controls'));
+  test('Header: ArrowDown focuses first menu link, Escape returns focus to trigger', firstFocused && focusBack === 'services-menu' && (await page.locator('#services-menu').count()) === 0, { firstFocused, focusBack });
+
+  // Brand slot and header CTA.
+  const logo = await page.getAttribute('header [data-brand-logo]', 'data-brand-logo');
+  const ctaHref = await page.getAttribute('header a:has-text("Book a consultation")', 'href');
+  test('Header: brand slot present and links home', ['asset', 'wordmark'].includes(logo || '') && (await page.locator('header a[aria-label="PriFab IT Solutions home"] [data-brand-logo]').count()) === 1, logo);
+  test('Header: Book a consultation goes to consultation enquiry', ctaHref === '/contact?service=consultation', ctaHref);
+  await page.click('header a:has-text("Book a consultation")');
+  await page.waitForURL('**/contact?service=consultation');
+  test('Contact: consultation preset selected', (await page.inputValue('#cf-service')) === 'consultation');
+
+  const navResults = [];
+  for (const href of navHrefs) {
+    await page.goto(BASE + href, { waitUntil: 'networkidle' });
+    const notFound = await page.evaluate(() => document.title.startsWith('Page not found'));
+    const hash = href.includes('#') ? href.split('#')[1] : null;
+    const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
+    navResults.push({ href, ok: !notFound && anchorOk });
+  }
+  test(`Header: all ${navHrefs.size} menu links resolve (pages and anchors)`, navHrefs.size >= 25 && navResults.every((r) => r.ok), navResults.filter((r) => !r.ok));
+
+  // Header height is the same on every page (logo slot is fixed).
+  const heights = [];
+  for (const r of ['/', '/services', '/products', '/contact', '/blog']) {
+    await page.goto(BASE + r, { waitUntil: 'networkidle' });
+    heights.push(await page.evaluate(() => Math.round(document.querySelector('header')?.getBoundingClientRect().height || 0)));
+  }
+  test('Header: height stable across pages', new Set(heights).size === 1 && heights[0] > 0, heights);
+
+  // Standard CTA labels and destinations.
+  await page.goto(BASE + '/products', { waitUntil: 'networkidle' });
+  const merchHref = await page.getAttribute('main a:has-text("Request a Merchandising demo")', 'href');
+  const vsHref = await page.getAttribute('main a:has-text("Request a VanSales demo")', 'href');
+  test('CTAs: product demo labels and destinations', vsHref === '/contact?service=product-vansales' && merchHref === '/contact?service=product-merchandising', { vsHref, merchHref });
+  test('Products: hero product-family visual is labelled illustrative and hidden from assistive tech', (await page.locator('main figure figcaption:has-text("not product screenshots")').count()) === 1 && (await page.locator('main figure > div[aria-hidden="true"]').count()) >= 1);
+  await page.click('main a:has-text("Request a Merchandising demo")');
+  await page.waitForURL('**/contact?service=product-merchandising');
+  test('Contact: Merchandising demo preset selected', (await page.inputValue('#cf-service')) === 'product-merchandising');
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const projHref = await page.getAttribute('main a:has-text("Discuss a software project")', 'href');
+  const footerCta = await page.getAttribute('footer a:has-text("Book a consultation")', 'href');
+  test('CTAs: Discuss a software project and footer consultation links', projHref === '/contact?service=custom-software-development' && footerCta === '/contact?service=consultation', { projHref, footerCta });
+  await page.goto(BASE + '/contact?service=custom-software-development', { waitUntil: 'networkidle' });
+  test('Contact: software project preset selected', (await page.inputValue('#cf-service')) === 'custom-software-development');
+  await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'networkidle' });
+  test('CTAs: not-found page offers Contact PriFab', (await page.locator('main a[href="/contact"]:has-text("Contact PriFab")').count()) === 1);
+  await ctx.close();
+}
+{
+  // Prerendered HTML for "/" and the SPA shell for other routes (raw server responses).
+  const get = (p) => fetch(BASE + p, { headers: { Accept: 'text/html' } }).then((r) => r.text());
+  const home = await get('/');
+  const rootHome = home.match(/<div id="root">([\s\S]*?)<\/div>\s*<\/body>/)?.[1] || home.split('<div id="root">')[1] || '';
+  const titleTags = (home.match(/<title[\s>]/g) || []).length;
+  const descTags = (home.match(/<meta[^>]+name="description"/g) || []).length;
+  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /Custom software and digital solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
+  const shellRoutes = ['/services', '/products', '/contact'];
+  const shells = await Promise.all(shellRoutes.map(get));
+  test('Prerender: other routes are served the empty SPA shell', shells.every((h) => /<div id="root"><\/div>/.test(h) && !/<h1[\s>]/.test(h)), shellRoutes);
+}
+{
+  // Mobile: accordion sections expand and their links navigate.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.click('button[aria-controls=mobile-menu]');
+  const toggle = page.locator('#mobile-menu button[aria-controls=m-services]');
+  const collapsed = (await toggle.getAttribute('aria-expanded')) === 'false' && (await page.locator('#m-services').count()) === 0;
+  await toggle.click();
+  const expanded = (await toggle.getAttribute('aria-expanded')) === 'true' && (await page.locator('#m-services').isVisible());
+  await page.click('#m-services a[href="/services/mobile-app-development"]');
+  await page.waitForTimeout(300);
+  test('Mobile: accordion expands a section and its links navigate', collapsed && expanded && page.url().endsWith('/services/mobile-app-development') && (await page.locator('#mobile-menu').count()) === 0, { collapsed, expanded, url: page.url() });
+  const logo = await page.getAttribute('header [data-brand-logo]', 'data-brand-logo');
+  test('Mobile: brand slot present', ['asset', 'wordmark'].includes(logo || ''), logo);
+  await ctx.close();
+}
 await browser.close();
 
 // Summary -----------------------------------------------------------------

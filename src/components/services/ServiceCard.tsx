@@ -3,7 +3,11 @@ import { ArrowRight } from 'lucide-react';
 import ButtonLink from '../ui/ButtonLink';
 import { childServices, type Service } from '../../data/services';
 
-/** Principal service card for the Services page: purpose, deliverables, technologies, CTA. */
+/**
+ * Principal service card for the Services page. Kept short for scanning (V3.2):
+ * one-sentence purpose, up to three deliverables, up to four technologies, and
+ * the same two actions on every card. Full detail lives on the service page.
+ */
 export default function ServiceCard({ service }: { service: Service }) {
   const children = childServices(service.slug);
   return (
@@ -19,7 +23,7 @@ export default function ServiceCard({ service }: { service: Service }) {
         <div className="mt-5">
           <h4 className="text-sm font-semibold text-ink-900">Typical deliverables</h4>
           <ul className="mt-2 space-y-1.5 text-[0.95rem] text-ink-700">
-            {service.deliverables.map((d) => (
+            {service.deliverables.slice(0, 3).map((d) => (
               <li key={d} className="flex gap-2.5">
                 <span aria-hidden="true" className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-brand-600" />
                 {d}
@@ -45,7 +49,7 @@ export default function ServiceCard({ service }: { service: Service }) {
 
       {service.technologies.length > 0 && (
         <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={`Technologies for ${service.shortName}`}>
-          {service.technologies.slice(0, 6).map((t) => (
+          {service.technologies.slice(0, 4).map((t) => (
             <li key={t} className="chip">
               {t}
             </li>
@@ -55,7 +59,7 @@ export default function ServiceCard({ service }: { service: Service }) {
 
       <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} variant="secondary" track={`services-${service.slug}`}>
-          {service.cta ?? 'Discuss your project'}
+          Discuss this service
         </ButtonLink>
         <Link to={service.href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
           Service details <span className="sr-only">for {service.name}</span>

@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Linkedin } from 'lucide-react';
-import { CONTACT, OFFICES, SOCIAL } from '../lib/site';
+import BrandLogo from './brand/BrandLogo';
+import { CONTACT, CTAS, OFFICES, SOCIAL } from '../lib/site';
 
 const columns = [
   {
     title: 'Services',
     links: [
-      { label: 'Custom software', href: '/services/custom-software-development' },
-      { label: 'Enterprise applications', href: '/services/enterprise-application-development' },
-      { label: 'Web and mobile apps', href: '/services/web-application-development' },
-      { label: 'AI and data', href: '/services/ai-and-machine-learning' },
+      { label: 'Custom software development', href: '/services/custom-software-development' },
+      { label: 'Web application development', href: '/services/web-application-development' },
+      { label: 'Mobile app development', href: '/services/mobile-app-development' },
+      { label: 'Enterprise software', href: '/services/enterprise-application-development' },
+      { label: 'AI and data solutions', href: '/services/ai-and-machine-learning' },
       { label: 'Engineering support', href: '/staff-augmentation' },
       { label: 'All services', href: '/services' },
     ],
@@ -17,10 +19,11 @@ const columns = [
   {
     title: 'Solutions and products',
     links: [
+      { label: 'Sales and distribution', href: '/solutions#sales-distribution' },
+      { label: 'Business process automation', href: '/solutions#business-automation' },
       { label: 'All solutions', href: '/solutions' },
       { label: 'VanSales', href: '/products#vansales' },
       { label: 'Merchandising Solution', href: '/products#merchandising' },
-      { label: 'HRMS', href: '/products#hrms' },
       { label: 'All products', href: '/products' },
       { label: 'Industries', href: '/industries' },
     ],
@@ -29,8 +32,9 @@ const columns = [
     title: 'Company',
     links: [
       { label: 'About us', href: '/about' },
+      { label: 'How we deliver', href: '/#approach' },
       { label: 'Case studies', href: '/case-studies' },
-      { label: 'Technologies', href: '/technologies' },
+      { label: 'Technology expertise', href: '/technologies' },
       { label: 'Insights', href: '/blog' },
       { label: 'Careers', href: '/careers' },
       { label: 'Contact', href: '/contact' },
@@ -45,8 +49,8 @@ const Footer = () => {
     <footer className="border-t border-line-dark bg-ink-900 text-ink-300">
       <div className="shell grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-4">
-          <Link to="/" className="inline-block rounded bg-white px-3 py-2" aria-label="PriFab IT Solutions home">
-            <img src="/prifab-logo.png" srcSet="/prifab-logo.png 1x, /prifab-logo@2x.png 2x" alt="PriFab IT Solutions" width={130} height={36} className="h-8 w-auto" loading="lazy" />
+          <Link to="/" className="inline-block" aria-label="PriFab IT Solutions home">
+            <BrandLogo tone="dark" size="footer" />
           </Link>
           <p className="mt-6 max-w-sm leading-relaxed">
             PriFab IT Solutions builds custom and enterprise software, digital products and its own business applications, with flexible engineering support. Based in India, working with international clients.
@@ -82,6 +86,11 @@ const Footer = () => {
             <Linkedin aria-hidden="true" className="h-4 w-4" />
             PriFab on LinkedIn
           </a>
+          <div className="mt-8">
+            <Link to={CTAS.consultation.href} className="btn-brand !py-2.5">
+              {CTAS.consultation.label}
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8 lg:pl-8">
@@ -104,7 +113,8 @@ const Footer = () => {
 
       <div className="border-t border-line-dark">
         <div className="shell flex flex-col gap-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} PriFab IT Solutions. All rights reserved.</p>
+          {/* The year can differ between the build-time HTML and the visitor's clock. */}
+          <p suppressHydrationWarning>© {year} PriFab IT Solutions. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
               <Link to="/privacy-policy" className="hover:text-white">

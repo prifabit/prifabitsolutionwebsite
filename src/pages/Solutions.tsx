@@ -7,7 +7,7 @@ import CtaBand from '../components/ui/CtaBand';
 import SolutionIcon from '../components/solutions/SolutionIcon';
 import { SOLUTIONS, type Solution } from '../data/solutions';
 import { getService } from '../data/services';
-import { getProduct } from '../data/products';
+import { demoLabel, getProduct } from '../data/products';
 
 const FEATURED_ID = 'sales-distribution';
 
@@ -120,7 +120,7 @@ function FeaturedArea({ s }: { s: Solution }) {
               </ul>
               <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-7">
                 <ButtonLink to={`/contact?service=${p.enquiry}`} track={`solution-${p.id}`} className="whitespace-normal text-left">
-                  {`Request a ${p.name} demo`}
+                  {demoLabel(p)}
                 </ButtonLink>
                 <ButtonLink to={`/products#${p.id}`} variant="arrow">
                   Product details
@@ -255,6 +255,9 @@ export default function Solutions() {
                   </div>
                   <h3 className="mt-5 font-semibold leading-snug text-ink-900">{s.name}</h3>
                   <p className={`mt-2 leading-relaxed text-ink-600 ${isFeatured ? 'max-w-xl' : 'text-sm'}`}>{isFeatured ? s.problem : s.headline}</p>
+                  {!isFeatured && s.products && (
+                    <p className="mt-3 text-xs font-medium text-brand-700">With PriFab {s.products.map((id) => getProduct(id)?.name).filter(Boolean).join(' and ')}</p>
+                  )}
                   <a href={`#${s.id}`} className="link-arrow mt-auto self-start pt-5 text-sm">
                     How we help<span className="sr-only"> with {s.name.toLowerCase()}</span>
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -276,7 +279,7 @@ export default function Solutions() {
         location="solutions"
         title="Not sure which area fits?"
         body="Tell us what is slowing your team down or what you want to launch. We will suggest whether a PriFab product, a custom build or a mix of both makes sense."
-        primary={{ label: 'Start a conversation', to: '/contact' }}
+        primary={{ label: 'Book a consultation', to: '/contact?service=consultation' }}
         secondary={{ label: 'Browse services', to: '/services' }}
       />
     </>

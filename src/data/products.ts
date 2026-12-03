@@ -15,8 +15,10 @@ export interface Product {
   audience: string;
   features: string[];
   value: string[];
-  /** Contact form preset used by "Request a demo". */
+  /** Contact form preset used by the demo CTA. */
   enquiry: string;
+  /** Demo CTA label (standard wording, V3.2). Defaults to "Request a {name} demo". */
+  demoLabel?: string;
   lead?: boolean;
   /** Lead products only: the full showcase on /products. */
   showcase?: {
@@ -51,6 +53,7 @@ export const PRODUCTS: Product[] = [
       'Managers see sales performance without waiting for manual reports',
     ],
     enquiry: 'product-vansales',
+    demoLabel: 'Request a VanSales demo',
     lead: true,
     showcase: {
       problem:
@@ -84,6 +87,7 @@ export const PRODUCTS: Product[] = [
       'Compliance and performance visible across locations',
     ],
     enquiry: 'product-merchandising',
+    demoLabel: 'Request a Merchandising demo',
     lead: true,
     showcase: {
       problem:
@@ -146,3 +150,4 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
+export const demoLabel = (p: Product) => p.demoLabel ?? `Request a ${p.name} demo`;

@@ -90,6 +90,7 @@ Once steps 1 and 2 are complete:
 Once the deployment completes and DNS has propagated, verify that your site is fully operational:
 
 - [ ] **Routing Check:** Navigate to `https://yourdomain.com/blog` or another sub-route, and **refresh the browser**. Thanks to our new `.htaccess` configuration, the page should load perfectly without a `404 Not Found` error.
+- [ ] **Prerender check (V3.2):** the homepage is prerendered into `index.html`, and every other route is served `app.html` by the `.htaccess` rules. View the page source of `/` (it should contain the homepage text) and of `/services` (it should contain an empty `<div id="root"></div>`). If you upload `dist/` by hand, include `app.html` and `.htaccess`.
 - [ ] **SSL (HTTPS) Check:** Verify that a padlock icon is displayed next to your domain. Hostinger automatically issues free Let's Encrypt SSL certificates. If it is not active, go to **Security** → **SSL** in hPanel to install it.
 - [ ] **Database Connection Check:** Verify that you can view your blog posts and submit contact/lead forms. Because Supabase is decoupled from the frontend hosting, this will work seamlessly using your client-side `import.meta.env` keys.
 - [ ] **Admin Login:** Go to `/admin` (or your admin dashboard url) and verify you can successfully authenticate and manage posts.

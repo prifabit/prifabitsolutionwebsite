@@ -66,7 +66,7 @@ export default function Technologies() {
         title="Need a specific skill set?"
         body="Tell us the stack and seniority you need. We will tell you honestly whether we can staff it well."
         primary={{ label: 'Ask about a skill set', to: '/contact?service=staff-augmentation' }}
-        secondary={{ label: 'Start a software project', to: '/contact?service=custom-software-development' }}
+        secondary={{ label: 'Discuss a software project', to: '/contact?service=custom-software-development' }}
       />
     </>
   );

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import ButtonLink from '../ui/ButtonLink';
-import type { Product } from '../../data/products';
+import { demoLabel, type Product } from '../../data/products';
 
 /**
  * Full showcase for a lead product: positioning, an illustrative interface,
@@ -12,7 +12,7 @@ import type { Product } from '../../data/products';
 export default function ProductShowcase({ product: p, preview, shaded = false }: { product: Product; preview: ReactNode; shaded?: boolean }) {
   const sc = p.showcase;
   if (!sc) return null;
-  const demo = `Request a ${p.name} demo`;
+  const demo = demoLabel(p);
   const demoTo = `/contact?service=${p.enquiry}`;
 
   return (

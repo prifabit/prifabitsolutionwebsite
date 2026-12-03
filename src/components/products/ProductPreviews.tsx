@@ -180,3 +180,71 @@ export function MerchandisingPreview() {
     </div>
   );
 }
+
+/**
+ * Products page hero: the product family at a glance. Schematic, labelled
+ * illustrative, generic labels only. Product names are repeated as text in
+ * the page, so the drawing itself is hidden from assistive technology.
+ */
+export function ProductFamilyVisual() {
+  return (
+    <figure>
+      <div aria-hidden="true" className="rounded border border-line bg-white p-5 shadow-panel sm:p-6">
+        <div className="grid grid-cols-2 gap-4">
+          {/* VanSales: route on a phone */}
+          <div className="flex flex-col rounded border border-line bg-paper p-3 sm:p-4">
+            <div className="mx-auto w-[78%] overflow-hidden rounded-[10px] border-4 border-ink-900 bg-white">
+              <div className="bg-ink-900 px-2 pb-1 text-[8px] font-medium text-white">Today&apos;s route</div>
+              {['Visited', 'Visited', 'Next', ''].map((st, i) => (
+                <div key={i} className={`flex items-center gap-1.5 border-b border-line px-2 py-1.5 last:border-0 ${st === 'Next' ? 'bg-brand-50' : ''}`}>
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${st === 'Visited' ? 'bg-leaf-500' : st === 'Next' ? 'bg-brand-600' : 'ring-1 ring-line'}`} />
+                  {bar(st === 'Next' ? '70%' : '55%')}
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-sm font-semibold text-ink-900">VanSales</p>
+            <p className="text-xs leading-snug text-ink-500">Field and van sales</p>
+          </div>
+          {/* Merchandising: planogram check */}
+          <div className="flex flex-col rounded border border-line bg-paper p-3 sm:p-4">
+            <div className="rounded-sm border border-line bg-white p-1.5">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="grid grid-cols-4 gap-1 border-b-2 border-ink-300 py-1 last:border-b-0">
+                  {[0, 1, 2, 3].map((c) => (
+                    <span
+                      key={c}
+                      className={`h-3.5 rounded-[2px] sm:h-4 ${row === 2 && c === 1 ? 'bg-paper ring-1 ring-inset ring-ink-300' : ['bg-brand-500', 'bg-leaf-500', 'bg-ink-700'][row]}`}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 space-y-1">
+              <span className="flex items-center gap-1.5 text-[9px] text-ink-700">
+                <span className="flex h-2.5 w-2.5 items-center justify-center rounded-full bg-leaf-500 text-white">
+                  <Check className="h-2 w-2" strokeWidth={3} />
+                </span>
+                Planogram check
+              </span>
+              <span className="flex items-center gap-1.5 text-[9px] text-ink-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-ink-900" />
+                Task created
+              </span>
+            </div>
+            <p className="mt-3 text-sm font-semibold text-ink-900">Merchandising Solution</p>
+            <p className="text-xs leading-snug text-ink-500">Retail execution</p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-4">
+          <span className="mr-1 text-xs text-ink-500">Also</span>
+          {['HRMS', 'CRM', 'Billing Software', 'Admission and Fees Management'].map((n) => (
+            <span key={n} className="rounded-sm border border-line px-2 py-0.5 text-xs text-ink-700">
+              {n}
+            </span>
+          ))}
+        </div>
+      </div>
+      <figcaption className="mt-3 text-xs text-ink-500">Illustrative overview, not product screenshots.</figcaption>
+    </figure>
+  );
+}

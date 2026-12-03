@@ -7,12 +7,14 @@
  *   CHROME_PATH=/path/to/chrome npm run visual-review
  *
  * Writes PNGs to screenshots/visual-review/ (override with VR_OUT):
- *   - Home, Services, Solutions, Products, About, Industries, Contact,
- *     full page at 1440px and 390px wide
- *   - Hero slides 1-4 at 1440px and 390px
- *   - Mobile navigation open at 390px
+ *   - Home, Services, Solutions, Products, About, Industries, Case studies,
+ *     Contact, full page at 1440px (desktop), 768px (tablet) and 390px (mobile)
+ *   - Hero slides 1-4 at each width
+ *   - Desktop menus open (Services mega-menu, Solutions, Products, Company)
+ *     at 1440px
+ *   - Mobile navigation open, and with the Services section expanded, at 390px
  *   - VanSales and Merchandising showcases, and the Solutions sales and
- *     distribution section, at 1440px and 390px
+ *     distribution section, at each width
  * Supabase requests are intercepted. Reduced motion is on so autoplay and
  * transitions do not change what is captured.
  */
@@ -30,9 +32,10 @@ const PAGES = [
   ['products', '/products'],
   ['about', '/about'],
   ['industries', '/industries'],
+  ['case-studies', '/case-studies'],
   ['contact', '/contact'],
 ];
-const WIDTHS = [1440, 390];
+const WIDTHS = [1440, 768, 390];
 
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROME_PATH) launch.executablePath = process.env.CHROME_PATH;
@@ -97,12 +100,24 @@ for (const width of WIDTHS) {
   await settle(page);
   await shotEl(page, '#sales-distribution', `solutions-sales-distribution-${width}`);
 
+  if (width >= 1024) {
+    for (const key of ['services', 'solutions', 'products', 'company']) {
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+      await settle(page);
+      await page.click(`header button[aria-controls="${key}-menu"]`);
+      await page.waitForSelector(`#${key}-menu`);
+      await shot(page, `nav-${key}-open-${width}`);
+    }
+  }
   if (width < 768) {
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
     await settle(page);
     await page.click('button[aria-controls="mobile-menu"]');
     await page.waitForSelector('#mobile-menu');
     await shot(page, `mobile-nav-open-${width}`);
+    await page.click('#mobile-menu button[aria-controls="m-services"]');
+    await page.waitForSelector('#m-services');
+    await shot(page, `mobile-nav-services-${width}`);
   }
   await ctx.close();
 }
