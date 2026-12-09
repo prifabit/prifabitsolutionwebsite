@@ -3,11 +3,10 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
-import { MerchandisingPreview, ProductFamilyVisual, VanSalesPreview } from '../components/products/ProductPreviews';
+import { MerchandisingPreview, ProductFamilyVisual } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
 
 const PREVIEWS: Record<string, JSX.Element> = {
-  vansales: <VanSalesPreview />,
   merchandising: <MerchandisingPreview />,
 };
 

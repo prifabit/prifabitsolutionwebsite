@@ -1,104 +1,18 @@
-import { Check, MapPin, Wifi } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 /*
- * Illustrative interface previews for the two lead products. PriFab has not
- * supplied approved product screenshots, so these are schematic mock-ups drawn
+ * Illustrative interface preview for the Merchandising Solution. PriFab has not
+ * yet supplied approved screenshots for it, so it is a schematic mock-up drawn
  * with layout primitives. They show only capabilities listed for each product
  * (src/data/products.ts), use generic labels (Stop 1, Item A, Store A), and
  * contain no customer names or figures. The wrapper in ProductShowcase labels
  * them "Illustrative interface" and hides them from assistive technology.
- * Replace with approved screenshots when PriFab provides them (register D7).
+ * VanSales now uses real screenshots (register D10). Replace this one when
+ * PriFab provides approved Merchandising screenshots (register D7).
  */
 
 const bar = (w: string, tone = 'bg-line') => <span className={`block h-1.5 rounded-sm ${tone}`} style={{ width: w }} />;
 const H = 'h-[300px] sm:h-[340px]';
-
-export function VanSalesPreview() {
-  const stops = [
-    { label: 'Stop 1', state: 'Visited' },
-    { label: 'Stop 2', state: 'Visited' },
-    { label: 'Stop 3', state: 'Next' },
-    { label: 'Stop 4', state: '' },
-    { label: 'Stop 5', state: '' },
-  ];
-  return (
-    <div className={`relative ${H}`}>
-      {/* Mobile app: today's route */}
-      <div className="absolute inset-y-0 left-0 w-[52%] overflow-hidden rounded-[14px] border-[5px] border-ink-900 bg-white sm:w-[40%]">
-        <div className="flex items-center justify-between bg-ink-900 px-3 pb-2 pt-1.5 text-[10px] font-medium text-white">
-          <span>Today&apos;s route</span>
-          <MapPin className="h-3 w-3" />
-        </div>
-        <ul className="divide-y divide-line">
-          {stops.map((s) => (
-            <li key={s.label} className={`flex items-center gap-2 px-3 py-2.5 ${s.state === 'Next' ? 'bg-brand-50' : ''}`}>
-              <span
-                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                  s.state === 'Visited' ? 'bg-leaf-500 text-white' : s.state === 'Next' ? 'bg-brand-600 text-white' : 'ring-1 ring-line'
-                }`}
-              >
-                {s.state === 'Visited' && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
-              </span>
-              <span className="flex-1">
-                <span className="block text-[10px] font-semibold text-ink-900">{s.label}</span>
-                {bar(s.state === 'Next' ? '70%' : '55%')}
-              </span>
-              {s.state && <span className="text-[9px] text-ink-500">{s.state}</span>}
-            </li>
-          ))}
-        </ul>
-        <div className="absolute inset-x-0 bottom-0 space-y-2 border-t border-line bg-white p-3">
-          <div className="flex gap-2">
-            <span className="flex-1 rounded-sm bg-ink-900 py-1.5 text-center text-[9px] font-medium text-white">New sale</span>
-            <span className="flex-1 rounded-sm border border-line py-1.5 text-center text-[9px] font-medium text-ink-800">Payment</span>
-          </div>
-          <span className="flex items-center justify-center gap-1 text-[9px] text-ink-500">
-            <Wifi className="h-2.5 w-2.5" /> Offline: syncs when connected
-          </span>
-        </div>
-      </div>
-
-      {/* Route map with geofence */}
-      <div className="absolute right-0 top-0 h-[48%] w-[44%] overflow-hidden rounded border border-line bg-white sm:w-[57%]">
-        <span className="absolute left-2 top-1.5 z-10 rounded-sm bg-white px-1 text-[10px] font-semibold text-ink-900">Route map</span>
-        <svg viewBox="0 0 200 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-          <path d="M0 70 H200 M60 0 V100 M140 0 V100 M0 30 H200" stroke="#E1E6E8" strokeWidth="6" fill="none" />
-          <path d="M20 82 C 50 60, 70 72, 95 50 S 150 28, 178 34" stroke="#0792AA" strokeWidth="1.6" strokeDasharray="4 3" fill="none" />
-        </svg>
-        <span className="absolute left-[8%] top-[78%] h-2.5 w-2.5 rounded-full bg-leaf-500 ring-2 ring-white" />
-        <span className="absolute left-[46%] top-[46%] h-2.5 w-2.5 rounded-full bg-leaf-500 ring-2 ring-white" />
-        <span className="absolute left-[85%] top-[30%] h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-brand-600 bg-brand-50/60" />
-        <span className="absolute left-[85%] top-[30%] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600 ring-2 ring-white" />
-        <span className="absolute bottom-2 right-2 rounded-sm bg-ink-900 px-1.5 py-0.5 text-[9px] font-medium text-white">Geofence</span>
-      </div>
-
-      {/* Van stock */}
-      <div className="absolute bottom-0 right-0 h-[48%] w-[44%] rounded border border-line bg-white p-3 sm:right-[29%] sm:w-[27%]">
-        <span className="text-[10px] font-semibold text-ink-900">Van stock</span>
-        <div className="mt-2.5 space-y-2.5">
-          {['Item A', 'Item B', 'Item C'].map((item, i) => (
-            <div key={item}>
-              <div className="flex items-center justify-between text-[9px] text-ink-600">
-                <span>{item}</span>
-                {i === 2 && <span className="rounded-sm bg-ink-900 px-1 text-[8px] font-medium text-white">Low</span>}
-              </div>
-              <span className="mt-1 block h-1.5 rounded-sm bg-paper">
-                <span className={`block h-1.5 rounded-sm ${i === 2 ? 'bg-ink-700' : 'bg-brand-500'}`} style={{ width: ['78%', '55%', '18%'][i] }} />
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Messaging bot stock query (hidden on the narrowest screens) */}
-      <div className="absolute bottom-0 right-0 hidden h-[48%] w-[27%] flex-col justify-end gap-2 rounded border border-line bg-paper p-3 sm:flex">
-        <span className="absolute left-3 top-2 text-[10px] font-semibold text-ink-900">Stock bot</span>
-        <span className="self-end rounded-sm bg-white px-2 py-1 text-[9px] text-ink-800 ring-1 ring-line">Stock of Item C?</span>
-        <span className="self-start rounded-sm bg-ink-900 px-2 py-1 text-[9px] text-white">Low on van. Alert sent.</span>
-      </div>
-    </div>
-  );
-}
 
 export function MerchandisingPreview() {
   const shelf = ['bg-brand-500', 'bg-brand-500', 'bg-leaf-500', 'bg-leaf-500', 'bg-ink-700', 'bg-ink-700', 'bg-brand-300', 'bg-brand-300', 'bg-leaf-300', 'bg-leaf-300', 'bg-ink-400', 'bg-ink-400'];

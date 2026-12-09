@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import ButtonLink from '../ui/ButtonLink';
+import ProductScreenshot from './ProductScreenshot';
 import { demoLabel, type Product } from '../../data/products';
 
 /**
- * Full showcase for a lead product: positioning, an illustrative interface,
+ * Full showcase for a lead product: positioning, a real screenshot (or an
+ * illustrative interface until PriFab supplies one), screens from the product,
  * the problem it addresses, who it is for, grouped capabilities, a usage
  * workflow, what it changes, and a demo CTA. Content comes only from
  * src/data/products.ts.
  */
-export default function ProductShowcase({ product: p, preview, shaded = false }: { product: Product; preview: ReactNode; shaded?: boolean }) {
+export default function ProductShowcase({ product: p, preview, shaded = false }: { product: Product; preview?: ReactNode; shaded?: boolean }) {
   const sc = p.showcase;
   if (!sc) return null;
   const demo = demoLabel(p);
@@ -44,12 +46,19 @@ export default function ProductShowcase({ product: p, preview, shaded = false }:
               </a>
             </div>
           </div>
-          <figure className="lg:col-span-7">
-            <div className={`rounded border border-line p-4 sm:p-6 ${shaded ? 'bg-white' : 'bg-paper'}`} aria-hidden="true">
-              {preview}
-            </div>
-            <figcaption className="mt-3 text-xs text-ink-500">Illustrative interface, not a product screenshot.</figcaption>
-          </figure>
+          {sc.hero ? (
+            <figure className="lg:col-span-7">
+              <ProductScreenshot screen={sc.hero} sizes="(min-width: 1024px) 50vw, 100vw" />
+              <figcaption className="mt-3 text-sm text-ink-500">{sc.hero.caption}</figcaption>
+            </figure>
+          ) : (
+            <figure className="lg:col-span-7">
+              <div className={`rounded border border-line p-4 sm:p-6 ${shaded ? 'bg-white' : 'bg-paper'}`} aria-hidden="true">
+                {preview}
+              </div>
+              <figcaption className="mt-3 text-xs text-ink-500">Illustrative interface, not a product screenshot.</figcaption>
+            </figure>
+          )}
         </div>
 
         {/* Problem and capabilities */}
@@ -74,6 +83,36 @@ export default function ProductShowcase({ product: p, preview, shaded = false }:
             ))}
           </div>
         </div>
+
+        {/* Screens from the product */}
+        {sc.screens && sc.screens.length > 0 && (
+          <div className="mt-14">
+            <h3 className="font-display text-display-sm">Screens from {p.name}</h3>
+            <p className="mt-2 text-ink-600">The back office on the web and the field app on a phone. All screenshots use demo data.</p>
+            <div className="mt-6 space-y-10">
+              <div className="grid gap-8 md:grid-cols-2">
+                {sc.screens
+                  .filter((s) => s.device !== 'mobile')
+                  .map((s) => (
+                    <figure key={s.src}>
+                      <ProductScreenshot screen={s} sizes="(min-width: 768px) 50vw, 100vw" />
+                      <figcaption className="mt-2 text-sm text-ink-500">{s.caption}</figcaption>
+                    </figure>
+                  ))}
+              </div>
+              <div className="grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+                {sc.screens
+                  .filter((s) => s.device === 'mobile')
+                  .map((s) => (
+                    <figure key={s.src}>
+                      <ProductScreenshot screen={s} sizes="(min-width: 768px) 240px, (min-width: 640px) 30vw, 45vw" className="rounded-lg" />
+                      <figcaption className="mt-2 text-sm text-ink-500">{s.caption}</figcaption>
+                    </figure>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Workflow */}
         <div id={`${p.id}-workflow`} className="mt-14 scroll-mt-24">
