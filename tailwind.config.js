@@ -24,6 +24,9 @@ export default {
           400: '#7A8D94',
           300: '#A9B6BB',
         },
+        // Page background: a soft neutral off-white, so long pages are not
+        // uninterrupted pure white. White is kept for content surfaces.
+        canvas: '#F9FAFA',
         paper: {
           DEFAULT: '#F4F6F7',
           dark: '#E9EDEF',
@@ -59,7 +62,7 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {
-        'display-xl': ['clamp(2.25rem, 2.4vw + 1.25rem, 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.022em', fontWeight: '600' }],
+        'display-xl': ['clamp(2rem, 1.6vw + 1.4rem, 3rem)', { lineHeight: '1.08', letterSpacing: '-0.022em', fontWeight: '600' }],
         'display-lg': ['clamp(2rem, 1.8vw + 1.25rem, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '600' }],
         'display-md': ['clamp(1.625rem, 1.1vw + 1.125rem, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.016em', fontWeight: '600' }],
         'display-sm': ['clamp(1.25rem, 0.5vw + 1rem, 1.5rem)', { lineHeight: '1.25', letterSpacing: '-0.01em', fontWeight: '600' }],

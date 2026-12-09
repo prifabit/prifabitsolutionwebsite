@@ -39,21 +39,6 @@ export const CASE_FILTERS: { key: CaseFilter | 'all'; label: string }[] = [
   { key: 'ai-data', label: 'AI and Data' },
 ];
 
-export type CaseVisualKind =
-  | 'property-app'
-  | 'rental-app'
-  | 'streaming'
-  | 'food-ordering'
-  | 'dining-membership'
-  | 'healthcare-app'
-  | 'live-tracking'
-  | 'fashion-app'
-  | 'analytics-dashboard'
-  | 'shopping-agent'
-  | 'web-storefront'
-  | 'trade-dashboard'
-  | 'insurance-api';
-
 /**
  * How the work reached PriFab, in public-safe terms.
  * - 'direct': PriFab contracted directly with the named client (none confirmed yet).
@@ -101,7 +86,6 @@ export interface CaseStudy {
   businessValue: string[];
   metric?: { value: string; label: string };
   statusNote?: string;
-  visual: CaseVisualKind;
   featured?: boolean;
   source: 'Portfolio A' | 'Portfolio B';
 }
@@ -166,7 +150,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'A maintainable front-end foundation for future work.',
     ],
     metric: { value: '40s → 5s', label: 'Dashboard load time' },
-    visual: 'analytics-dashboard',
     featured: true,
     source: 'Portfolio B',
   },
@@ -239,7 +222,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Less reliance on manual processes and support teams.',
       'A scalable base for future digital real estate services.',
     ],
-    visual: 'property-app',
     featured: true,
     source: 'Portfolio A',
   },
@@ -296,7 +278,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Greater conversion potential through automated purchases.',
       'A foundation for further AI-driven commerce features.',
     ],
-    visual: 'shopping-agent',
     featured: true,
     source: 'Portfolio B',
   },
@@ -354,7 +335,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Faster claim processing and payouts.',
       'A backend foundation for future insurance products.',
     ],
-    visual: 'insurance-api',
     featured: true,
     source: 'Portfolio B',
   },
@@ -412,7 +392,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Intelligent purchasing workflows with greater conversion potential.',
       'Lower future development effort thanks to a modular UI.',
     ],
-    visual: 'web-storefront',
     source: 'Portfolio B',
   },
   // ------------------------------------------------------------------ B4
@@ -469,7 +448,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     statusNote:
       'This project was discontinued by the client after a change in priorities. It is included to show the engineering work, not as a launched production product.',
-    visual: 'trade-dashboard',
     source: 'Portfolio B',
   },
   // ------------------------------------------------------------------ A8
@@ -509,7 +487,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['React Native', 'TypeScript', 'Redux Toolkit', 'GraphQL', 'REST APIs', 'AWS S3', 'AWS EC2', 'GitHub Actions'],
     results: ['Improved app performance.', 'A system that scales with demand.', 'A smoother shopping experience.'],
     businessValue: ['Support for conversion and engagement goals.', 'Enterprise-level scalability.'],
-    visual: 'fashion-app',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A2
@@ -550,7 +527,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     results: ['30% faster load time.', 'Better overall performance.', 'Simpler workflows for owners, tenants and brokers.'],
     businessValue: ['Rental operations automated.', 'More transparency between parties.', 'A platform that can scale.'],
     metric: { value: '30%', label: 'Faster load time' },
-    visual: 'rental-app',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A6
@@ -585,7 +561,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['React Native', 'Node.js', 'GraphQL', 'Redux Toolkit', 'FastAPI', 'CI/CD'],
     results: ['Faster appointment booking.', 'Real-time synchronisation between dashboard and mobile.', 'Improved efficiency for staff.'],
     businessValue: ['Better patient management.', 'Less manual work.', 'A system that can scale.'],
-    visual: 'healthcare-app',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A3
@@ -621,7 +596,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['Java', 'Kotlin', 'Android SDK', 'MVVM', 'Firebase', 'ExoPlayer', 'Azure DevOps'],
     results: ['Reduced buffering.', 'Better stability.', 'Higher engagement reported.'],
     businessValue: ['A scalable OTT app.', 'Support for viewer retention.', 'A reliable system.'],
-    visual: 'streaming',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A4
@@ -657,7 +631,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['React Native', 'Redux Toolkit', 'REST APIs', 'Google Maps', 'Push notifications'],
     results: ['Faster load.', 'Smooth user experience.', 'Reliable tracking.'],
     businessValue: ['A better customer experience.', 'Support for conversion goals.', 'A scalable solution.'],
-    visual: 'food-ordering',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A5
@@ -695,7 +668,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['React Native CLI', 'JavaScript', 'Redux', 'GraphQL', 'REST APIs', 'PostgreSQL', 'Swift'],
     results: ['A stable application.', 'Improved engagement reported.', 'Smooth performance.'],
     businessValue: ['Support for member retention.', 'More visibility for partner restaurants.', 'A scalable platform.'],
-    visual: 'dining-membership',
     source: 'Portfolio A',
   },
   // ------------------------------------------------------------------ A7
@@ -726,7 +698,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     stack: ['React Native (Expo)', 'Redux Toolkit', 'Node.js', 'WebSockets', 'Google Maps API'],
     results: ['Real-time tracking in place.', 'Better user experience.', 'Improved delivery efficiency reported.'],
     businessValue: ['Higher customer satisfaction.', 'More transparency.', 'Tracking that scales.'],
-    visual: 'live-tracking',
     source: 'Portfolio A',
   },
 ];
@@ -751,4 +722,4 @@ export function getCaseStudiesBySlugs(slugs: string[]) {
 export const FEATURED_CASE_STUDIES = CASE_STUDIES.filter((c) => c.featured);
 
 export const ATTRIBUTION_NOTE =
-  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved, and the visuals are illustrative rather than screenshots of client systems.';
+  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved, and no screenshots of client systems are shown.';

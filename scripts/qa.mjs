@@ -910,6 +910,13 @@ if (ONLY_CONSENT) {
   await page.waitForTimeout(200);
   const fin = await page.locator('main article').count();
   test('Case studies: 13 listed, filter narrows and updates URL', all === 13 && fin === 2 && page.url().includes('industry=financial-services'), { all, fin });
+  // Art direction (December 2026): no drawn stand-ins for client systems or products.
+  const drawn = {};
+  for (const r of ['/', '/case-studies', '/case-studies/enterprise-analytics-performance', '/staff-augmentation', '/services/web-application-development']) {
+    await page.goto(BASE + r, { waitUntil: 'networkidle' });
+    drawn[r] = await page.locator('main :text-matches("Illustrative", "i")').count();
+  }
+  test('Art direction: no "Illustrative" mock-ups on home, case study and service pages', Object.values(drawn).every((n) => n === 0), drawn);
 
   await page.goto(BASE + '/case-studies/trade-management-dashboard', { waitUntil: 'networkidle' });
   test('Case study: discontinued status shown on pension fund dashboard', (await page.locator('text=discontinued by the client').count()) > 0);
@@ -1030,14 +1037,15 @@ if (ONLY_CONSENT) {
       const a = document.getElementById(id);
       return {
         id,
-        illustrative: /Illustrative interface/.test(a?.querySelector('figcaption')?.textContent || ''),
-        previewHidden: a?.querySelector('figure > [aria-hidden="true"]') !== null,
+        // No drawn stand-in for a product interface (art direction, December 2026).
+        noMockup: !a?.querySelector('figure') && !/Illustrative/i.test(a?.textContent || ''),
+        problem: /The problem it addresses/.test(a?.textContent || ''),
         workflowSteps: a?.querySelectorAll(`#${id}-workflow ol > li`).length || 0,
         demo: [...(a?.querySelectorAll('a[href^="/contact?service=product-"]') || [])].some((l) => /demo/i.test(l.textContent || '')),
       };
     }),
   );
-  test('Products: lead showcases have labelled illustrative preview, workflow and demo CTA', showcase.every((x) => x.illustrative && x.previewHidden && x.workflowSteps >= 4 && x.demo), showcase);
+  test('Products: lead showcases are typographic (no drawn interface), with problem, workflow and demo CTA', showcase.every((x) => x.noMockup && x.problem && x.workflowSteps >= 4 && x.demo), showcase);
   test('Products: VanSales demo CTA wording', (await page.locator('#vansales a:has-text("Request a VanSales demo")').count()) >= 1);
   await page.goto(BASE + '/solutions', { waitUntil: 'networkidle' });
   const solutionIds = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
@@ -1311,7 +1319,7 @@ if (ONLY_CONSENT) {
   const merchHref = await page.getAttribute('main a:has-text("Request a Merchandising demo")', 'href');
   const vsHref = await page.getAttribute('main a:has-text("Request a VanSales demo")', 'href');
   test('CTAs: product demo labels and destinations', vsHref === '/contact?service=product-vansales' && merchHref === '/contact?service=product-merchandising', { vsHref, merchHref });
-  test('Products: hero product-family visual is labelled illustrative and hidden from assistive tech', (await page.locator('main figure figcaption:has-text("not product screenshots")').count()) === 1 && (await page.locator('main figure > div[aria-hidden="true"]').count()) >= 1);
+  test('Products: no drawn product visuals or "Illustrative" placeholders on the page', (await page.locator('main figure').count()) === 0 && (await page.locator('main :text-matches("Illustrative", "i")').count()) === 0);
   await page.click('main a:has-text("Request a Merchandising demo")');
   await page.waitForURL('**/contact?service=product-merchandising');
   test('Contact: Merchandising demo preset selected', (await page.inputValue('#cf-service')) === 'product-merchandising');
