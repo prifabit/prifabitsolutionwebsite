@@ -1046,6 +1046,15 @@ if (ONLY_CONSENT) {
   const vsImgs = await page.$$eval('#vansales figure img', (imgs) => imgs.map((i) => i.currentSrc || i.src));
   const vsStatus = await Promise.all(vsImgs.map((u) => page.request.get(u).then((r) => r.status())));
   test('Products: VanSales screenshot files load', vsStatus.length === 6 && vsStatus.every((st) => st === 200), vsStatus);
+  const ap = await page.evaluate(() => {
+    const a = document.getElementById('asset-platform');
+    const imgs = [...(a?.querySelectorAll('figure img') || [])];
+    return { present: !!a, count: imgs.length, ok: imgs.every((i) => (i.getAttribute('alt') || '').length > 20 && i.getAttribute('width') && i.getAttribute('height')), demoData: /Demo data/i.test(a?.querySelector('figcaption')?.textContent || ''), steps: a?.querySelectorAll('#asset-platform-workflow ol > li').length || 0, srcs: imgs.map((i) => i.currentSrc || i.src) };
+  });
+  const apStatus = await Promise.all(ap.srcs.map((u) => page.request.get(u).then((r) => r.status())));
+  test('Products: Asset Management Platform showcase with 4 real screenshots that load (register D11)', ap.present && ap.count === 4 && ap.ok && ap.demoData && ap.steps === 5 && apStatus.every((st) => st === 200), { ...ap, apStatus });
+  const apText = (await page.locator('#asset-platform').textContent()) || '';
+  test('Products: Asset Management Platform claims no AI, notifications or ERP (register D11)', !/\bAI\b|artificial intelligence|machine learning|notification|ERP|SAP/i.test(apText));
   const vsText = (await page.locator('#vansales').textContent()) || '';
   test('Products: VanSales claims no messaging bot or payment processing (register D10)', !/messaging bot|payment processing/i.test(vsText));
   test('Products: VanSales demo CTA wording', (await page.locator('#vansales a:has-text("Request a VanSales demo")').count()) >= 1);

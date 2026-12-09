@@ -26,6 +26,7 @@ const columns = [
       { label: 'All solutions', href: '/solutions' },
       { label: 'VanSales', href: '/products#vansales' },
       { label: 'Merchandising Solution', href: '/products#merchandising' },
+      { label: 'Asset Management Platform', href: '/products#asset-platform' },
       { label: 'All products', href: '/products' },
       { label: 'Industries', href: '/industries' },
     ],

@@ -151,7 +151,7 @@ export function ProductFamilyVisual() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-4">
           <span className="mr-1 text-xs text-ink-500">Also</span>
-          {['HRMS', 'CRM', 'Billing Software', 'Admission and Fees Management'].map((n) => (
+          {['Asset Management Platform', 'HRMS', 'CRM', 'Billing Software', 'Admission and Fees Management'].map((n) => (
             <span key={n} className="rounded-sm border border-line px-2 py-0.5 text-xs text-ink-700">
               {n}
             </span>

@@ -87,10 +87,10 @@ export default function ProductShowcase({ product: p, preview, shaded = false }:
         {/* Screens from the product */}
         {sc.screens && sc.screens.length > 0 && (
           <div className="mt-14">
-            <h3 className="font-display text-display-sm">Screens from {p.name}</h3>
-            <p className="mt-2 text-ink-600">The back office on the web and the field app on a phone. All screenshots use demo data.</p>
+            <h3 className="font-display text-display-sm">{sc.screensTitle ?? `Screens from ${p.name}`}</h3>
+            {sc.screensIntro && <p className="mt-2 text-ink-600">{sc.screensIntro}</p>}
             <div className="mt-6 space-y-10">
-              <div className="grid gap-8 md:grid-cols-2">
+              <div className={`grid gap-8 md:grid-cols-2 ${sc.screens.filter((s) => s.device !== 'mobile').length === 3 ? 'lg:grid-cols-3' : ''}`}>
                 {sc.screens
                   .filter((s) => s.device !== 'mobile')
                   .map((s) => (

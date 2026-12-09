@@ -44,6 +44,10 @@ export interface Product {
     hero?: ProductScreen;
     /** Further real screenshots, shown under the capabilities. */
     screens?: ProductScreen[];
+    /** One line introducing the screenshots. */
+    screensIntro?: string;
+    /** Heading for the screenshots. Defaults to "Screens from {name}". */
+    screensTitle?: string;
   };
 }
 
@@ -101,6 +105,7 @@ export const PRODUCTS: Product[] = [
         alt: 'VanSales back office dashboard showing revenue, active orders, active vans, a fleet tracking map and recent collections and orders.',
         caption: 'VanSales back office: the Command Center dashboard. Demo data.',
       },
+      screensIntro: 'The back office on the web and the field app on a phone. All screenshots use demo data.',
       screens: [
         { src: '/products/vansales/van-stock', device: 'desktop', width: 1600, height: 1000, alt: 'Van Stock Management screen listing products with the current stock on a field executive\'s van, and load request buttons.', caption: 'Van stock for each field executive, with load requests.' },
         { src: '/products/vansales/company-settings', device: 'desktop', width: 1600, height: 1000, alt: 'Company Settings screen with English and Arabic company name and address fields, a Tax Registration Number field and a bilingual invoices switch.', caption: 'Company settings, with English and Arabic invoice details.' },
@@ -141,6 +146,69 @@ export const PRODUCTS: Product[] = [
         { title: 'Capture photo evidence', body: 'Merchandisers photograph the shelf during each visit.' },
         { title: 'Check compliance', body: 'Photos are reviewed against the planogram for visual and brand compliance.' },
         { title: 'Track performance', body: 'Compliance and task completion are visible on a dashboard for every location.' },
+      ],
+    },
+  },
+  {
+    // Asset Management Platform facts come from PriFab's product evidence pack
+    // (December 2026), compiled from the product's codebase: only features
+    // marked "Live" there are listed. Not claimed: AI, notifications, ERP or
+    // accounting integrations, vehicle, procurement or software discovery
+    // modules, Excel or large background exports, other languages, a hosting
+    // model, or certified scanner models. Register D1, D11.
+    id: 'asset-platform',
+    name: 'Asset Management Platform',
+    tagline: 'Physical and software asset tracking',
+    description:
+      'A web application and a mobile scanner app for organisations that need to know where their equipment is and who holds it. Assets are tagged with barcodes, QR codes or RFID, then tracked through custody, transfers between branches, maintenance and physical verification.',
+    audience: 'Organisations with equipment spread across branches, warehouses and field teams',
+    features: [
+      'Asset register with barcode, QR, serial and RFID identifiers',
+      'Custody allocations and returns',
+      'Transfers between branches',
+      'Maintenance work orders',
+      'Physical verification campaigns',
+      'Mobile scanning with an offline queue',
+      'Software licence and seat tracking',
+      'Reports with CSV export',
+    ],
+    value: [
+      'One register of every asset, its identifiers and who holds it now',
+      'Field staff scan assets on a handheld or phone, and scans made offline sync later',
+      'A full history for each asset, and software seats checked against what was bought',
+    ],
+    enquiry: 'products',
+    demoLabel: 'Ask about the Asset Management Platform',
+    lead: true,
+    showcase: {
+      problem:
+        'When equipment is spread across branches, warehouses and field teams, records of where each item is and who holds it drift out of date, and software licences end up assigned beyond what was bought.',
+      customers: ['Organisations with several branches or sites', 'IT and facilities teams that look after equipment', 'Teams that manage software licences'],
+      capabilityGroups: [
+        { title: 'Asset register', items: ['Asset records with lifecycle states', 'Barcode, QR, serial and RFID identifiers', 'Document attachments and CSV import', 'Audit history for every asset'] },
+        { title: 'Custody and movement', items: ['Custody for employees, departments or locations', 'Transfers between branches, with approval and receipt', 'Maintenance work orders', 'Physical verification campaigns'] },
+        { title: 'Scanning and control', items: ['Web Scan Center and a mobile scanner app', 'Offline scan queue that syncs later', 'Software licences, seats and compliance (optional module)', 'Role-based access, reports and CSV export'] },
+      ],
+      workflow: [
+        { title: 'Set up the organisation', body: 'An administrator adds branches, locations, departments, employees, asset categories and user roles.' },
+        { title: 'Register and tag assets', body: 'Assets are created one by one or imported from CSV, and given barcode, QR, serial or RFID identifiers.' },
+        { title: 'Assign or transfer', body: 'Assets are assigned to people or locations, or sent between branches through a tracked, approved transfer.' },
+        { title: 'Scan in the field', body: 'Staff identify and move assets from the web Scan Center or the mobile app, and run physical verification counts.' },
+        { title: 'Maintain and report', body: 'Teams log maintenance, review each asset\'s history, check software licence use and export reports.' },
+      ],
+      hero: {
+        src: '/products/asset-platform/dashboard',
+        width: 1600,
+        height: 1000,
+        alt: 'Asset Management Platform dashboard showing asset, custody, transfer and scanner counts, a lifecycle status breakdown, recent transfers, custody assignments and registered scanners.',
+        caption: 'Asset Management Platform: the operations dashboard. Demo data.',
+      },
+      screensTitle: 'Screens from the platform',
+      screensIntro: 'The web application in a desktop browser. All screenshots use demo data.',
+      screens: [
+        { src: '/products/asset-platform/asset-register', width: 1600, height: 1000, alt: 'Asset Registry listing assets with asset numbers, names, status, condition, serial numbers and registration dates.', caption: 'The asset register, with status and condition.' },
+        { src: '/products/asset-platform/scan-center', width: 1600, height: 1000, alt: 'Scan Center console with modes to identify, allocate, return and verify transfers, and a field to scan or enter an asset identifier.', caption: 'Scan Center: identify, allocate, return or verify by scan.' },
+        { src: '/products/asset-platform/devices', width: 1600, height: 1000, alt: 'Hardware Device Registry listing an RFID reader, a mobile field unit and a handheld scanner, with model, serial number, status and last activity.', caption: 'Registered scanners and handheld devices.' },
       ],
     },
   },
