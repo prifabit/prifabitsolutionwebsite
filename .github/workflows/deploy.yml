@@ -5,10 +5,16 @@ on:
     branches:
       - main
 
+# Needed so the workflow can push the built site to the "hostinger" branch.
+permissions:
+  contents: write
+
 jobs:
   web-deploy:
     name: 🎉 Build & Deploy
     runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
@@ -35,7 +41,22 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
 
+      # Hostinger's Git deployment copies a branch as it is and does not build
+      # it, so the built site (dist/) is pushed to its own "hostinger" branch.
+      # Point Hostinger's Git deployment at that branch.
+      - name: 📤 Publish built site to the "hostinger" branch
+        run: |
+          cd dist
+          git init -q -b hostinger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Built site from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" hostinger
+
+      # Optional FTP upload: runs only when the FTP_SERVER secret is set.
       - name: 🚀 Sync Files to Hostinger via FTP
+        if: ${{ env.FTP_SERVER != '' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
