@@ -4,7 +4,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import Seo from '../components/Seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
-import CaseStudyIndex from '../components/caseStudies/CaseStudyIndex';
+import CaseVisual from '../components/CaseVisual';
 import NotFound from './NotFound';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, getCaseStudy, getRelatedCaseStudies } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
@@ -110,10 +110,10 @@ export default function CaseStudyDetail() {
             </div>
             <aside className="lg:col-span-5" aria-label="Project facts">
               {study.metric && (
-                <div className="mb-6 border-l-2 border-brand-500 pl-5">
-                  <p className="text-sm text-ink-600">Documented result</p>
-                  <p className="mt-2 text-4xl font-semibold tracking-tight text-ink-900">{study.metric.value}</p>
-                  <p className="mt-1 text-ink-600">{study.metric.label}</p>
+                <div className="mb-6 bg-ink-900 p-6 text-white">
+                  <p className="text-sm text-ink-300">Documented result</p>
+                  <p className="mt-3 text-5xl font-semibold tracking-tight text-brand-300">{study.metric.value}</p>
+                  <p className="mt-2 text-ink-300">{study.metric.label}</p>
                 </div>
               )}
               <dl className="divide-y divide-line border-y border-line bg-white px-5">
@@ -128,6 +128,10 @@ export default function CaseStudyDetail() {
           </div>
         </div>
       </header>
+
+      <div className="shell">
+        <CaseVisual kind={study.visual} className="-mt-px aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]" />
+      </div>
 
       <article className="shell py-section">
         <div className="mx-auto max-w-5xl">
@@ -184,7 +188,20 @@ export default function CaseStudyDetail() {
               All case studies <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
-          <CaseStudyIndex studies={related} className="mt-10" />
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link to={`/case-studies/${r.slug}`} className="group block bg-white">
+                  <CaseVisual kind={r.visual} className="aspect-[16/10]" label={false} />
+                  <div className="p-6">
+                    <p className="meta">{r.industry}</p>
+                    <p className="mt-2 text-lg font-medium leading-snug text-ink-900 group-hover:text-brand-700">{r.title}</p>
+                    <p className="mt-2 text-sm text-ink-500">{r.role}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

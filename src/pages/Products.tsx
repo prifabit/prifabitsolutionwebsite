@@ -3,7 +3,13 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
+import { MerchandisingPreview, ProductFamilyVisual, VanSalesPreview } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
+
+const PREVIEWS: Record<string, JSX.Element> = {
+  vansales: <VanSalesPreview />,
+  merchandising: <MerchandisingPreview />,
+};
 
 export default function Products() {
   const lead = PRODUCTS.filter((p) => p.lead);
@@ -27,6 +33,7 @@ export default function Products() {
           { label: 'Products', href: '/products' },
         ]}
         lede={<p>Alongside client work, PriFab develops its own products. VanSales and the Merchandising Solution are our lead products for sales, distribution and retail execution. Each product can be configured for your organisation.</p>}
+        aside={<ProductFamilyVisual />}
       >
         <ButtonLink to="/contact?service=product-vansales" track="products-hero" arrow>
           Request a VanSales demo
@@ -54,7 +61,7 @@ export default function Products() {
       </nav>
 
       {lead.map((p, i) => (
-        <ProductShowcase key={p.id} product={p} shaded={i % 2 === 1} />
+        <ProductShowcase key={p.id} product={p} preview={PREVIEWS[p.id]} shaded={i % 2 === 1} />
       ))}
 
       <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20">
@@ -65,22 +72,22 @@ export default function Products() {
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-600">Smaller products for HR, education, customer management and billing, configured for each organisation.</p>
           </div>
-          <div className="mt-10 grid border-b border-line md:grid-cols-2 md:gap-x-14">
+          <div className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-2">
             {rest.map((p) => (
-              <article key={p.id} id={p.id} className="flex scroll-mt-28 flex-col border-t border-line py-8">
+              <article key={p.id} id={p.id} className="flex scroll-mt-28 flex-col bg-white p-6 sm:p-8">
                 <p className="meta">{p.tagline}</p>
                 <h3 className="mt-2 font-display text-display-sm">{p.name}</h3>
-                <p className="mt-3 max-w-prose leading-relaxed text-ink-600">{p.description}</p>
-                <dl className="mt-4 space-y-2 text-[0.95rem]">
-                  <div>
-                    <dt className="inline font-medium text-ink-800">Built for: </dt>
-                    <dd className="inline text-ink-600">{p.audience}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium text-ink-800">Includes: </dt>
-                    <dd className="inline text-ink-600">{p.features.join(', ')}</dd>
-                  </div>
-                </dl>
+                <p className="mt-3 leading-relaxed text-ink-600">{p.description}</p>
+                <p className="mt-3 text-sm text-ink-600">
+                  <span className="font-medium text-ink-800">Built for:</span> {p.audience}
+                </p>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {p.features.map((f) => (
+                    <li key={f} className="chip">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
                 <div className="mt-auto pt-6">
                   <ButtonLink to={`/contact?service=${p.enquiry}`} variant="arrow" track={`product-${p.id}`}>
                     {`Ask about ${p.name}`}
