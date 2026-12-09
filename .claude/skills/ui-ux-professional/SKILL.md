@@ -28,14 +28,9 @@ The goal is a site that makes PriFab look credible, capable and worth contacting
 - One restrained, consistent language across every page. Consistency beats variety.
 - Every element must have a job. If you cannot say what a section, badge, icon or animation does for the visitor, remove it.
 - Avoid the generic "AI-generated" look: no gradient blobs, glassmorphism, glowing borders, gradient text, floating shapes, emoji icons, rows of identical generic icon cards, tracked-uppercase monospace eyebrows, decorative 01/02/03 numbering, or slogans. Numbers are fine for a genuinely ordered sequence (delivery stages, a product workflow) inside an `<ol>`.
-- **Art direction (owner brief, December 2026):** the site must look deliberately designed by an experienced human team: restrained, editorial, calm. "Premium" never means more effects. When unsure, choose simplicity, authenticity and clarity over decoration, and never fix a layout problem by adding an effect.
-  - Give each section the layout its content needs (grouped index, problem-led list, product feature band, reference table, process timeline, editorial case study) and never repeat the same composition in consecutive sections. Do not default to grids of identical cards or icon + heading + text blocks.
-  - No drawn or fabricated interfaces of any kind: no "illustrative" dashboards, phones, browser frames or product mock-ups. Until real, approved screenshots exist, use a clean typographic layout.
-  - Navy (`ink-900`) is for one band per page at most (the homepage products band) plus the footer. Closing CTA bands are light, so the end of a page is never one long dark block.
-  - No eyebrow above every heading. Use a label only when it adds information the heading does not, and never repeat the breadcrumb.
 - **Grids:** never more than 4 columns of text cards. Seven delivery stages go in a 4 + 3 grid (the eighth cell may hold the CTA) or a timeline, not 7 narrow columns.
 - Do not copy popular templates, or any competitor's text, layout, icons or section order. Reference sites are for information architecture only.
-- **Carousels:** only the homepage hero. Typographic: a row of tabs naming the kinds of work, then each slide's heading, sentence and CTAs; no images or drawn visuals. At most 4 slides. Every slide must be distinct and have its own CTAs. Stack the slides in one grid cell so the first slide renders immediately without layout shift. Include previous/next buttons, a slide picker, Left/Right arrow keys and a pause button. Autoplay must pause on hover and focus and be off under `prefers-reduced-motion`. Mark hidden slides `aria-hidden` and `inert`.
+- **Carousels:** only the homepage hero. At most 4 slides. Every slide must be distinct and have its own CTAs. Stack the slides in one grid cell so the first slide renders immediately without layout shift. Include previous/next buttons, a slide picker, Left/Right arrow keys and a pause button. Autoplay must pause on hover and focus and be off under `prefers-reduced-motion`. Mark hidden slides `aria-hidden` and `inert`.
 - **Homepage H1:** one visible, prominent `<h1>` at `display-xl` that says what PriFab does and does not change with the slides. Slide headlines are `<h2>`. Never hide an H1 visually or add headings for search engines only. The first slide explains PriFab's core services.
 - **CTAs:** say what happens next, in context ("Request a VanSales demo", "Plan an enterprise application"). Do not repeat the same label in every band.
 
@@ -47,22 +42,20 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 |---|---|---|
 | `ink-900` | #0F1E24 | Headings, primary buttons, dark bands |
 | `ink-600/500` | #3C5059 / #566B74 | Body / secondary text (both pass AA on white and `paper`) |
-| `canvas` | #F9FAFA | Page background (soft neutral off-white, so long pages are not pure white) |
 | `paper` | #F4F6F7 | Alternate section background (cool neutral, not cream) |
-| `white` | #FFFFFF | Content surfaces only: header, the carousel panel, the services and case study sections, form fields |
 | `line` | #E1E6E8 | Rules and borders |
 | `brand-500` | #05ADC9 | Logo cyan: accents, focus rings, dark-band buttons only |
 | `brand-700` | #0A7488 | Links and small brand text on light backgrounds (AA) |
 | `leaf-500` | #49BF93 | Logo green: use sparingly, never for body text |
 
-- **Type:** IBM Plex Sans for everything (headings 600, body 400); the system monospace stack (`font-mono`) only for code. Fonts are self-hosted with `@fontsource/ibm-plex-sans` (no Google Fonts request). Scale: `display-xl` (hero, one per page), `display-lg`, `display-md` (section titles), `display-sm` (card/sub-section titles), then `text-xl`, `text-lg`, base 16-17px, `text-sm`. Nothing smaller than 12px; secondary text at least 14px in `ink-500` or darker. Body measure 60-75 characters.
-- **Labels/eyebrows:** `.eyebrow` = sentence case, semibold, `brand-700`, 14px. No uppercase tracking. Use sparingly (see Art direction): the homepage has none, and `PageHero` hides its eyebrow when breadcrumbs are shown.
+- **Type:** IBM Plex Sans for everything (headings 600, body 400); the system monospace stack (`font-mono`) only inside illustrative mock-ups and code. Fonts are self-hosted with `@fontsource/ibm-plex-sans` (no Google Fonts request). Scale: `display-xl` (hero, one per page), `display-lg`, `display-md` (section titles), `display-sm` (card/sub-section titles), then `text-xl`, `text-lg`, base 16-17px, `text-sm`. Nothing smaller than 12px outside mock-ups. Body measure 60-75 characters.
+- **Labels/eyebrows:** `.eyebrow` = sentence case, semibold, `brand-700`, 14px. No uppercase tracking.
 - **Spacing:** Tailwind 4px scale; sections use `.section` (clamp 64-112px). Gutters via `.shell` (max 80rem).
 - **Radius:** 4px (`rounded`) for buttons, fields, cards. Nothing pill-shaped except filter chips.
-- **Shadows:** none by default. One soft shadow token for raised panels only (`shadow-panel`), such as dropdown menus. Content sections and cards are separated by rules and background, not shadows.
+- **Shadows:** none by default. One soft shadow token for raised panels only (`shadow-panel`).
 - **Buttons:** `.btn-primary` (main action, one per view), `.btn-secondary`, `.btn-brand` / `.btn-ghost-light` on dark bands, `.link-arrow` for text links. Use the standard CTA set in `src/lib/site.ts` (`CTAS`), never hand-typed variants: "Book a consultation" (header and default closing band, `/contact?service=consultation`), "Discuss a software project" (service and build contexts), "Request a VanSales demo", "Request a Merchandising demo" (product contexts) and "Contact PriFab" (general). Product demo labels come from `demoLabel()` in `src/data/products.ts`.
 - **Icons:** lucide-react only, 16-20px outline, `aria-hidden`. Use them for direction (arrows), status, and wayfinding where each icon stands for a distinct category and always sits next to its text label (the seven solution areas use `SolutionIcon`). One icon per category, reused wherever that category appears. No icons as decoration.
-- **Imagery:** priority order: (1) real PriFab product screenshots, (2) approved product visuals, (3) approved real project screenshots, (4) approved company or team photographs, (5) professional stock only where necessary. No stock people, fake offices, AI-generated illustrations, or drawn/invented product or client interfaces (the earlier "Illustrative" mock-ups were removed in December 2026). Real screenshots only with written approval; until then use typographic layouts. Case studies are text only (`CaseStudyIndex`).
+- **Imagery:** no stock people, fake offices or invented product screenshots. Illustrative mock-ups must be labelled ("Illustrative" in the hero, "Illustrative interface, not a product screenshot" on the product showcases, "Illustrative overview, not product screenshots" on the Products hero), use generic labels (Stop 1, Item A, Store A), show only listed capabilities, and contain no figures or customer names. Real screenshots only with written approval.
 - **Motion:** at most a 200-600ms fade/rise on hero load and hover colour transitions. Everything is disabled under `prefers-reduced-motion`.
 
 ## 4. UX standards
@@ -75,7 +68,7 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 - Forms: visible labels, required markers, inline errors linked with `aria-describedby`, loading, success and failure states, and an email fallback on failure. Never `alert()`.
 - No horizontal scrolling at any width. No layout shift from late-loading fonts or images (set dimensions).
 - Avoid duplicated sections and repetitive copy across a page.
-- **Products page:** VanSales and the Merchandising Solution each get a full showcase (positioning, problem, who it is for, grouped capabilities, workflow, what it changes, demo CTA; a real screenshot beside the positioning once one is approved). Other products sit in a smaller secondary section that never competes with the two lead products.
+- **Products page:** VanSales and the Merchandising Solution each get a full showcase (positioning, illustrative interface, problem, who it is for, grouped capabilities, workflow, what it changes, demo CTA). Other products sit in a smaller secondary section that never competes with the two lead products.
 - **Solutions page:** problem first, then how PriFab helps, what should change and the services or products involved. Link to Products rather than repeating product detail or Services copy.
 
 ## 5. Content standards
