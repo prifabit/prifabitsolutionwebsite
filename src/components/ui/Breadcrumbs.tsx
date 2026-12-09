@@ -6,7 +6,7 @@ export default function Breadcrumbs({ items, tone = 'dark' }: { items: Crumb[]; 
   const current = tone === 'light' ? 'text-white' : 'text-ink-800';
   return (
     <nav aria-label="Breadcrumb" className="mb-8">
-      <ol className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${base}`}>
+      <ol className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm ${base}`}>
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (

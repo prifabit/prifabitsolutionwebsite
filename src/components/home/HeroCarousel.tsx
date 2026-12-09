@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import ButtonLink from '../ui/ButtonLink';
 
 /*
- * Homepage capability carousel. It sits beside the page's single, static H1
+ * Homepage capability carousel. It sits below the page's single, static H1
  * (rendered by Home), so the main heading never changes or hides; each slide
  * has its own h2.
+ *
+ * It is deliberately typographic: no drawn interfaces or illustrations. The
+ * slide picker reads as a row of tabs naming the four kinds of work, and each
+ * slide is a heading, a sentence and two next steps.
  *
  * - All slides are stacked in one grid cell, so the panel is as tall as the
  *   tallest slide from the first paint: no layout shift when slides change.
@@ -21,12 +25,10 @@ export interface HeroSlide {
   id: string;
   /** Short name used by the slide picker. */
   label: string;
-  eyebrow: string;
   title: string;
   body: string;
   primary: { label: string; to: string };
   secondary: { label: string; to: string };
-  visual: ReactNode;
 }
 
 const INTERVAL = 7000;
@@ -84,51 +86,37 @@ export default function HeroCarousel({ slides, label }: { slides: HeroSlide[]; l
         if (!rootRef.current?.contains(e.relatedTarget as Node)) setFocused(false);
       }}
       onKeyDown={onKeyDown}
+      className="rounded border border-line bg-white"
     >
-      <div className="overflow-hidden rounded border border-line bg-white shadow-panel">
-        <div className="grid grid-cols-1" aria-live={autoplay ? 'off' : 'polite'}>
+      {/* Slide picker and controls */}
+      <div className="flex items-stretch gap-3 border-b border-line px-4 sm:gap-6 sm:px-8">
+        {/* Four equal picker cells; labels may wrap to two lines but never push a cell onto a new row. */}
+        <ul className="grid min-w-0 flex-1 grid-cols-4 gap-3 sm:gap-6" aria-label="Choose a slide">
           {slides.map((s, i) => {
             const active = i === index;
             return (
-              <div
-                key={s.id}
-                id={`hero-slide-${s.id}`}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${count}: ${s.label}`}
-                aria-hidden={!active}
-                // inert keeps links in hidden slides out of the tab order.
-                {...(!active ? { inert: '' } : {})}
-                className={`col-start-1 row-start-1 flex min-w-0 flex-col transition-opacity duration-500 motion-reduce:transition-none ${
-                  active ? 'visible opacity-100' : 'invisible opacity-0'
-                }`}
-              >
-                {/* Decorative, schematic illustration; hidden from assistive technology. */}
-                <div className="relative border-b border-line bg-paper px-4 pb-4 pt-9 sm:px-6 sm:pt-10" aria-hidden="true">
-                  <span className="absolute left-4 top-3 text-[11px] font-medium text-ink-500 sm:left-6">Illustrative</span>
-                  {s.visual}
-                </div>
-                <div className="flex flex-1 flex-col p-5 sm:p-7">
-                  <p className="text-sm font-semibold text-brand-700">{s.eyebrow}</p>
-                  <h2 className="mt-2 text-2xl font-semibold leading-tight text-ink-900 text-balance sm:text-[1.75rem]">{s.title}</h2>
-                  <p className="mt-3 leading-relaxed text-ink-600">{s.body}</p>
-                  <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
-                    <ButtonLink to={s.primary.to} variant="secondary" track={`home-hero-${s.id}`}>
-                      {s.primary.label}
-                    </ButtonLink>
-                    <ButtonLink to={s.secondary.to} variant="arrow" track={`home-hero-${s.id}`}>
-                      {s.secondary.label}
-                    </ButtonLink>
-                  </div>
-                </div>
-              </div>
+              <li key={s.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-controls={`hero-slide-${s.id}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={`relative flex h-full min-h-[52px] w-full items-center py-3 text-left text-sm leading-snug transition-colors ${
+                    active ? 'font-semibold text-ink-900' : 'text-ink-600 hover:text-ink-900'
+                  }`}
+                >
+                  <span className="sr-only">Show slide {i + 1}: </span>
+                  <span className="sr-only sm:not-sr-only">{s.label}</span>
+                  <span className="sm:hidden" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span aria-hidden="true" className={`absolute inset-x-0 -bottom-px h-0.5 ${active ? 'bg-ink-900' : 'bg-transparent'}`} />
+                </button>
+              </li>
             );
           })}
-        </div>
-      </div>
-
-      <div className="mt-4 flex items-start gap-3 sm:gap-4">
-        <div className="flex shrink-0 items-center gap-1">
+        </ul>
+        <div className="flex shrink-0 items-center gap-1 py-2">
           <button type="button" className="carousel-btn" onClick={() => go(index - 1)} aria-label="Previous slide">
             <ChevronLeft aria-hidden="true" className="h-5 w-5" />
           </button>
@@ -146,29 +134,41 @@ export default function HeroCarousel({ slides, label }: { slides: HeroSlide[]; l
             </button>
           )}
         </div>
-        {/* Four equal picker cells; labels may wrap to two lines but never push a cell onto a new row. */}
-        <ul className="grid min-w-0 flex-1 grid-cols-4 gap-2" aria-label="Choose a slide">
-          {slides.map((s, i) => (
-            <li key={s.id} className="min-w-0">
-              <button
-                type="button"
-                onClick={() => go(i)}
-                aria-controls={`hero-slide-${s.id}`}
-                aria-current={i === index ? 'true' : undefined}
-                className={`group flex min-h-[44px] w-full flex-col items-start gap-1.5 pt-1 text-left text-[13px] leading-snug transition-colors ${
-                  i === index ? 'font-medium text-ink-900' : 'text-ink-500 hover:text-ink-900'
-                }`}
-              >
-                <span aria-hidden="true" className={`block h-0.5 w-full ${i === index ? 'bg-brand-600' : 'bg-ink-300 group-hover:bg-ink-500'}`} />
-                <span className="sr-only">Show slide {i + 1}: </span>
-                <span className="sr-only sm:not-sr-only">{s.label}</span>
-                <span className="sm:hidden" aria-hidden="true">
-                  {i + 1}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      </div>
+
+      {/* Slides, stacked in one grid cell */}
+      <div className="grid grid-cols-1" aria-live={autoplay ? 'off' : 'polite'}>
+        {slides.map((s, i) => {
+          const active = i === index;
+          return (
+            <div
+              key={s.id}
+              id={`hero-slide-${s.id}`}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${count}: ${s.label}`}
+              aria-hidden={!active}
+              // inert keeps links in hidden slides out of the tab order.
+              {...(!active ? { inert: '' } : {})}
+              className={`col-start-1 row-start-1 grid min-w-0 gap-4 px-4 py-7 transition-opacity duration-300 motion-reduce:transition-none sm:px-8 sm:py-9 lg:grid-cols-12 lg:gap-12 ${
+                active ? 'visible opacity-100' : 'invisible opacity-0'
+              }`}
+            >
+              <h2 className="text-2xl font-semibold leading-tight text-ink-900 text-balance sm:text-[1.75rem] lg:col-span-6">{s.title}</h2>
+              <div className="lg:col-span-6">
+                <p className="max-w-xl leading-relaxed text-ink-600 sm:text-lg">{s.body}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <ButtonLink to={s.primary.to} variant="secondary" track={`home-hero-${s.id}`}>
+                    {s.primary.label}
+                  </ButtonLink>
+                  <ButtonLink to={s.secondary.to} variant="arrow" track={`home-hero-${s.id}`}>
+                    {s.secondary.label}
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

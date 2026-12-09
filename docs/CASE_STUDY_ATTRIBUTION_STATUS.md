@@ -10,7 +10,7 @@ This file is public-safe: it contains no end-customer, partner or project names.
 | `partner` | "Delivered through a technology partner. End customer not named." | The source names a delivery or technology partner. The partner is never shown as the end customer |
 | `withheld` | "Individual engineer contribution. Client identity withheld." | The source documents a PriFab engineer's role, but not the contracting route |
 
-Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. The visuals are labelled "Illustrative".
+Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. Since December 2026 case studies are presented as text only: no drawn or illustrative visuals, and no screenshots of client systems.
 
 ## Status by study
 
