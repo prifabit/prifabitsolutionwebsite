@@ -4,8 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
-import HeroCarousel, { type HeroSlide } from '../components/home/HeroCarousel';
-import { CollaborationVisual, ConnectedProductsVisual, LifecycleVisual, WorkflowVisual } from '../components/home/HeroVisuals';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
 import { getService, type Service } from '../data/services';
 import { SOLUTIONS } from '../data/solutions';
@@ -17,52 +15,56 @@ import { fetchPublishedPosts, type PublicPost } from '../lib/blog';
 
 /*
  * Homepage structure (see .claude/skills/ui-ux-professional):
- * 1 Hero carousel · 2 Company introduction · 3 Core services · 4 Solutions ·
+ * 1 Hero · 2 Company introduction · 3 Core services · 4 Solutions ·
  * 5 Products · 6 Technology · 7 Industries · 8 Delivery approach ·
  * 9 Why PriFab · 10 Case studies · 11 Insights (only when published) ·
  * 12 Contact paths. Figures are derived from src/data/caseStudies.ts only.
  */
 
-const slides: HeroSlide[] = [
+// The four things PriFab does, shown together beside the H1. This replaced a
+// rotating carousel with drawn interfaces (owner decision, PR 5): without the
+// drawings, rotation only hid three of the four areas.
+interface HeroArea {
+  id: string;
+  label: string;
+  title: string;
+  body: string;
+  primary: { label: string; to: string };
+  secondary: { label: string; to: string };
+}
+
+const heroAreas: HeroArea[] = [
   {
     id: 'software',
     label: 'Software and digital',
-    eyebrow: 'Software development and digital solutions',
     title: 'Web and mobile applications, designed and built end to end',
     body: 'Interfaces, backend services and integrations delivered by one team, from the first prototype to release and support.',
     primary: { label: 'Plan a web or mobile app', to: '/contact?service=web-application-development' },
     secondary: { label: 'Development services', to: '/services' },
-    visual: <ConnectedProductsVisual />,
   },
   {
     id: 'enterprise',
     label: 'Enterprise software',
-    eyebrow: 'Enterprise software',
     title: 'Workflow systems and dashboards for complex operations',
     body: 'Role-based applications, approvals, reporting and integrations, built new or modernised from the systems you already run.',
     primary: { label: 'Plan an enterprise application', to: '/contact?service=enterprise-application-development' },
     secondary: { label: 'Enterprise solutions', to: '/solutions#enterprise-workflow' },
-    visual: <WorkflowVisual />,
   },
   {
     id: 'product',
     label: 'Product engineering',
-    eyebrow: 'Product engineering',
     title: 'From product idea to launch, then steady improvement',
     body: 'Discovery, UX, engineering and release for new digital products. We build and run our own software too, including VanSales.',
     primary: { label: 'Talk about your product', to: '/contact?service=ui-ux-product-engineering' },
     secondary: { label: 'See PriFab products', to: '/products' },
-    visual: <LifecycleVisual />,
   },
   {
     id: 'engineering',
     label: 'Flexible engineering',
-    eyebrow: 'Flexible engineering and outsourcing',
     title: 'Extra engineering capacity, on terms that fit the work',
     body: 'Individual engineers in your team, a defined project or workstream, or a long-term dedicated team.',
     primary: { label: 'Hire a developer', to: '/hire-developers' },
     secondary: { label: 'Compare engagement models', to: '/staff-augmentation#models' },
-    visual: <CollaborationVisual />,
   },
 ];
 
@@ -82,8 +84,9 @@ const HOME_SERVICES = [
 
 const HOME_SOLUTIONS = SOLUTIONS.filter((s) => s.id !== 'education');
 const leadProducts = PRODUCTS.filter((p) => p.lead);
-// Homepage shows only technologies evidenced in the case studies (register C2).
-const HOME_TECH = TECH_GROUPS.slice(0, 6)
+// Homepage shows only technologies evidenced in the case studies (register C11):
+// every group, filtered to items marked `documented`; groups left empty are dropped.
+const HOME_TECH = TECH_GROUPS
   .map((g) => ({ ...g, items: g.items.filter((t) => t.documented) }))
   .filter((g) => g.items.length > 0);
 const otherProducts = PRODUCTS.filter((p) => !p.lead);
@@ -176,7 +179,7 @@ export default function Home() {
         jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }]}
       />
 
-      {/* 1. Hero: one static, prominent H1 beside the capability carousel */}
+      {/* 1. Hero: one static, prominent H1 beside the four service areas */}
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
         <div className="shell grid grid-cols-1 gap-8 pb-12 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
           <div className="lg:col-span-5">
@@ -196,9 +199,25 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <div className="lg:col-span-7">
-            <HeroCarousel label="What PriFab does" slides={slides} />
-          </div>
+          <ul aria-label="What PriFab does" className="border-b border-ink-900/15 lg:col-span-7">
+            {heroAreas.map((a) => (
+              <li key={a.id} className="grid gap-x-8 gap-y-2 border-t border-ink-900/15 py-5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                <p className="text-sm font-semibold text-brand-700 sm:pt-1">{a.label}</p>
+                <div>
+                  <h2 className="text-lg font-semibold leading-snug text-ink-900 sm:text-xl">{a.title}</h2>
+                  <p className="mt-2 leading-relaxed text-ink-600">{a.body}</p>
+                  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                    <ButtonLink to={a.primary.to} variant="arrow" track="home-hero-areas">
+                      {a.primary.label}
+                    </ButtonLink>
+                    <Link to={a.secondary.to} className="text-[0.95rem] font-medium text-ink-600 underline decoration-line underline-offset-4 hover:text-brand-700 hover:decoration-brand-700">
+                      {a.secondary.label}
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -210,7 +229,7 @@ export default function Home() {
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink-600 lg:col-span-7">
             <p>
-              PriFab IT Solutions designs, develops and supports software for businesses: custom applications, enterprise systems, web and mobile apps, and AI and data work. We also build and maintain our own products for field sales, retail execution, HR, billing and education.
+              PriFab IT Solutions designs, develops and supports software for businesses: custom applications, enterprise systems, web and mobile apps, and AI and data work. We also build and maintain our own business software, including solutions for field sales, retail execution, asset management, HR, billing and education.
             </p>
             <p>For clients with their own product teams, we also provide engineering support: individual engineers, a defined workstream or a long-term team.</p>
             <div className="flex flex-wrap gap-x-8 gap-y-3 pt-2">
@@ -350,8 +369,8 @@ export default function Home() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Technology"
-              title={<span id="tech-h">Technologies used in our documented work</span>}
-              intro="Only technologies that appear in the work described in our case studies are listed here. The Technology page covers the wider set we work with."
+              title={<span id="tech-h">Technologies across our documented projects</span>}
+              intro="A selection of technologies used across the projects featured in our case studies. Explore our Technology page for the broader range of tools and platforms we work with."
             />
             <ButtonLink to="/technologies" variant="arrow">
               Technology details

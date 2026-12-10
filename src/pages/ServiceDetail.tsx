@@ -3,7 +3,6 @@ import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
-import CaseVisual from '../components/CaseVisual';
 import NotFound from './NotFound';
 import { getService, SERVICE_DETAIL_PAGES } from '../data/services';
 import { getCaseStudiesBySlugs } from '../data/caseStudies';
@@ -135,7 +134,6 @@ export default function ServiceDetail() {
               {related.map((c) => (
                 <li key={c.slug}>
                   <Link to={`/case-studies/${c.slug}`} className="group block h-full border border-line">
-                    <CaseVisual kind={c.visual} className="aspect-[16/10]" label={false} />
                     <div className="p-6">
                       <p className="meta">{c.industry}</p>
                       <p className="mt-2 text-lg font-medium leading-snug text-ink-900 group-hover:text-brand-700">{c.title}</p>

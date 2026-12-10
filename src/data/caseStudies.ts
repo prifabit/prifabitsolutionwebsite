@@ -39,6 +39,8 @@ export const CASE_FILTERS: { key: CaseFilter | 'all'; label: string }[] = [
   { key: 'ai-data', label: 'AI and Data' },
 ];
 
+// Not rendered since PR 5 (owner decision: no drawn interfaces). Kept so an
+// approved screenshot can be mapped to a study later.
 export type CaseVisualKind =
   | 'property-app'
   | 'rental-app'
