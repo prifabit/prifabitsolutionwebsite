@@ -3,11 +3,10 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
-import { MerchandisingPreview, ProductFamilyVisual, VanSalesPreview } from '../components/products/ProductPreviews';
+import { MerchandisingPreview, ProductFamilyVisual } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
 
 const PREVIEWS: Record<string, JSX.Element> = {
-  vansales: <VanSalesPreview />,
   merchandising: <MerchandisingPreview />,
 };
 
@@ -18,7 +17,7 @@ export default function Products() {
     <>
       <Seo
         title="Software Products: VanSales, Merchandising Solution, HRMS, CRM, Billing"
-        description="PriFab's own business software: VanSales for field sales, the Merchandising Solution for retail execution, HRMS, CRM, billing, and admissions for education."
+        description="PriFab's own business software: VanSales for field sales, the Merchandising Solution for retail execution, asset management, HRMS, CRM, billing and admissions."
         path="/products"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -64,7 +63,7 @@ export default function Products() {
         <ProductShowcase key={p.id} product={p} preview={PREVIEWS[p.id]} shaded={i % 2 === 1} />
       ))}
 
-      <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20">
+      <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20 border-t border-line">
         <div className="shell">
           <div className="max-w-2xl">
             <h2 id="more-products-h" className="font-display text-display-md">

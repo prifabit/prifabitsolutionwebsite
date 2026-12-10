@@ -1032,12 +1032,31 @@ if (ONLY_CONSENT) {
         id,
         illustrative: /Illustrative interface/.test(a?.querySelector('figcaption')?.textContent || ''),
         previewHidden: a?.querySelector('figure > [aria-hidden="true"]') !== null,
+        // Real screenshots (VanSales, register D10): every image has alt text, set dimensions and a demo-data caption.
+        realScreens: [...(a?.querySelectorAll('figure img') || [])].map((img) => ({ alt: (img.getAttribute('alt') || '').length > 20, sized: !!img.getAttribute('width') && !!img.getAttribute('height') })),
+        demoData: /Demo data/i.test(a?.querySelector('figcaption')?.textContent || ''),
         workflowSteps: a?.querySelectorAll(`#${id}-workflow ol > li`).length || 0,
         demo: [...(a?.querySelectorAll('a[href^="/contact?service=product-"]') || [])].some((l) => /demo/i.test(l.textContent || '')),
       };
     }),
   );
-  test('Products: lead showcases have labelled illustrative preview, workflow and demo CTA', showcase.every((x) => x.illustrative && x.previewHidden && x.workflowSteps >= 4 && x.demo), showcase);
+  const realOk = (x) => x.realScreens.length > 0 && x.realScreens.every((r) => r.alt && r.sized) && x.demoData;
+  test('Products: lead showcases have a real screenshot or a labelled illustrative preview, workflow and demo CTA', showcase.every((x) => (realOk(x) || (x.illustrative && x.previewHidden)) && x.workflowSteps >= 4 && x.demo), showcase);
+  test('Products: VanSales shows real screenshots (6, demo data, alt text, dimensions)', realOk(showcase[0]) && showcase[0].realScreens.length === 6, showcase[0]);
+  const vsImgs = await page.$$eval('#vansales figure img', (imgs) => imgs.map((i) => i.currentSrc || i.src));
+  const vsStatus = await Promise.all(vsImgs.map((u) => page.request.get(u).then((r) => r.status())));
+  test('Products: VanSales screenshot files load', vsStatus.length === 6 && vsStatus.every((st) => st === 200), vsStatus);
+  const ap = await page.evaluate(() => {
+    const a = document.getElementById('asset-platform');
+    const imgs = [...(a?.querySelectorAll('figure img') || [])];
+    return { present: !!a, count: imgs.length, ok: imgs.every((i) => (i.getAttribute('alt') || '').length > 20 && i.getAttribute('width') && i.getAttribute('height')), demoData: /Demo data/i.test(a?.querySelector('figcaption')?.textContent || ''), steps: a?.querySelectorAll('#asset-platform-workflow ol > li').length || 0, srcs: imgs.map((i) => i.currentSrc || i.src) };
+  });
+  const apStatus = await Promise.all(ap.srcs.map((u) => page.request.get(u).then((r) => r.status())));
+  test('Products: Asset Management Platform showcase with 4 real screenshots that load (register D11)', ap.present && ap.count === 4 && ap.ok && ap.demoData && ap.steps === 5 && apStatus.every((st) => st === 200), { ...ap, apStatus });
+  const apText = (await page.locator('#asset-platform').textContent()) || '';
+  test('Products: Asset Management Platform claims no AI, notifications or ERP (register D11)', !/\bAI\b|artificial intelligence|machine learning|notification|ERP|SAP/i.test(apText));
+  const vsText = (await page.locator('#vansales').textContent()) || '';
+  test('Products: VanSales claims no messaging bot or payment processing (register D10)', !/messaging bot|payment processing/i.test(vsText));
   test('Products: VanSales demo CTA wording', (await page.locator('#vansales a:has-text("Request a VanSales demo")').count()) >= 1);
   await page.goto(BASE + '/solutions', { waitUntil: 'networkidle' });
   const solutionIds = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));

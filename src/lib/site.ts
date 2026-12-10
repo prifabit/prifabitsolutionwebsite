@@ -165,6 +165,7 @@ export const PRIMARY_NAV: NavItem[] = [
         links: [
           { label: 'VanSales', href: '/products#vansales', note: 'Field and van sales, stock and routes' },
           { label: 'Merchandising Solution', href: '/products#merchandising', note: 'Retail execution and shelf compliance' },
+          { label: 'Asset Management Platform', href: '/products#asset-platform', note: 'Asset tagging, custody and scanning' },
           { label: 'Business management tools', href: '/products#more-products', note: 'HRMS, CRM, billing, admissions' },
         ],
       },
