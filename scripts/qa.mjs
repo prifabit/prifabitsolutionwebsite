@@ -927,67 +927,40 @@ if (ONLY_CONSENT) {
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  // Hero carousel ---------------------------------------------------------
+  // Hero: static H1 beside four service areas (the carousel was removed in PR 5)
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const visibleSlide = () =>
-    page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"]')].findIndex((el) => el.getAttribute('aria-hidden') !== 'true'));
-  const slideCount = await page.locator('[aria-roledescription="slide"]').count();
-  const firstH2 = await page.locator('[aria-roledescription="slide"]').first().locator('h2').textContent();
-  test('Carousel: 4 slides, first slide visible on load', slideCount === 4 && (await visibleSlide()) === 0 && /Web and mobile applications/.test(firstH2 || ''), { slideCount, firstH2 });
-  // The page H1 is visible, large, outside the carousel and says what PriFab does.
+  const heroAreas = await page.$$eval('section[aria-labelledby="home-h1"] ul[aria-label="What PriFab does"] > li', (ls) => ls.map((l) => ({ h2: l.querySelector('h2')?.textContent?.trim(), links: l.querySelectorAll('a[href]').length })));
+  test('Hero: four service areas, each with a distinct h2 and two links', heroAreas.length === 4 && new Set(heroAreas.map((a) => a.h2)).size === 4 && heroAreas.every((a) => a.h2 && a.links === 2) && /Web and mobile applications/.test(heroAreas[0]?.h2 || ''), heroAreas);
+  const heroDrawn = await page.evaluate(() => {
+    const s = document.querySelector('section[aria-labelledby="home-h1"]');
+    return { carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length, illustrative: /Illustrative/.test(s?.textContent || ''), svg: s?.querySelectorAll('svg:not([aria-hidden="true"])').length ?? 0 };
+  });
+  test('Hero: no carousel and no drawn illustrations', heroDrawn.carousel === 0 && !heroDrawn.illustrative && heroDrawn.svg === 0, heroDrawn);
+  // The page H1 is visible, large and says what PriFab does.
   const h1 = await page.evaluate(() => {
     const all = [...document.querySelectorAll('h1')];
     const el = all[0];
     if (!el) return { count: 0 };
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', inCarousel: Boolean(el.closest('[aria-roledescription="carousel"]')), top: r.top };
+    return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
   });
-  test('Home: one visible H1 at display size, outside the carousel', h1.count === 1 && h1.visible && !h1.inCarousel && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
-  const slideH = await page.$$eval('[aria-roledescription="slide"]', (ss) => ss.map((x) => x.querySelector('h2')?.textContent?.trim()));
-  test('Carousel: each slide has its own distinct h2', slideH.length === 4 && new Set(slideH).size === 4 && slideH.every(Boolean), slideH);
+  test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
   const stages = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
   test('Home: seven delivery stages in the approach grid', stages === 7, stages);
-  const hiddenTabbable = await page.evaluate(() =>
-    [...document.querySelectorAll('[aria-roledescription="slide"][aria-hidden="true"]')].every((el) => el.hasAttribute('inert')),
-  );
-  test('Carousel: hidden slides are inert (links not tabbable)', hiddenTabbable);
-  await page.click('button[aria-label="Next slide"]');
-  const afterNext = await visibleSlide();
-  await page.click('button[aria-label="Previous slide"]');
-  const afterPrev = await visibleSlide();
-  await page.click('button[aria-label="Previous slide"]');
-  const wrapped = await visibleSlide();
-  test('Carousel: next, previous and wrap-around', afterNext === 1 && afterPrev === 0 && wrapped === 3, { afterNext, afterPrev, wrapped });
-  await page.click('button:has-text("Show slide 2")');
-  const picked = await visibleSlide();
-  await page.keyboard.press('ArrowRight');
-  const keyRight = await visibleSlide();
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  const keyLeft = await visibleSlide();
-  test('Carousel: slide picker and arrow keys', picked === 1 && keyRight === 2 && keyLeft === 0, { picked, keyRight, keyLeft });
-  const current = await page.locator('button[aria-current="true"]').count();
-  test('Carousel: active picker marked aria-current', current === 1);
-  // Autoplay: with the pointer away and focus outside, it advances after ~7 s.
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  await page.mouse.move(5, 890);
-  await page.waitForTimeout(7600);
-  const autoAdvanced = await visibleSlide();
-  await page.hover('[aria-roledescription="carousel"] h2 >> visible=true');
-  const beforeHoverWait = await visibleSlide();
-  await page.waitForTimeout(7600);
-  const afterHoverWait = await visibleSlide();
-  test('Carousel: autoplay advances, and pauses while hovered', autoAdvanced === 1 && beforeHoverWait === afterHoverWait, { autoAdvanced, beforeHoverWait, afterHoverWait });
-  await page.mouse.move(5, 890);
-  await page.click('button[aria-label="Pause automatic slide changes"]');
-  await page.mouse.move(5, 890);
-  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
-  const pausedAt = await visibleSlide();
-  await page.waitForTimeout(7600);
-  test('Carousel: pause button stops autoplay', (await visibleSlide()) === pausedAt && (await page.locator('button[aria-label="Resume automatic slide changes"]').count()) === 1);
+  const approachItems = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.length);
+  const ctaOutside = await page.$$eval('section[aria-labelledby="approach-h"] a[href*="service=consultation"]', (as) => as.length > 0 && as.every((a) => !a.closest('ol')));
+  test('Home: approach list holds only the seven stages; consultation CTA outside it', approachItems === 7 && ctaOutside, { approachItems, ctaOutside });
+  const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
+  test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
+  // Technology: only documented items, every group that has any (register C11)
+  const techRows = await page.$$eval('section[aria-labelledby="tech-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
+  const techText = await page.$$eval('section[aria-labelledby="tech-h"] h3 + p', (ps) => ps.map((p) => (p.textContent || '').trim()).join(', '));
+  const techSrc = readFileSync('src/data/technologies.ts', 'utf8');
+  const documented = [...techSrc.matchAll(/name: '([^']+)', documented: true/g)].map((m) => m[1]);
+  test(`Home: technology list equals the ${documented.length} documented technologies`, techText === documented.join(', ') && techRows.includes('Quality engineering'), { techRows, techText, documented: documented.length });
   // Every hero CTA resolves to a real page (and anchor where given).
-  const ctas = await page.$$eval('[aria-roledescription="slide"] a[href]', (as) => as.map((a) => a.getAttribute('href')));
+  const ctas = await page.$$eval('section[aria-labelledby="home-h1"] a[href]', (as) => as.map((a) => a.getAttribute('href')));
   const ctaResults = [];
   for (const href of ctas) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' });
@@ -996,19 +969,20 @@ if (ONLY_CONSENT) {
     const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
     ctaResults.push({ href, ok: !notFound && anchorOk });
   }
-  test(`Carousel: all ${ctas.length} slide CTAs resolve (pages and anchors)`, ctas.length === 8 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  test(`Hero: all ${ctas.length} hero CTAs resolve (pages and anchors)`, ctas.length === 10 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
   await ctx.close();
 }
 {
-  // Reduced motion: no autoplay and no pause button.
+  // Reduced motion: the hero is static, so nothing rotates and there is no pause control.
   const ctx = await newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  await page.mouse.move(5, 890);
-  await page.waitForTimeout(7600);
-  const idx = await page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"]')].findIndex((el) => el.getAttribute('aria-hidden') !== 'true'));
-  test('Carousel: reduced motion disables autoplay', idx === 0 && (await page.locator('button[aria-label^="Pause"]').count()) === 0, { idx });
+  const firstArea = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
+  await page.waitForTimeout(1500);
+  const stillFirst = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
+  const visibleAreas = await page.$$eval('section[aria-labelledby="home-h1"] h2', (hs) => hs.filter((h) => h.getBoundingClientRect().height > 0).length);
+  test('Hero: reduced motion, static areas and no pause control', firstArea === stillFirst && visibleAreas === 4 && (await page.locator('button[aria-label^="Pause"]').count()) === 0, { visibleAreas });
   await ctx.close();
 }
 {

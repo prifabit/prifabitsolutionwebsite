@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import CtaBand from '../components/ui/CtaBand';
-import CaseVisual from '../components/CaseVisual';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_FILTERS, CASE_STUDIES, type CaseFilter, type CaseStudy } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
 
@@ -19,19 +18,11 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Wide editorial row: visual and text side by side, alternating sides. */
-function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
+/** Wide editorial row: title and any documented result on the left, details on the right. */
+function WideEntry({ study }: { study: CaseStudy }) {
   return (
-    <article className="grid border-t border-line py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
-      <Link
-        to={`/case-studies/${study.slug}`}
-        className={`block lg:col-span-6 ${flip ? 'lg:order-2' : ''}`}
-        aria-hidden="true"
-        tabIndex={-1}
-      >
-        <CaseVisual kind={study.visual} className="aspect-[16/10]" />
-      </Link>
-      <div className={`mt-7 flex flex-col lg:col-span-6 lg:mt-0 ${flip ? 'lg:order-1' : ''}`}>
+    <article className="grid gap-6 border-t border-line py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+      <div className="lg:col-span-5">
         <p className="meta">
           {study.industry} · {study.solutionType}
         </p>
@@ -46,7 +37,9 @@ function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
             <span className="text-sm text-ink-500">{study.metric.label}</span>
           </p>
         )}
-        <p className="mt-5 leading-relaxed text-ink-600">{study.summary}</p>
+      </div>
+      <div className="flex flex-col lg:col-span-7">
+        <p className="leading-relaxed text-ink-600">{study.summary}</p>
         {study.statusNote && <p className="mt-4 border-l-2 border-ink-300 pl-3 text-sm text-ink-500">Discontinued by the client after a change in priorities.</p>}
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
           <Meta label="Role" value={study.role} />
@@ -73,10 +66,7 @@ function WideEntry({ study, flip }: { study: CaseStudy; flip: boolean }) {
 function CompactEntry({ study }: { study: CaseStudy }) {
   return (
     <article className="flex flex-col border-t border-line pt-8">
-      <Link to={`/case-studies/${study.slug}`} tabIndex={-1} aria-hidden="true">
-        <CaseVisual kind={study.visual} className="aspect-[16/10]" />
-      </Link>
-      <p className="meta mt-6">{study.industry}</p>
+      <p className="meta">{study.industry}</p>
       <h2 className="mt-2 text-xl font-semibold leading-snug text-ink-900">
         <Link to={`/case-studies/${study.slug}`} className="hover:text-brand-700">
           {study.title}
@@ -212,9 +202,9 @@ export default function CaseStudies() {
             Showing {results.length} {results.length === 1 ? 'project' : 'projects'}
             {active !== 'all' && <> in {activeLabel}</>}
           </p>
-          {blocks.map((block, idx) =>
+          {blocks.map((block) =>
             block.type === 'wide' ? (
-              <WideEntry key={block.items[0].slug} study={block.items[0]} flip={idx % 4 === 2} />
+              <WideEntry key={block.items[0].slug} study={block.items[0]} />
             ) : (
               <div key={block.items.map((b) => b.slug).join('-')} className="grid gap-10 py-6 md:grid-cols-2 md:gap-12 lg:py-10">
                 {block.items.map((s) => (

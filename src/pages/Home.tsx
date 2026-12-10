@@ -4,9 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
-import CaseVisual from '../components/CaseVisual';
-import HeroCarousel, { type HeroSlide } from '../components/home/HeroCarousel';
-import { CollaborationVisual, ConnectedProductsVisual, LifecycleVisual, WorkflowVisual } from '../components/home/HeroVisuals';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
 import { getService, type Service } from '../data/services';
 import { SOLUTIONS } from '../data/solutions';
@@ -18,52 +15,56 @@ import { fetchPublishedPosts, type PublicPost } from '../lib/blog';
 
 /*
  * Homepage structure (see .claude/skills/ui-ux-professional):
- * 1 Hero carousel · 2 Company introduction · 3 Core services · 4 Solutions ·
+ * 1 Hero · 2 Company introduction · 3 Core services · 4 Solutions ·
  * 5 Products · 6 Technology · 7 Industries · 8 Delivery approach ·
  * 9 Why PriFab · 10 Case studies · 11 Insights (only when published) ·
  * 12 Contact paths. Figures are derived from src/data/caseStudies.ts only.
  */
 
-const slides: HeroSlide[] = [
+// The four things PriFab does, shown together beside the H1. This replaced a
+// rotating carousel with drawn interfaces (owner decision, PR 5): without the
+// drawings, rotation only hid three of the four areas.
+interface HeroArea {
+  id: string;
+  label: string;
+  title: string;
+  body: string;
+  primary: { label: string; to: string };
+  secondary: { label: string; to: string };
+}
+
+const heroAreas: HeroArea[] = [
   {
     id: 'software',
     label: 'Software and digital',
-    eyebrow: 'Software development and digital solutions',
     title: 'Web and mobile applications, designed and built end to end',
     body: 'Interfaces, backend services and integrations delivered by one team, from the first prototype to release and support.',
     primary: { label: 'Plan a web or mobile app', to: '/contact?service=web-application-development' },
     secondary: { label: 'Development services', to: '/services' },
-    visual: <ConnectedProductsVisual />,
   },
   {
     id: 'enterprise',
     label: 'Enterprise software',
-    eyebrow: 'Enterprise software',
     title: 'Workflow systems and dashboards for complex operations',
     body: 'Role-based applications, approvals, reporting and integrations, built new or modernised from the systems you already run.',
     primary: { label: 'Plan an enterprise application', to: '/contact?service=enterprise-application-development' },
     secondary: { label: 'Enterprise solutions', to: '/solutions#enterprise-workflow' },
-    visual: <WorkflowVisual />,
   },
   {
     id: 'product',
     label: 'Product engineering',
-    eyebrow: 'Product engineering',
     title: 'From product idea to launch, then steady improvement',
     body: 'Discovery, UX, engineering and release for new digital products. We build and run our own software too, including VanSales.',
     primary: { label: 'Talk about your product', to: '/contact?service=ui-ux-product-engineering' },
     secondary: { label: 'See PriFab products', to: '/products' },
-    visual: <LifecycleVisual />,
   },
   {
     id: 'engineering',
     label: 'Flexible engineering',
-    eyebrow: 'Flexible engineering and outsourcing',
     title: 'Extra engineering capacity, on terms that fit the work',
     body: 'Individual engineers in your team, a defined project or workstream, or a long-term dedicated team.',
     primary: { label: 'Hire a developer', to: '/hire-developers' },
     secondary: { label: 'Compare engagement models', to: '/staff-augmentation#models' },
-    visual: <CollaborationVisual />,
   },
 ];
 
@@ -83,6 +84,11 @@ const HOME_SERVICES = [
 
 const HOME_SOLUTIONS = SOLUTIONS.filter((s) => s.id !== 'education');
 const leadProducts = PRODUCTS.filter((p) => p.lead);
+// Homepage shows only technologies evidenced in the case studies (register C11):
+// every group, filtered to items marked `documented`; groups left empty are dropped.
+const HOME_TECH = TECH_GROUPS
+  .map((g) => ({ ...g, items: g.items.filter((t) => t.documented) }))
+  .filter((g) => g.items.length > 0);
 const otherProducts = PRODUCTS.filter((p) => !p.lead);
 
 const pick = (slugs: string[]) => slugs.map((s) => getCaseStudy(s)).filter((c): c is CaseStudy => Boolean(c));
@@ -173,18 +179,18 @@ export default function Home() {
         jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }]}
       />
 
-      {/* 1. Hero: one static, prominent H1 beside the capability carousel */}
+      {/* 1. Hero: one static, prominent H1 beside the four service areas */}
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
-        <div className="shell grid grid-cols-1 gap-8 pb-12 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
+        <div className="shell grid grid-cols-1 gap-6 pb-8 pt-6 sm:gap-10 sm:pb-12 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
           <div className="lg:col-span-5">
             <p className="eyebrow">PriFab IT Solutions</p>
             <h1 id="home-h1" className="mt-4 font-display text-[clamp(2.25rem,1.5vw+1.5rem,2.875rem)] font-semibold leading-[1.08] tracking-[-0.022em] text-balance text-ink-900">
               Custom software and digital solutions for growing businesses
             </h1>
-            <p className="lede mt-5 max-w-[36rem]">
+            <p className="lede mt-4 max-w-[36rem] sm:mt-5">
               We design, build and support custom software, enterprise applications and digital products that solve real operational problems, and we develop our own business software.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
               <ButtonLink to={CTAS.softwareProject.href} track="home-hero" arrow className="w-full justify-center sm:w-auto">
                 {CTAS.softwareProject.label}
               </ButtonLink>
@@ -193,9 +199,25 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <div className="lg:col-span-7">
-            <HeroCarousel label="What PriFab does" slides={slides} />
-          </div>
+          <ul aria-label="What PriFab does" className="border-b border-ink-900/15 lg:col-span-7">
+            {heroAreas.map((a) => (
+              <li key={a.id} className="grid gap-x-8 gap-y-1 border-t border-ink-900/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-y-2 sm:py-5">
+                <p className="text-sm font-semibold text-brand-700 sm:pt-1">{a.label}</p>
+                <div>
+                  <h2 className="text-lg font-semibold leading-snug text-ink-900 sm:text-xl">{a.title}</h2>
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-600 sm:mt-2 sm:text-base sm:leading-relaxed">{a.body}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm sm:mt-3 sm:gap-x-6 sm:gap-y-2 sm:text-base">
+                    <ButtonLink to={a.primary.to} variant="arrow" track="home-hero-areas">
+                      {a.primary.label}
+                    </ButtonLink>
+                    <Link to={a.secondary.to} className="font-medium text-ink-600 underline decoration-line sm:text-[0.95rem] underline-offset-4 hover:text-brand-700 hover:decoration-brand-700">
+                      {a.secondary.label}
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -207,7 +229,7 @@ export default function Home() {
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink-600 lg:col-span-7">
             <p>
-              PriFab IT Solutions designs, develops and supports software for businesses: custom applications, enterprise systems, web and mobile apps, and AI and data work. We also build and maintain our own products for field sales, retail execution, HR, billing and education.
+              PriFab IT Solutions designs, develops and supports software for businesses: custom applications, enterprise systems, web and mobile apps, and AI and data work. We also build and maintain our own business software, including solutions for field sales, retail execution, asset management, HR, billing and education.
             </p>
             <p>For clients with their own product teams, we also provide engineering support: individual engineers, a defined workstream or a long-term team.</p>
             <div className="flex flex-wrap gap-x-8 gap-y-3 pt-2">
@@ -294,9 +316,10 @@ export default function Home() {
               View all products
             </ButtonLink>
           </div>
-          <div className="mt-12 grid gap-px overflow-hidden rounded bg-line-dark md:grid-cols-2">
+          {/* One column per lead product, so an odd count never leaves an empty filled cell. */}
+          <div className={`mt-12 grid gap-px overflow-hidden rounded bg-line-dark ${leadProducts.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
             {leadProducts.map((p) => (
-              <article key={p.id} className="flex flex-col bg-ink-900 p-7 sm:p-9">
+              <article key={p.id} className="flex flex-col bg-ink-900 p-7 sm:p-8">
                 <p className="text-sm text-brand-300">{p.tagline}</p>
                 <h3 className="mt-2 text-2xl font-semibold text-white">{p.name}</h3>
                 <p className="mt-3 leading-relaxed text-ink-300">{p.description}</p>
@@ -346,30 +369,18 @@ export default function Home() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Technology"
-              title={<span id="tech-h">Technologies grouped by what they are used for</span>}
-              intro={
-                <>
-                  Items marked with a <span aria-hidden="true" className="inline-block h-2 w-2 -translate-y-px rounded-full bg-brand-600 align-middle" /> dot appear in the work described in our case studies.
-                </>
-              }
+              title={<span id="tech-h">Technologies across our documented projects</span>}
+              intro="A selection of technologies used across the projects featured in our case studies. Explore our Technology page for the broader range of tools and platforms we work with."
             />
             <ButtonLink to="/technologies" variant="arrow">
               Technology details
             </ButtonLink>
           </div>
           <div className="mt-10 border-t border-ink-900/15">
-            {TECH_GROUPS.slice(0, 6).map((g) => (
+            {HOME_TECH.map((g) => (
               <div key={g.key} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-8">
                 <h3 className="font-semibold text-ink-900 md:col-span-3">{g.title}</h3>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2 md:col-span-9">
-                  {g.items.map((t) => (
-                    <li key={t.name} className="inline-flex items-center gap-2 text-ink-700">
-                      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${t.documented ? 'bg-brand-600' : 'bg-ink-300'}`} />
-                      {t.name}
-                      {t.documented && <span className="sr-only">(used in documented projects)</span>}
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-ink-700 md:col-span-9">{g.items.map((t) => t.name).join(', ')}</p>
               </div>
             ))}
           </div>
@@ -408,23 +419,22 @@ export default function Home() {
             title={<span id="approach-h">From requirements to long-term support</span>}
             intro="The same seven stages apply whether we build a new application or take over one you already run."
           />
-          <ol className="mt-12 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {/* Exactly seven numbered stages; the consultation CTA sits outside the list. */}
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {approach.map((step, i) => (
-              <li key={step.title} className="flex flex-col bg-white p-6">
+              <li key={step.title} className="border-t border-ink-900/15 pt-5">
                 <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
                 <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
               </li>
             ))}
-            <li className="flex flex-col justify-between bg-ink-900 p-6 text-white">
-              <p className="text-lg font-semibold leading-snug">Start with a conversation about your requirements.</p>
-              <div className="pt-6">
-                <ButtonLink to={CTAS.consultation.href} variant="brand" track="home-approach">
-                  {CTAS.consultation.label}
-                </ButtonLink>
-              </div>
-            </li>
           </ol>
+          <div className="mt-12 flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-lg font-semibold leading-snug text-ink-900">Start with a conversation about your requirements.</p>
+            <ButtonLink to={CTAS.consultation.href} variant="secondary" track="home-approach" className="justify-center">
+              {CTAS.consultation.label}
+            </ButtonLink>
+          </div>
         </div>
       </section>
 
@@ -459,9 +469,9 @@ export default function Home() {
             </ButtonLink>
           </div>
 
-          <article className="mt-12 grid overflow-hidden rounded border border-line lg:grid-cols-12">
-            <CaseVisual kind={lead.visual} className="min-h-[260px] lg:col-span-6 lg:min-h-full" />
-            <div className="p-6 sm:p-9 lg:col-span-6">
+          {/* Text only: no drawn interfaces stand in for client systems on the homepage. */}
+          <article className="mt-12 grid gap-8 border-t-2 border-ink-900 pt-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
               <p className="meta">
                 {lead.industry} · {lead.solutionType}
               </p>
@@ -470,50 +480,47 @@ export default function Home() {
                   {lead.title}
                 </Link>
               </h3>
-              <dl className="mt-6 divide-y divide-line border-y border-line text-[0.95rem]">
-                {[
-                  ['Context', lead.client],
-                  ['PriFab contribution', `${lead.role}. ${lead.contribution[1]}`],
-                  ['Technology', lead.stack.slice(0, 4).join(', ')],
-                  ['Documented outcome', lead.results[0]],
-                ].map(([k, v]) => (
-                  <div key={k} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                    <dt className="font-medium text-ink-900">{k}</dt>
-                    <dd className="text-ink-600">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-5 space-y-4">
                 <AttributionTag study={lead} />
                 <ButtonLink to={`/case-studies/${lead.slug}`} variant="arrow">
                   Read the case study
                 </ButtonLink>
               </div>
             </div>
+            <dl className="divide-y divide-line border-y border-line text-[0.95rem] lg:col-span-7">
+              {[
+                ['Context', lead.client],
+                ['PriFab contribution', `${lead.role}. ${lead.contribution[1]}`],
+                ['Technology', lead.stack.slice(0, 4).join(', ')],
+                ['Documented outcome', lead.results[0]],
+              ].map(([k, v]) => (
+                <div key={k} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                  <dt className="font-medium text-ink-900">{k}</dt>
+                  <dd className="text-ink-600">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
 
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
+          <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-3">
             {supporting.map((c) => (
-              <article key={c.slug} className="flex flex-col overflow-hidden rounded border border-line">
-                <CaseVisual kind={c.visual} className="aspect-[16/10]" />
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="meta">{c.industry}</p>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">
-                    <Link to={`/case-studies/${c.slug}`} className="hover:text-brand-700">
-                      {c.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{c.summary}</p>
-                  <p className="mt-4 text-sm text-ink-700">
-                    <span className="font-medium text-ink-900">Role:</span> {c.role}
-                  </p>
-                  <div className="mt-auto pt-5">
-                    <AttributionTag study={c} />
-                  </div>
+              <li key={c.slug} className="flex flex-col border-t border-ink-900/15 pt-5">
+                <p className="meta">{c.industry}</p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">
+                  <Link to={`/case-studies/${c.slug}`} className="hover:text-brand-700">
+                    {c.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{c.summary}</p>
+                <p className="mt-4 text-sm text-ink-700">
+                  <span className="font-medium text-ink-900">Role:</span> {c.role}
+                </p>
+                <div className="mt-auto pt-4">
+                  <AttributionTag study={c} />
                 </div>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-500">{ATTRIBUTION_NOTE}</p>
         </div>
       </section>

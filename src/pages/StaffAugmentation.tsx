@@ -4,7 +4,6 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
 import HiringForm from '../components/forms/HiringForm';
-import CaseVisual from '../components/CaseVisual';
 import { getCaseStudiesBySlugs } from '../data/caseStudies';
 import { CONTACT } from '../lib/site';
 
@@ -270,8 +269,7 @@ export default function StaffAugmentation() {
           <ul className="mt-12 grid gap-6 md:grid-cols-3">
             {proof.map((c) => (
               <li key={c.slug}>
-                <Link to={`/case-studies/${c.slug}`} className="group block h-full bg-white">
-                  <CaseVisual kind={c.visual} className="aspect-[16/10]" label={false} />
+                <Link to={`/case-studies/${c.slug}`} className="group block h-full border border-line bg-white">
                   <div className="p-6">
                     <p className="meta">{c.role}</p>
                     <p className="mt-2 text-lg font-medium leading-snug text-ink-900 group-hover:text-brand-700">{c.title}</p>
