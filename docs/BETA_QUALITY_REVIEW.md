@@ -1,6 +1,6 @@
 # PriFab beta: independent quality review and controlled refinement (PR 5)
 
-Updated 10 December 2026, after the owner's decisions on PR 5. Branch `claude/project-thread-0eo585`, based on `main` at 384c2f4 (the commit deployed to beta.prifabit.com; the `hostinger` branch build is "Built site from 384c2f4"). **Not merged, not deployed.**
+Updated 10 December 2026, after the owner's decisions on PR 5 and the final adjustments (attribution note clause, compact mobile hero). Branch `claude/project-thread-0eo585`, based on `main` at 384c2f4 (the commit deployed to beta.prifabit.com; the `hostinger` branch build is "Built site from 384c2f4"). **Not merged, not deployed.**
 
 ## How the review was done (and its limits)
 
@@ -29,13 +29,15 @@ Without the four drawn wireframes, the carousel only hid three of the four servi
 
 Removed code: `HeroCarousel.tsx` and `HeroVisuals.tsx`. Behaviour lost on purpose: autoplay, slide picker, previous/next, pause, and arrow keys. Navigation, the header CTA and every hero destination are unchanged.
 
+**Mobile compaction (owner decision).** At 390 px the hero measured 1,658 px tall. Below 640 px only, the spacing is now tighter: hero padding, the gap between the intro and the list, each area's padding, and the gaps between label, headline, summary and links. The summaries are 15.2 px and the links 14 px, both with unchanged line spacing. All content stays visible: H1, lede, both CTAs, all four areas and all eight links. At 390 px the hero now measures **1,394 px** (each area is 192 to 243 px, down from 271 px). At 768 and 1440 px the hero measures exactly as before (1,181 px and 894 px, with the same per-area heights), so the desktop layout is unchanged.
+
 ### 3. Case-study illustrations: removed everywhere (owner decision)
 
 The drawn interfaces are gone from the homepage, `/case-studies`, every case study page (the banner below the header), related-study cards, service pages ("Relevant case studies") and the Engineering support page ("What our engineers have done"). `CaseVisual.tsx` is deleted. On `/case-studies`, each wide entry now has the title and any documented result on the left and the summary, role, attribution and technology on the right.
 
 **No case-study text, figure, role, technology or attribution label was changed.** The `visual` field stays in `src/data/caseStudies.ts`, unused, so an approved screenshot could be mapped later.
 
-**Open owner decision:** the shared attribution note (homepage, `/case-studies` intro, every case study page) still ends "…and the visuals are illustrative rather than screenshots of client systems." No visuals remain, so the clause no longer describes anything. I left it, because attribution wording needs your approval. Suggested change: delete that final clause and keep the rest word for word.
+**Attribution note (owner decision, applied):** the shared note's closing clause, "and the visuals are illustrative rather than screenshots of client systems", is removed. No visuals remain for it to describe. The rest of the note is unchanged word for word, and the sentence now ends at "…unless publication has been approved." The note comes from one constant (`ATTRIBUTION_NOTE` in `src/data/caseStudies.ts`), so the homepage, the `/case-studies` intro and every case study page change together. No case-study fact, figure, name, contribution or technology changed.
 
 ### 4. Delivery-process numbering: fixed
 
@@ -83,7 +85,7 @@ The homepage now has fewer boxes and no drawn interfaces. The hero, case studies
 | Confirmed, fixed | Empty cell in the homepage products band |
 | Confirmed, fixed | Drawn hero and case-study interfaces (owner decision) |
 | Confirmed, fixed | Report count of 23 did not match the 21 rendered (now 23, derived and tested) |
-| Confirmed, owner to decide | The attribution note's "visuals are illustrative" clause no longer applies |
+| Confirmed, fixed (owner decision) | The attribution note's "visuals are illustrative" clause no longer applied; removed |
 | Suspected, not changed | The services 3 × 3 boxed grid, and the dark three-cell contact band directly above the dark footer, still repeat a boxed pattern |
 | Not verifiable here | Anything injected on beta by a browser extension or the host |
 
@@ -91,16 +93,16 @@ The homepage now has fewer boxes and no drawn interfaces. The hero, case studies
 
 | File | Change |
 |---|---|
-| `src/pages/Home.tsx` | Static hero list replaces the carousel; intro product list; technology section (all groups, documented only, approved wording); 7-stage list with CTA outside; text-only case studies; 3-column products band |
+| `src/pages/Home.tsx` | Static hero list replaces the carousel (compact below 640 px); intro product list; technology section (all groups, documented only, approved wording); 7-stage list with CTA outside; text-only case studies; 3-column products band |
 | `src/pages/CaseStudies.tsx` | Drawings removed; wide entry re-laid as title/result left, details right |
 | `src/pages/CaseStudyDetail.tsx` | Banner drawing and related-card drawings removed; related cards bordered |
 | `src/pages/ServiceDetail.tsx`, `src/pages/StaffAugmentation.tsx` | Related-study drawings removed |
 | `src/components/CaseVisual.tsx`, `src/components/home/HeroCarousel.tsx`, `src/components/home/HeroVisuals.tsx` | Deleted (no longer used) |
-| `src/data/caseStudies.ts` | Comment only: `visual` kept but not rendered |
+| `src/data/caseStudies.ts` | Comment: `visual` kept but not rendered. `ATTRIBUTION_NOTE`: closing clause about illustrative visuals removed (owner decision) |
 | `scripts/qa.mjs` | Carousel tests replaced by static-hero tests (4 areas, distinct h2s, 2 links each, no carousel or drawings, 10 hero links resolve); new tests for the 7-stage list, shopping sentences, and the technology list against the data |
 | `scripts/visual-review.mjs` | Captures the hero once instead of 4 slides |
 | `docs/CONTENT_VERIFICATION_REGISTER.md` | C10 note, C11 approved wording, C12 added |
-| `docs/CASE_STUDY_ATTRIBUTION_STATUS.md` | Visuals line updated; open decision on the note |
+| `docs/CASE_STUDY_ATTRIBUTION_STATUS.md` | Visuals line updated; note change recorded |
 | `.claude/skills/ui-ux-professional/SKILL.md` | Carousel, H1 and imagery rules match the new design |
 | `docs/BETA_QUALITY_REVIEW.md` | This report |
 
@@ -108,28 +110,37 @@ Not touched: production, DNS, Supabase, migrations, auth, security headers, back
 
 ## Validation
 
+Final run, on the final code:
+
 - `npm run typecheck`: clean.
 - `npm run lint`: 0 errors, 1 existing warning (`AdminDashboard.tsx:95`, unchanged).
-- `npm run build` (with `VITE_GA_MEASUREMENT_ID=G-QATEST1234`, as QA requires): passes. Homepage prerendered at 66 KB.
-- **Full QA suite** (`QA_GA_ID=G-QATEST1234 node scripts/qa.mjs`, 45 routes × 8 widths): 360 page checks. No overflow, console errors, broken links (63 checked), missing alt text, SEO issues or axe violations, and one H1 per page. **170 of 172 interaction tests passed.** Both failures were in the tests, not the site:
-  - "Home: technology list equals the 23 documented technologies" split the rendered text on commas, which also split "AWS (Lambda, S3, EC2)". The page rendered all 23 correctly (checked separately). The test now compares the whole text with the data.
-  - "Carousel: reduced motion disables autoplay" was an old carousel test. It is replaced by a reduced-motion check on the static hero.
-- **After those test fixes:** `QA_ONLY=interactions` ran **172/172 passed**. The site code did not change between the two runs, so the full run's page checks still apply.
-- New or changed checks that passed: the hero has 4 areas, each with a distinct h2 and 2 links, and no carousel or drawings. All 10 hero links resolve, including anchors. The delivery list has exactly 7 stages with the CTA outside it. The homepage has no shopper sentences. The technology list equals the documented data, including Quality engineering. All other existing checks pass: navigation menus, mobile menu, forms, consent, routing and product CTAs.
+- `npm run build` (with `VITE_GA_MEASUREMENT_ID=G-QATEST1234`, as QA requires): passes.
+- **Full QA suite** (`QA_GA_ID=G-QATEST1234 node scripts/qa.mjs`, 45 routes × 8 widths, 360 page checks): 0 overflow, 0 console errors, 0 broken links (63 checked), 0 missing alt text, 0 SEO issues, 0 axe violations, one H1 per page. **172/172 interaction tests passed.** These include:
+  - The hero has 4 areas, each with a distinct h2 and 2 links, and no carousel or drawings.
+  - All 10 hero links resolve, including anchors.
+  - The hero is static under reduced motion.
+  - The delivery list holds exactly 7 stages, with the CTA outside it.
+  - The homepage has no shopper sentences.
+  - The technology list equals the documented data, including Quality engineering.
+  - Navigation, the mobile menu, forms, consent, routing and product CTAs all work.
+- Hero height measured in the rendered page: 1,394 px at 390 px (was 1,658), 1,181 px at 768 px (unchanged) and 894 px at 1440 px (unchanged).
+- The earlier PR 5 round had two test-side failures (a technology test that split "AWS (Lambda, S3, EC2)" at its commas, and an old carousel reduced-motion test). Both tests were fixed then and pass in this final run.
 - Not run: `npm run test:db` and `test:db:concurrency`, because no form, enquiry or Supabase code changed.
 
 ## Screenshots
 
-`before/` is the deployed commit 384c2f4 and `after/` is PR 5. Both have full pages at 1440, 768 and 390 px for: home, `/case-studies`, a case study page (`/case-studies/ai-shopping-platform`), a service page (`/services/mobile-app-development`) and `/staff-augmentation`. Both also have crops of the homepage hero, company introduction, technology and case-studies sections at each width. They were captured with consent pre-set to "reject optional", so the banner does not cover content. The products band, services and footer appear in the full homepage captures.
+- **Final (`final/`)**: full pages of home, `/case-studies` and a case study page (`/case-studies/ai-shopping-platform`), plus the homepage hero section, each at 1440, 768 and 390 px.
+- **Mobile hero comparison**: `hero-390-previous-round.png` (1,658 px) and `final/section-hero-mobile-390.png` (1,394 px).
+- **Earlier rounds** (`../before/` is the deployed commit 384c2f4; `../after/` is the previous PR 5 round): full pages of home, `/case-studies`, a case study page, a service page and `/staff-augmentation`.
+- Captured with consent pre-set to "reject optional", so the banner does not cover content.
 
 ## Remaining owner decisions
 
-1. The attribution note's closing clause about illustrative visuals (suggested: delete the clause only).
-2. Case study name approvals (all 13 pending), C2 technologies, and the D4/D10/D11 product names, all carried over.
-3. Optional further pass: the services 3 × 3 card grid and the dark contact band above the dark footer.
+1. Case study name approvals (all 13 pending), C2 technologies, and the D4/D10/D11 product names, all carried over.
+2. Optional further pass: the services 3 × 3 card grid and the dark contact band above the dark footer.
 
 ## Remaining risks and recommendations
 
 - Beta itself was not inspected directly. After merging, open the homepage once in a private window.
-- Removing the carousel removes four rotating headlines from the first screen. They are now all visible at once, which makes the hero taller on mobile (about 1,700 px at 390 px wide).
+- At 390 px the hero is still about 1,400 px, because it shows all four areas with their eight links. Making it shorter would mean hiding content, which the brief rules out.
 - Merging PR 5 into `main` deploys to beta through the Hostinger workflow. Merge only when you approve.

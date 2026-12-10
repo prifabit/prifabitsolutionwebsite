@@ -181,16 +181,16 @@ export default function Home() {
 
       {/* 1. Hero: one static, prominent H1 beside the four service areas */}
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
-        <div className="shell grid grid-cols-1 gap-8 pb-12 pt-8 sm:gap-10 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
+        <div className="shell grid grid-cols-1 gap-6 pb-8 pt-6 sm:gap-10 sm:pb-12 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
           <div className="lg:col-span-5">
             <p className="eyebrow">PriFab IT Solutions</p>
             <h1 id="home-h1" className="mt-4 font-display text-[clamp(2.25rem,1.5vw+1.5rem,2.875rem)] font-semibold leading-[1.08] tracking-[-0.022em] text-balance text-ink-900">
               Custom software and digital solutions for growing businesses
             </h1>
-            <p className="lede mt-5 max-w-[36rem]">
+            <p className="lede mt-4 max-w-[36rem] sm:mt-5">
               We design, build and support custom software, enterprise applications and digital products that solve real operational problems, and we develop our own business software.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
               <ButtonLink to={CTAS.softwareProject.href} track="home-hero" arrow className="w-full justify-center sm:w-auto">
                 {CTAS.softwareProject.label}
               </ButtonLink>
@@ -201,16 +201,16 @@ export default function Home() {
           </div>
           <ul aria-label="What PriFab does" className="border-b border-ink-900/15 lg:col-span-7">
             {heroAreas.map((a) => (
-              <li key={a.id} className="grid gap-x-8 gap-y-2 border-t border-ink-900/15 py-5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+              <li key={a.id} className="grid gap-x-8 gap-y-1 border-t border-ink-900/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-y-2 sm:py-5">
                 <p className="text-sm font-semibold text-brand-700 sm:pt-1">{a.label}</p>
                 <div>
                   <h2 className="text-lg font-semibold leading-snug text-ink-900 sm:text-xl">{a.title}</h2>
-                  <p className="mt-2 leading-relaxed text-ink-600">{a.body}</p>
-                  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-600 sm:mt-2 sm:text-base sm:leading-relaxed">{a.body}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm sm:mt-3 sm:gap-x-6 sm:gap-y-2 sm:text-base">
                     <ButtonLink to={a.primary.to} variant="arrow" track="home-hero-areas">
                       {a.primary.label}
                     </ButtonLink>
-                    <Link to={a.secondary.to} className="text-[0.95rem] font-medium text-ink-600 underline decoration-line underline-offset-4 hover:text-brand-700 hover:decoration-brand-700">
+                    <Link to={a.secondary.to} className="font-medium text-ink-600 underline decoration-line sm:text-[0.95rem] underline-offset-4 hover:text-brand-700 hover:decoration-brand-700">
                       {a.secondary.label}
                     </Link>
                   </div>

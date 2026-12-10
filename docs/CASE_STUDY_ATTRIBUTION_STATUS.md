@@ -10,7 +10,7 @@ This file is public-safe: it contains no end-customer, partner or project names.
 | `partner` | "Delivered through a technology partner. End customer not named." | The source names a delivery or technology partner. The partner is never shown as the end customer |
 | `withheld` | "Individual engineer contribution. Client identity withheld." | The source documents a PriFab engineer's role, but not the contracting route |
 
-Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. Since PR 5 (December 2026) no drawn visuals are shown for case studies; they are text-led. The shared attribution note still ends "…and the visuals are illustrative rather than screenshots of client systems"; removing that clause is an open owner decision.
+Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. Since PR 5 (December 2026) no drawn visuals are shown for case studies; they are text-led. On the owner's instruction, the closing clause of the shared attribution note ("and the visuals are illustrative rather than screenshots of client systems") was removed; the rest of the note is unchanged.
 
 ## Status by study
 

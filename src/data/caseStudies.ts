@@ -753,4 +753,4 @@ export function getCaseStudiesBySlugs(slugs: string[]) {
 export const FEATURED_CASE_STUDIES = CASE_STUDIES.filter((c) => c.featured);
 
 export const ATTRIBUTION_NOTE =
-  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved, and the visuals are illustrative rather than screenshots of client systems.';
+  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved.';
