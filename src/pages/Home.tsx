@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
-import CaseVisual from '../components/CaseVisual';
 import HeroCarousel, { type HeroSlide } from '../components/home/HeroCarousel';
 import { CollaborationVisual, ConnectedProductsVisual, LifecycleVisual, WorkflowVisual } from '../components/home/HeroVisuals';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
@@ -83,6 +82,10 @@ const HOME_SERVICES = [
 
 const HOME_SOLUTIONS = SOLUTIONS.filter((s) => s.id !== 'education');
 const leadProducts = PRODUCTS.filter((p) => p.lead);
+// Homepage shows only technologies evidenced in the case studies (register C2).
+const HOME_TECH = TECH_GROUPS.slice(0, 6)
+  .map((g) => ({ ...g, items: g.items.filter((t) => t.documented) }))
+  .filter((g) => g.items.length > 0);
 const otherProducts = PRODUCTS.filter((p) => !p.lead);
 
 const pick = (slugs: string[]) => slugs.map((s) => getCaseStudy(s)).filter((c): c is CaseStudy => Boolean(c));
@@ -294,9 +297,10 @@ export default function Home() {
               View all products
             </ButtonLink>
           </div>
-          <div className="mt-12 grid gap-px overflow-hidden rounded bg-line-dark md:grid-cols-2">
+          {/* One column per lead product, so an odd count never leaves an empty filled cell. */}
+          <div className={`mt-12 grid gap-px overflow-hidden rounded bg-line-dark ${leadProducts.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
             {leadProducts.map((p) => (
-              <article key={p.id} className="flex flex-col bg-ink-900 p-7 sm:p-9">
+              <article key={p.id} className="flex flex-col bg-ink-900 p-7 sm:p-8">
                 <p className="text-sm text-brand-300">{p.tagline}</p>
                 <h3 className="mt-2 text-2xl font-semibold text-white">{p.name}</h3>
                 <p className="mt-3 leading-relaxed text-ink-300">{p.description}</p>
@@ -346,30 +350,18 @@ export default function Home() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Technology"
-              title={<span id="tech-h">Technologies grouped by what they are used for</span>}
-              intro={
-                <>
-                  Items marked with a <span aria-hidden="true" className="inline-block h-2 w-2 -translate-y-px rounded-full bg-brand-600 align-middle" /> dot appear in the work described in our case studies.
-                </>
-              }
+              title={<span id="tech-h">Technologies used in our documented work</span>}
+              intro="Only technologies that appear in the work described in our case studies are listed here. The Technology page covers the wider set we work with."
             />
             <ButtonLink to="/technologies" variant="arrow">
               Technology details
             </ButtonLink>
           </div>
           <div className="mt-10 border-t border-ink-900/15">
-            {TECH_GROUPS.slice(0, 6).map((g) => (
+            {HOME_TECH.map((g) => (
               <div key={g.key} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-8">
                 <h3 className="font-semibold text-ink-900 md:col-span-3">{g.title}</h3>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2 md:col-span-9">
-                  {g.items.map((t) => (
-                    <li key={t.name} className="inline-flex items-center gap-2 text-ink-700">
-                      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${t.documented ? 'bg-brand-600' : 'bg-ink-300'}`} />
-                      {t.name}
-                      {t.documented && <span className="sr-only">(used in documented projects)</span>}
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-ink-700 md:col-span-9">{g.items.map((t) => t.name).join(', ')}</p>
               </div>
             ))}
           </div>
@@ -408,23 +400,22 @@ export default function Home() {
             title={<span id="approach-h">From requirements to long-term support</span>}
             intro="The same seven stages apply whether we build a new application or take over one you already run."
           />
-          <ol className="mt-12 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {/* Exactly seven numbered stages; the consultation CTA sits outside the list. */}
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {approach.map((step, i) => (
-              <li key={step.title} className="flex flex-col bg-white p-6">
+              <li key={step.title} className="border-t border-ink-900/15 pt-5">
                 <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
                 <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
               </li>
             ))}
-            <li className="flex flex-col justify-between bg-ink-900 p-6 text-white">
-              <p className="text-lg font-semibold leading-snug">Start with a conversation about your requirements.</p>
-              <div className="pt-6">
-                <ButtonLink to={CTAS.consultation.href} variant="brand" track="home-approach">
-                  {CTAS.consultation.label}
-                </ButtonLink>
-              </div>
-            </li>
           </ol>
+          <div className="mt-12 flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-lg font-semibold leading-snug text-ink-900">Start with a conversation about your requirements.</p>
+            <ButtonLink to={CTAS.consultation.href} variant="secondary" track="home-approach" className="justify-center">
+              {CTAS.consultation.label}
+            </ButtonLink>
+          </div>
         </div>
       </section>
 
@@ -459,9 +450,9 @@ export default function Home() {
             </ButtonLink>
           </div>
 
-          <article className="mt-12 grid overflow-hidden rounded border border-line lg:grid-cols-12">
-            <CaseVisual kind={lead.visual} className="min-h-[260px] lg:col-span-6 lg:min-h-full" />
-            <div className="p-6 sm:p-9 lg:col-span-6">
+          {/* Text only: no drawn interfaces stand in for client systems on the homepage. */}
+          <article className="mt-12 grid gap-8 border-t-2 border-ink-900 pt-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
               <p className="meta">
                 {lead.industry} · {lead.solutionType}
               </p>
@@ -470,50 +461,47 @@ export default function Home() {
                   {lead.title}
                 </Link>
               </h3>
-              <dl className="mt-6 divide-y divide-line border-y border-line text-[0.95rem]">
-                {[
-                  ['Context', lead.client],
-                  ['PriFab contribution', `${lead.role}. ${lead.contribution[1]}`],
-                  ['Technology', lead.stack.slice(0, 4).join(', ')],
-                  ['Documented outcome', lead.results[0]],
-                ].map(([k, v]) => (
-                  <div key={k} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                    <dt className="font-medium text-ink-900">{k}</dt>
-                    <dd className="text-ink-600">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-5 space-y-4">
                 <AttributionTag study={lead} />
                 <ButtonLink to={`/case-studies/${lead.slug}`} variant="arrow">
                   Read the case study
                 </ButtonLink>
               </div>
             </div>
+            <dl className="divide-y divide-line border-y border-line text-[0.95rem] lg:col-span-7">
+              {[
+                ['Context', lead.client],
+                ['PriFab contribution', `${lead.role}. ${lead.contribution[1]}`],
+                ['Technology', lead.stack.slice(0, 4).join(', ')],
+                ['Documented outcome', lead.results[0]],
+              ].map(([k, v]) => (
+                <div key={k} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                  <dt className="font-medium text-ink-900">{k}</dt>
+                  <dd className="text-ink-600">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
 
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
+          <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-3">
             {supporting.map((c) => (
-              <article key={c.slug} className="flex flex-col overflow-hidden rounded border border-line">
-                <CaseVisual kind={c.visual} className="aspect-[16/10]" />
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="meta">{c.industry}</p>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">
-                    <Link to={`/case-studies/${c.slug}`} className="hover:text-brand-700">
-                      {c.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{c.summary}</p>
-                  <p className="mt-4 text-sm text-ink-700">
-                    <span className="font-medium text-ink-900">Role:</span> {c.role}
-                  </p>
-                  <div className="mt-auto pt-5">
-                    <AttributionTag study={c} />
-                  </div>
+              <li key={c.slug} className="flex flex-col border-t border-ink-900/15 pt-5">
+                <p className="meta">{c.industry}</p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">
+                  <Link to={`/case-studies/${c.slug}`} className="hover:text-brand-700">
+                    {c.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{c.summary}</p>
+                <p className="mt-4 text-sm text-ink-700">
+                  <span className="font-medium text-ink-900">Role:</span> {c.role}
+                </p>
+                <div className="mt-auto pt-4">
+                  <AttributionTag study={c} />
                 </div>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-500">{ATTRIBUTION_NOTE}</p>
         </div>
       </section>

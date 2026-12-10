@@ -948,6 +948,11 @@ if (ONLY_CONSENT) {
   test('Carousel: each slide has its own distinct h2', slideH.length === 4 && new Set(slideH).size === 4 && slideH.every(Boolean), slideH);
   const stages = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
   test('Home: seven delivery stages in the approach grid', stages === 7, stages);
+  const approachItems = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.length);
+  const ctaOutside = await page.$$eval('section[aria-labelledby="approach-h"] a[href*="service=consultation"]', (as) => as.length > 0 && as.every((a) => !a.closest('ol')));
+  test('Home: approach list holds only the seven stages; consultation CTA outside it', approachItems === 7 && ctaOutside, { approachItems, ctaOutside });
+  const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
+  test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
   const hiddenTabbable = await page.evaluate(() =>
     [...document.querySelectorAll('[aria-roledescription="slide"][aria-hidden="true"]')].every((el) => el.hasAttribute('inert')),
   );

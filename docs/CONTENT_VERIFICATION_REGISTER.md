@@ -74,6 +74,7 @@ Revised 10 December 2026 (Asset Management Platform evidence pack): a seventh pr
 | C9 | Engineering Support and Flexible Engagements as one service with three models: individual engineering support, project or workstream delivery, long-term dedicated development teams | Services, `/staff-augmentation`, Home, contact form | Verify that all three models are offered today |
 | C10 | Homepage hero copy: H1 "Custom software and digital solutions for growing businesses", the lede, and the four slide headlines and bodies | `src/pages/Home.tsx` | Verify. Adapted from the H1 suggested in the V3.1 brief; no figures or client claims |
 | C7 | IT services positioning: "An IT services and software company"; outsourcing presented as one complementary offering | Home, About, Services, meta descriptions | Owner decision. Confirms the commercial priority set in the V3 brief |
+| C11 | **Homepage technology section (changed, 10 December 2026).** The homepage now lists only technologies marked `documented` (used in the case studies). Heading was "Technologies grouped by what they are used for" with a dot legend; it is now "Technologies used in our documented work", with the intro "Only technologies that appear in the work described in our case studies are listed here. The Technology page covers the wider set we work with." The full list, including the C2 items, is unchanged on `/technologies` | `src/pages/Home.tsx` | **Owner decision.** Approve, or confirm C2 items so they can return to the homepage |
 
 ## D. Products
 
