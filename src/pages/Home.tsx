@@ -183,8 +183,7 @@ export default function Home() {
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
         <div className="shell grid grid-cols-1 gap-6 pb-8 pt-6 sm:gap-10 sm:pb-12 sm:pt-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16 lg:pt-14">
           <div className="lg:col-span-5">
-            <p className="eyebrow">PriFab IT Solutions</p>
-            <h1 id="home-h1" className="mt-4 font-display text-[clamp(2.25rem,1.5vw+1.5rem,2.875rem)] font-semibold leading-[1.08] tracking-[-0.022em] text-balance text-ink-900">
+            <h1 id="home-h1" className="font-display text-[clamp(2.25rem,1.5vw+1.5rem,2.875rem)] font-semibold leading-[1.08] tracking-[-0.022em] text-balance text-ink-900">
               Custom software and digital solutions for growing businesses
             </h1>
             <p className="lede mt-4 max-w-[36rem] sm:mt-5">
@@ -205,7 +204,7 @@ export default function Home() {
                 <p className="text-sm font-semibold text-brand-700 sm:pt-1">{a.label}</p>
                 <div>
                   <h2 className="text-lg font-semibold leading-snug text-ink-900 sm:text-xl">{a.title}</h2>
-                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-600 sm:mt-2 sm:text-base sm:leading-relaxed">{a.body}</p>
+                  <p className="mt-2 hidden text-base leading-relaxed text-ink-600 sm:block">{a.body}</p>
                   <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm sm:mt-3 sm:gap-x-6 sm:gap-y-2 sm:text-base">
                     <ButtonLink to={a.primary.to} variant="arrow" track="home-hero-areas">
                       {a.primary.label}
@@ -260,11 +259,12 @@ export default function Home() {
           <ul className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {HOME_SERVICES.map((service) => (
               <li key={service.slug} className="bg-white">
-                <Link to={service.href} className="group flex h-full flex-col p-6 transition-colors hover:bg-paper">
-                  <h3 className="text-lg font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{service.name}</h3>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{service.summary}</p>
-                  <span className="mt-auto pt-5">
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-brand-700" />
+                <Link to={service.href} className="group flex h-full items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-paper sm:flex-col sm:items-stretch sm:justify-start sm:p-6">
+                  <h3 className="text-base font-semibold leading-snug text-ink-900 group-hover:text-brand-700 sm:text-lg">{service.name}</h3>
+                  <p className="mt-3 hidden text-[0.95rem] leading-relaxed text-ink-600 sm:block">{service.summary}</p>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-brand-700 sm:mt-auto sm:pt-5">
+                    <span className="hidden sm:inline">View service</span>
+                    <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>
               </li>
@@ -363,99 +363,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Technology */}
-      <section className="section" aria-labelledby="tech-h">
-        <div className="shell">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading
-              eyebrow="Technology"
-              title={<span id="tech-h">Technologies across our documented projects</span>}
-              intro="A selection of technologies used across the projects featured in our case studies. Explore our Technology page for the broader range of tools and platforms we work with."
-            />
-            <ButtonLink to="/technologies" variant="arrow">
-              Technology details
-            </ButtonLink>
-          </div>
-          <div className="mt-10 border-t border-ink-900/15">
-            {HOME_TECH.map((g) => (
-              <div key={g.key} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-8">
-                <h3 className="font-semibold text-ink-900 md:col-span-3">{g.title}</h3>
-                <p className="text-ink-700 md:col-span-9">{g.items.map((t) => t.name).join(', ')}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Industries */}
-      <section className="section border-t border-line bg-paper" aria-labelledby="industries-h">
-        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Industries" title={<span id="industries-h">Sectors we work in</span>} />
-            <div className="mt-7">
-              <ButtonLink to="/industries" variant="arrow">
-                Explore industries
-              </ButtonLink>
-            </div>
-          </div>
-          <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
-            {INDUSTRIES.map(([id, name]) => (
-              <li key={id} className="border-b border-line">
-                <Link to={`/industries#${id}`} className="group flex items-center justify-between gap-3 py-4 text-ink-800 hover:text-brand-700">
-                  {name}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-400 group-hover:text-brand-700" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 8. Delivery approach: 4 + 3 grid with a closing call to action */}
-      <section id="approach" className="section scroll-mt-20" aria-labelledby="approach-h">
-        <div className="shell">
-          <SectionHeading
-            eyebrow="How we deliver"
-            title={<span id="approach-h">From requirements to long-term support</span>}
-            intro="The same seven stages apply whether we build a new application or take over one you already run."
-          />
-          {/* Exactly seven numbered stages; the consultation CTA sits outside the list. */}
-          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {approach.map((step, i) => (
-              <li key={step.title} className="border-t border-ink-900/15 pt-5">
-                <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
-                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-lg font-semibold leading-snug text-ink-900">Start with a conversation about your requirements.</p>
-            <ButtonLink to={CTAS.consultation.href} variant="secondary" track="home-approach" className="justify-center">
-              {CTAS.consultation.label}
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Why PriFab */}
-      <section className="section border-t border-line bg-paper" aria-labelledby="why-h">
-        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Why PriFab" title={<span id="why-h">What working with us looks like</span>} />
-          </div>
-          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
-            {reasons.map((r) => (
-              <div key={r.title} className="border-t border-ink-900/15 pt-5">
-                <dt className="text-lg font-semibold text-ink-900">{r.title}</dt>
-                <dd className="mt-2 leading-relaxed text-ink-600">{r.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* 10. Case studies */}
+      {/* 6. Case studies */}
       <section className="section" aria-labelledby="work-h">
         <div className="shell">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -522,6 +430,98 @@ export default function Home() {
             ))}
           </ul>
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-ink-500">{ATTRIBUTION_NOTE}</p>
+        </div>
+      </section>
+
+      {/* 7. Delivery approach: 4 + 3 grid with a closing call to action */}
+      <section id="approach" className="section scroll-mt-20" aria-labelledby="approach-h">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="How we deliver"
+            title={<span id="approach-h">From requirements to long-term support</span>}
+            intro="The same seven stages apply whether we build a new application or take over one you already run."
+          />
+          {/* Exactly seven numbered stages; the consultation CTA sits outside the list. */}
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {approach.map((step, i) => (
+              <li key={step.title} className="border-t border-ink-900/15 pt-5">
+                <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-12 flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-lg font-semibold leading-snug text-ink-900">Start with a conversation about your requirements.</p>
+            <ButtonLink to={CTAS.consultation.href} variant="secondary" track="home-approach" className="justify-center">
+              {CTAS.consultation.label}
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Why PriFab */}
+      <section className="section border-t border-line bg-paper" aria-labelledby="why-h">
+        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Why PriFab" title={<span id="why-h">What working with us looks like</span>} />
+          </div>
+          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+            {reasons.map((r) => (
+              <div key={r.title} className="border-t border-ink-900/15 pt-5">
+                <dt className="text-lg font-semibold text-ink-900">{r.title}</dt>
+                <dd className="mt-2 leading-relaxed text-ink-600">{r.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 9. Industries */}
+      <section className="section border-t border-line bg-paper" aria-labelledby="industries-h">
+        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Industries" title={<span id="industries-h">Sectors we work in</span>} />
+            <div className="mt-7">
+              <ButtonLink to="/industries" variant="arrow">
+                Explore industries
+              </ButtonLink>
+            </div>
+          </div>
+          <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+            {INDUSTRIES.map(([id, name]) => (
+              <li key={id} className="border-b border-line">
+                <Link to={`/industries#${id}`} className="group flex items-center justify-between gap-3 py-4 text-ink-800 hover:text-brand-700">
+                  {name}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-400 group-hover:text-brand-700" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 10. Technology */}
+      <section className="section" aria-labelledby="tech-h">
+        <div className="shell">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow="Technology"
+              title={<span id="tech-h">Technologies across our documented projects</span>}
+              intro="A selection of technologies used across the projects featured in our case studies. Explore our Technology page for the broader range of tools and platforms we work with."
+            />
+            <ButtonLink to="/technologies" variant="arrow">
+              Technology details
+            </ButtonLink>
+          </div>
+          <div className="mt-10 hidden border-t border-ink-900/15 sm:block">
+            {HOME_TECH.map((g) => (
+              <div key={g.key} className="grid gap-3 border-b border-line py-5 md:grid-cols-12 md:gap-8">
+                <h3 className="font-semibold text-ink-900 md:col-span-3">{g.title}</h3>
+                <p className="text-ink-700 md:col-span-9">{g.items.map((t) => t.name).join(', ')}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
