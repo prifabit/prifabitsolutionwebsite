@@ -6,6 +6,16 @@ import CtaBand from '../components/ui/CtaBand';
 import { OFFICES } from '../lib/site';
 import { CASE_STUDIES } from '../data/caseStudies';
 
+const approach = [
+  { title: 'Requirement discovery', body: 'We learn the business goal, the users, the systems involved and the constraints.' },
+  { title: 'Solution planning', body: 'Scope, priorities, team, milestones and commercial terms, agreed in writing.' },
+  { title: 'UI/UX and architecture', body: 'Workflows, interface designs and technical architecture, reviewed before the main build.' },
+  { title: 'Development', body: 'Iterative delivery, with working software demonstrated at regular intervals.' },
+  { title: 'Quality assurance', body: 'Functional, regression and performance testing alongside development.' },
+  { title: 'Deployment', body: 'Release, environment set-up, data migration and handover, planned in advance.' },
+  { title: 'Maintenance and continuous improvement', body: 'Monitoring, fixes, updates and improvements after go-live.' },
+];
+
 const principles = [
   {
     title: 'Experienced people on real work',
@@ -129,6 +139,26 @@ export default function About() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* How we deliver (moved from the homepage, December 2026). Seven stages only. */}
+      <section id="approach" className="section scroll-mt-20" aria-labelledby="approach-h">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="How we deliver"
+            title={<span id="approach-h">From requirements to long-term support</span>}
+            intro="The same seven stages apply whether we build a new application or take over one you already run."
+          />
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {approach.map((step, i) => (
+              <li key={step.title} className="border-t border-ink-900/15 pt-5">
+                <p className="text-sm font-semibold text-brand-700">Stage {i + 1}</p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900">{step.title}</h3>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{step.body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

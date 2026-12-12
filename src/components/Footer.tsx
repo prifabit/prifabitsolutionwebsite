@@ -35,7 +35,7 @@ const columns = [
     title: 'Company',
     links: [
       { label: 'About us', href: '/about' },
-      { label: 'How we deliver', href: '/#approach' },
+      { label: 'How we deliver', href: '/about#approach' },
       { label: 'Case studies', href: '/case-studies' },
       { label: 'Technology expertise', href: '/technologies' },
       { label: 'Insights', href: '/blog' },

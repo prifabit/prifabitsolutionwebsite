@@ -927,15 +927,29 @@ if (ONLY_CONSENT) {
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  // Hero: static H1 beside four service areas (the carousel was removed in PR 5)
+  // Hero: one H1, one sentence, two CTAs and a real product screenshot (simplified homepage, December 2026)
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const heroAreas = await page.$$eval('section[aria-labelledby="home-h1"] ul[aria-label="What PriFab does"] > li', (ls) => ls.map((l) => ({ h2: l.querySelector('h2')?.textContent?.trim(), links: l.querySelectorAll('a[href]').length })));
-  test('Hero: four service areas, each with a distinct h2 and two links', heroAreas.length === 4 && new Set(heroAreas.map((a) => a.h2)).size === 4 && heroAreas.every((a) => a.h2 && a.links === 2) && /Web and mobile applications/.test(heroAreas[0]?.h2 || ''), heroAreas);
-  const heroDrawn = await page.evaluate(() => {
+  const hero = await page.evaluate(() => {
     const s = document.querySelector('section[aria-labelledby="home-h1"]');
-    return { carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length, illustrative: /Illustrative/.test(s?.textContent || ''), svg: s?.querySelectorAll('svg:not([aria-hidden="true"])').length ?? 0 };
+    const img = s?.querySelector('figure img');
+    return {
+      carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length,
+      links: s?.querySelectorAll('a[href]').length ?? 0,
+      h2: s?.querySelectorAll('h2').length ?? 0,
+      img: Boolean(img && img.complete && img.naturalWidth > 0 && /\/products\//.test(img.currentSrc)),
+      illustrative: /Illustrative/.test(s?.textContent || ''),
+    };
   });
-  test('Hero: no carousel and no drawn illustrations', heroDrawn.carousel === 0 && !heroDrawn.illustrative && heroDrawn.svg === 0, heroDrawn);
+  test('Hero: no carousel, two CTAs, no extra headings, real product screenshot loaded', hero.carousel === 0 && hero.links === 2 && hero.h2 === 0 && hero.img && !hero.illustrative, hero);
+  const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
+  test('Home: simplified section order (hero, what we do, products, why, work, FAQ, contact)', JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'services-h', 'products-h', 'why-h', 'work-h', 'faq-h', 'contact-h']), homeSections);
+  const faq = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('section[aria-labelledby="faq-h"] details')];
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => { try { return JSON.parse(x.textContent || ''); } catch { return null; } }).flat();
+    const faqLd = ld.find((x) => x && x['@type'] === 'FAQPage');
+    return { items: items.length, ld: faqLd ? faqLd.mainEntity.length : 0 };
+  });
+  test('Home: FAQ items match the FAQPage structured data', faq.items >= 4 && faq.items === faq.ld, faq);
   // The page H1 is visible, large and says what PriFab does.
   const h1 = await page.evaluate(() => {
     const all = [...document.querySelectorAll('h1')];
@@ -946,30 +960,20 @@ if (ONLY_CONSENT) {
     return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
   });
   test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
-  const stages = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
-  test('Home: seven delivery stages in the approach grid', stages === 7, stages);
-  const approachItems = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.length);
-  const ctaOutside = await page.$$eval('section[aria-labelledby="approach-h"] a[href*="service=consultation"]', (as) => as.length > 0 && as.every((a) => !a.closest('ol')));
-  test('Home: approach list holds only the seven stages; consultation CTA outside it', approachItems === 7 && ctaOutside, { approachItems, ctaOutside });
   const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
   test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
-  // Technology: only documented items, every group that has any (register C11)
-  const techRows = await page.$$eval('section[aria-labelledby="tech-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
-  const techText = await page.$$eval('section[aria-labelledby="tech-h"] h3 + p', (ps) => ps.map((p) => (p.textContent || '').trim()).join(', '));
-  const techSrc = readFileSync('src/data/technologies.ts', 'utf8');
-  const documented = [...techSrc.matchAll(/name: '([^']+)', documented: true/g)].map((m) => m[1]);
-  test(`Home: technology list equals the ${documented.length} documented technologies`, techText === documented.join(', ') && techRows.includes('Quality engineering'), { techRows, techText, documented: documented.length });
-  // Every hero CTA resolves to a real page (and anchor where given).
+  // Every hero CTA resolves to a real page.
   const ctas = await page.$$eval('section[aria-labelledby="home-h1"] a[href]', (as) => as.map((a) => a.getAttribute('href')));
   const ctaResults = [];
   for (const href of ctas) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' });
-    const notFound = await page.evaluate(() => document.title.startsWith('Page not found'));
-    const hash = href.includes('#') ? href.split('#')[1] : null;
-    const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
-    ctaResults.push({ href, ok: !notFound && anchorOk });
+    ctaResults.push({ href, ok: !(await page.evaluate(() => document.title.startsWith('Page not found'))) });
   }
-  test(`Hero: all ${ctas.length} hero CTAs resolve (pages and anchors)`, ctas.length === 10 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  test(`Hero: all ${ctas.length} hero CTAs resolve`, ctas.length === 2 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  // How we deliver moved to /about#approach: seven stages, reachable from the footer and menu.
+  await page.goto(BASE + '/about#approach', { waitUntil: 'networkidle' });
+  const stages = await page.$$eval('section#approach ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
+  test('About: seven delivery stages at #approach', stages === 7, stages);
   await ctx.close();
 }
 {
@@ -978,11 +982,10 @@ if (ONLY_CONSENT) {
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const firstArea = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
+  const heroText = await page.locator('section[aria-labelledby="home-h1"]').textContent();
   await page.waitForTimeout(1500);
-  const stillFirst = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
-  const visibleAreas = await page.$$eval('section[aria-labelledby="home-h1"] h2', (hs) => hs.filter((h) => h.getBoundingClientRect().height > 0).length);
-  test('Hero: reduced motion, static areas and no pause control', firstArea === stillFirst && visibleAreas === 4 && (await page.locator('button[aria-label^="Pause"]').count()) === 0, { visibleAreas });
+  const heroText2 = await page.locator('section[aria-labelledby="home-h1"]').textContent();
+  test('Hero: reduced motion, static content and no pause control', heroText === heroText2 && (await page.locator('button[aria-label^="Pause"]').count()) === 0);
   await ctx.close();
 }
 {
