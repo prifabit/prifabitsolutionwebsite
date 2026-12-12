@@ -5,16 +5,39 @@ Since V3.2 every logo on the site is drawn by one component,
 `src/config/brand.ts`. To change the logo, add the files and edit that one
 config file. No page or layout file needs to change.
 
-Until an official logo is configured, the site shows a plain text wordmark,
-"PriFab IT Solutions", set in the site font. It is a placeholder, not a logo
-design.
+**Current status (December 2026):** the official logo supplied by PriFab
+(`PF_IT_Logo.png`, 4000 × 4000 transparent PNG) is configured. See "Official
+logo files" below. If `logo` in `brand.ts` is ever set back to `null`, the site
+falls back to a plain text wordmark.
+
+## Official logo files
+
+The supplied file had a large empty margin (artwork 3593 × 994 inside a
+4000 × 4000 square). Only the transparent margin was trimmed; the artwork was
+not redrawn, recoloured or stretched.
+
+| File | Size | Use |
+|---|---|---|
+| `assets/brand/prifab-logo-master.png` | 3593 × 994 | Trimmed master (not served) |
+| `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Master with the wordmark in white (not served) |
+| `assets/brand/prifab-mark-master.png` | 1475 × 994 | PF symbol only (not served) |
+| `public/brand/prifab-logo.png`, `@2x` | 289 × 80, 578 × 160 | Header, admin sign-in |
+| `public/brand/prifab-logo-dark.png`, `@2x` | 289 × 80, 578 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
+| `public/brand/prifab-mark.png`, `@2x` | 119 × 80, 237 × 160 | PF symbol, for compact uses |
+| `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`) |
+| `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | PF symbol, transparent |
+| `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | PF symbol on white (listed in `site.webmanifest`) |
+| `public/og-image.jpg` | 1200 × 630 | Social share card, logo replaced with the sharp version |
+
+No SVG exists yet. If PriFab's designer supplies a vector SVG (text outlined),
+add it as `svg` in `brand.ts`; the PNGs stay as the fallback.
 
 ## Where the logo appears
 
 | Place | Background | Variant used | Displayed height |
 |---|---|---|---|
-| Header (all pages) | White | `light` | 32 px on mobile, 36 px on tablet, 40 px on desktop |
-| Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 36 px |
+| Header (all pages) | White | `light` | 36 px below 640 px wide, 40 px from 640 px |
+| Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 44 px |
 | Admin sign-in | White | `light` | 40 px |
 
 The slot height is fixed, and the width follows the artwork's own proportions.

@@ -10,8 +10,8 @@ type Size = 'header' | 'footer' | 'auth';
  * cannot crowd the navigation.
  */
 const SLOT: Record<Size, { box: string; img: string; maxW: string }> = {
-  header: { box: 'h-10', img: 'h-8 sm:h-9 lg:h-10', maxW: 'max-w-[200px] sm:max-w-[220px]' },
-  footer: { box: 'h-10', img: 'h-9', maxW: 'max-w-[220px]' },
+  header: { box: 'h-10', img: 'h-9 sm:h-10', maxW: 'max-w-[200px] sm:max-w-[220px]' },
+  footer: { box: 'h-11', img: 'h-11', maxW: 'max-w-[220px]' },
   auth: { box: 'h-12', img: 'h-10', maxW: 'max-w-[240px]' },
 };
 
