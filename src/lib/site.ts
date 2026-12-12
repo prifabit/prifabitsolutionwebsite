@@ -189,7 +189,7 @@ export const PRIMARY_NAV: NavItem[] = [
       {
         links: [
           { label: 'About us', href: '/about' },
-          { label: 'How we deliver', href: '/#approach' },
+          { label: 'How we deliver', href: '/about#approach' },
           { label: 'Case studies', href: '/case-studies' },
           { label: 'Technology expertise', href: '/technologies' },
           { label: 'Careers', href: '/careers' },
