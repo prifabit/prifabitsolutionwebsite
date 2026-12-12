@@ -39,6 +39,8 @@ export const CASE_FILTERS: { key: CaseFilter | 'all'; label: string }[] = [
   { key: 'ai-data', label: 'AI and Data' },
 ];
 
+// Not rendered since PR 5 (owner decision: no drawn interfaces). Kept so an
+// approved screenshot can be mapped to a study later.
 export type CaseVisualKind =
   | 'property-app'
   | 'rental-app'
@@ -751,4 +753,4 @@ export function getCaseStudiesBySlugs(slugs: string[]) {
 export const FEATURED_CASE_STUDIES = CASE_STUDIES.filter((c) => c.featured);
 
 export const ATTRIBUTION_NOTE =
-  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved, and the visuals are illustrative rather than screenshots of client systems.';
+  'These case studies describe the work of PriFab-provided engineers working within client and technology partner delivery teams. Some projects were delivered through indirect engagements, where another company held the client relationship. Client and project names are withheld unless publication has been approved.';

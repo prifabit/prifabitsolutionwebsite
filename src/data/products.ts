@@ -7,6 +7,20 @@
 // used. Audience and value lines are plain restatements of the listed
 // features; see docs/CONTENT_VERIFICATION_REGISTER.md section D.
 
+/**
+ * A real product screenshot. `src` has no extension or width: files live in
+ * public/ as `${src}-${w}.webp`, at 1600 and 960 (desktop) or 780 and 390
+ * (mobile) pixels wide. Screenshots must use demo data only.
+ */
+export interface ProductScreen {
+  src: string;
+  device?: 'desktop' | 'mobile';
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -26,50 +40,78 @@ export interface Product {
     customers: string[];
     capabilityGroups: { title: string; items: string[] }[];
     workflow: { title: string; body: string }[];
+    /** Real product screenshot shown beside the positioning (approved by PriFab). */
+    hero?: ProductScreen;
+    /** Further real screenshots, shown under the capabilities. */
+    screens?: ProductScreen[];
+    /** One line introducing the screenshots. */
+    screensIntro?: string;
+    /** Heading for the screenshots. Defaults to "Screens from {name}". */
+    screensTitle?: string;
   };
 }
 
 export const PRODUCTS: Product[] = [
   {
+    // VanSales facts come from PriFab's product evidence pack (December 2026),
+    // compiled from the VanSales codebase: only features marked "Live" there
+    // are listed. Partial or planned items (live FTA e-invoicing, direct ERP
+    // connectors, AI shelf analysis, Bluetooth printing, multi-company) are
+    // deliberately left out. Register D2, D7, D10.
     id: 'vansales',
     name: 'VanSales',
-    tagline: 'Mobile sales and distribution management',
+    tagline: 'Field sales and van distribution management',
     description:
-      'A mobile sales solution for van sales and distribution teams, with messaging-bot inventory queries, real-time stock visibility, route planning and sales analytics.',
-    audience: 'Distributors, wholesalers and FMCG companies with field and van sales teams',
+      'A web back office and an offline-capable mobile app for distributors that run delivery vans. VanSales connects warehouse stock, van loads, order capture, VAT invoicing, collections and the end-of-day settlement in one system.',
+    audience: 'FMCG distributors and wholesalers with van and field sales teams',
     features: [
-      'Inventory queries through messaging bots',
-      'Real-time inventory tracking and alerts',
-      'Route planning',
-      'Customer relationship management',
-      'Sales analytics and reporting',
-      'Offline capability with cloud sync',
-      'GPS tracking and geofencing',
-      'Payment processing',
+      'Orders and VAT invoices, with English and Arabic print layouts',
+      'Van stock, load requests and van-to-van transfers',
+      'Beat plans and journey plans with GPS and geofence check-in',
+      'Collections by cash, cheque, card and bank transfer',
+      'Sales returns with photo evidence',
+      'End-of-day cash and stock settlement',
+      'Offline order capture on Android and iOS, with sync',
+      'Operational reports with CSV export',
     ],
     value: [
-      'One view of stock, orders and routes for office and field staff',
-      'Sales teams keep working without a connection and sync later',
-      'Managers see sales performance without waiting for manual reports',
+      'Warehouse stock, van stock and field sales in one system instead of separate spreadsheets',
+      'Field executives keep taking orders without a connection, and records sync when it returns',
+      'Each day closes with a cash and stock settlement that the back office approves',
     ],
     enquiry: 'product-vansales',
     demoLabel: 'Request a VanSales demo',
     lead: true,
     showcase: {
       problem:
-        'When stock, routes and sales are kept on paper or in separate spreadsheets, van stock and the day\'s sales are reconciled only after the route, and managers see performance late.',
-      customers: ['Distributors and wholesalers', 'FMCG companies with van or route sales', 'Field sales teams that often work without a connection'],
+        'When orders are written on paper, van stock is counted by hand and sales sit in separate spreadsheets, nobody can see what is on each van, and cash and stock are reconciled late.',
+      customers: ['FMCG distributors and wholesalers', 'Companies running delivery vans from a warehouse', 'Field sales teams that often work without a connection'],
       capabilityGroups: [
-        { title: 'Stock and inventory', items: ['Inventory queries through messaging bots', 'Real-time inventory tracking and alerts'] },
-        { title: 'Routes and field teams', items: ['Route planning', 'GPS tracking and geofencing', 'Offline capability with cloud sync'] },
-        { title: 'Customers, sales and payments', items: ['Customer relationship management', 'Payment processing', 'Sales analytics and reporting'] },
+        { title: 'Stock and warehouse', items: ['Van stock and load requests', 'Van-to-van transfers and van unload', 'Warehouses, goods received notes and a stock ledger', 'Stock reconciliation'] },
+        { title: 'Field sales and routes', items: ['Beat plans and journey plans', 'GPS and geofence check-in at outlets', 'Orders with VAT, offline on Android and iOS', 'Returns with photo evidence'] },
+        { title: 'Finance and control', items: ['VAT invoices in English and Arabic', 'Collections, credit notes and receivables', 'End-of-day cash and stock settlement', 'Operational reports with CSV export'] },
       ],
       workflow: [
-        { title: 'Plan the route', body: 'Routes are planned before the van leaves, with customer details to hand.' },
-        { title: 'Check stock on the van', body: 'Stock is tracked in real time, with alerts, and can be queried through a messaging bot.' },
-        { title: 'Visit customers', body: 'Visits and sales are recorded against each customer, with GPS tracking and geofencing.' },
-        { title: 'Keep working offline', body: 'The app works without a connection and syncs to the cloud when one is available.' },
-        { title: 'Review performance', body: 'Managers see sales analytics and reports without waiting for manual summaries.' },
+        { title: 'Load the van', body: 'The warehouse approves a load request and the field executive starts the shift on the mobile app.' },
+        { title: 'Follow the beat plan', body: 'The executive works through the day\'s beat plan and checks in at each outlet with GPS and geofence verification.' },
+        { title: 'Take orders', body: 'Orders are created online or offline, with VAT calculated and an invoice or receipt preview.' },
+        { title: 'Collect and record returns', body: 'Payments and returns with photo evidence are recorded against the customer\'s invoices.' },
+        { title: 'Sync and settle', body: 'Offline records sync to the server, and the executive submits closing cash and van stock counts for approval.' },
+      ],
+      hero: {
+        src: '/products/vansales/dashboard',
+        width: 1600,
+        height: 1000,
+        alt: 'VanSales back office dashboard showing revenue, active orders, active vans, a fleet tracking map and recent collections and orders.',
+        caption: 'VanSales back office: the Command Center dashboard. Demo data.',
+      },
+      screensIntro: 'The back office on the web and the field app on a phone. All screenshots use demo data.',
+      screens: [
+        { src: '/products/vansales/van-stock', device: 'desktop', width: 1600, height: 1000, alt: 'Van Stock Management screen listing products with the current stock on a field executive\'s van, and load request buttons.', caption: 'Van stock for each field executive, with load requests.' },
+        { src: '/products/vansales/company-settings', device: 'desktop', width: 1600, height: 1000, alt: 'Company Settings screen with English and Arabic company name and address fields, a Tax Registration Number field and a bilingual invoices switch.', caption: 'Company settings, with English and Arabic invoice details.' },
+        { src: '/products/vansales/mobile-dashboard', device: 'mobile', width: 780, height: 1688, alt: 'Mobile app home screen with sync status, an End Your Day button, and today\'s revenue, orders, customers and products.', caption: 'Field app: the day at a glance.' },
+        { src: '/products/vansales/mobile-orders', device: 'mobile', width: 780, height: 1688, alt: 'Mobile orders list with order numbers, store names, dates, statuses and totals.', caption: 'Field app: orders and their status.' },
+        { src: '/products/vansales/mobile-customers', device: 'mobile', width: 780, height: 1688, alt: 'Mobile customers list with account codes, phone numbers and outstanding balances.', caption: 'Field app: customers and balances.' },
       ],
     },
   },
@@ -104,6 +146,69 @@ export const PRODUCTS: Product[] = [
         { title: 'Capture photo evidence', body: 'Merchandisers photograph the shelf during each visit.' },
         { title: 'Check compliance', body: 'Photos are reviewed against the planogram for visual and brand compliance.' },
         { title: 'Track performance', body: 'Compliance and task completion are visible on a dashboard for every location.' },
+      ],
+    },
+  },
+  {
+    // Asset Management Platform facts come from PriFab's product evidence pack
+    // (December 2026), compiled from the product's codebase: only features
+    // marked "Live" there are listed. Not claimed: AI, notifications, ERP or
+    // accounting integrations, vehicle, procurement or software discovery
+    // modules, Excel or large background exports, other languages, a hosting
+    // model, or certified scanner models. Register D1, D11.
+    id: 'asset-platform',
+    name: 'Asset Management Platform',
+    tagline: 'Physical and software asset tracking',
+    description:
+      'A web application and a mobile scanner app for organisations that need to know where their equipment is and who holds it. Assets are tagged with barcodes, QR codes or RFID, then tracked through custody, transfers between branches, maintenance and physical verification.',
+    audience: 'Organisations with equipment spread across branches, warehouses and field teams',
+    features: [
+      'Asset register with barcode, QR, serial and RFID identifiers',
+      'Custody allocations and returns',
+      'Transfers between branches',
+      'Maintenance work orders',
+      'Physical verification campaigns',
+      'Mobile scanning with an offline queue',
+      'Software licence and seat tracking',
+      'Reports with CSV export',
+    ],
+    value: [
+      'One register of every asset, its identifiers and who holds it now',
+      'Field staff scan assets on a handheld or phone, and scans made offline sync later',
+      'A full history for each asset, and software seats checked against what was bought',
+    ],
+    enquiry: 'products',
+    demoLabel: 'Ask about the Asset Management Platform',
+    lead: true,
+    showcase: {
+      problem:
+        'When equipment is spread across branches, warehouses and field teams, records of where each item is and who holds it drift out of date, and software licences end up assigned beyond what was bought.',
+      customers: ['Organisations with several branches or sites', 'IT and facilities teams that look after equipment', 'Teams that manage software licences'],
+      capabilityGroups: [
+        { title: 'Asset register', items: ['Asset records with lifecycle states', 'Barcode, QR, serial and RFID identifiers', 'Document attachments and CSV import', 'Audit history for every asset'] },
+        { title: 'Custody and movement', items: ['Custody for employees, departments or locations', 'Transfers between branches, with approval and receipt', 'Maintenance work orders', 'Physical verification campaigns'] },
+        { title: 'Scanning and control', items: ['Web Scan Center and a mobile scanner app', 'Offline scan queue that syncs later', 'Software licences, seats and compliance (optional module)', 'Role-based access, reports and CSV export'] },
+      ],
+      workflow: [
+        { title: 'Set up the organisation', body: 'An administrator adds branches, locations, departments, employees, asset categories and user roles.' },
+        { title: 'Register and tag assets', body: 'Assets are created one by one or imported from CSV, and given barcode, QR, serial or RFID identifiers.' },
+        { title: 'Assign or transfer', body: 'Assets are assigned to people or locations, or sent between branches through a tracked, approved transfer.' },
+        { title: 'Scan in the field', body: 'Staff identify and move assets from the web Scan Center or the mobile app, and run physical verification counts.' },
+        { title: 'Maintain and report', body: 'Teams log maintenance, review each asset\'s history, check software licence use and export reports.' },
+      ],
+      hero: {
+        src: '/products/asset-platform/dashboard',
+        width: 1600,
+        height: 1000,
+        alt: 'Asset Management Platform dashboard showing asset, custody, transfer and scanner counts, a lifecycle status breakdown, recent transfers, custody assignments and registered scanners.',
+        caption: 'Asset Management Platform: the operations dashboard. Demo data.',
+      },
+      screensTitle: 'Screens from the platform',
+      screensIntro: 'The web application in a desktop browser. All screenshots use demo data.',
+      screens: [
+        { src: '/products/asset-platform/asset-register', width: 1600, height: 1000, alt: 'Asset Registry listing assets with asset numbers, names, status, condition, serial numbers and registration dates.', caption: 'The asset register, with status and condition.' },
+        { src: '/products/asset-platform/scan-center', width: 1600, height: 1000, alt: 'Scan Center console with modes to identify, allocate, return and verify transfers, and a field to scan or enter an asset identifier.', caption: 'Scan Center: identify, allocate, return or verify by scan.' },
+        { src: '/products/asset-platform/devices', width: 1600, height: 1000, alt: 'Hardware Device Registry listing an RFID reader, a mobile field unit and a handheld scanner, with model, serial number, status and last activity.', caption: 'Registered scanners and handheld devices.' },
       ],
     },
   },
