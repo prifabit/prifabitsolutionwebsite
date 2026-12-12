@@ -1,0 +1,44 @@
+# ----------------------------------------------------------------------
+# Rewrite rules for Single Page Application (React Router / Vite)
+# "/" is served by index.html, the prerendered homepage. Every other route
+# that is not a real file is served the empty SPA shell, app.html (V3.2).
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^(index|app)\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /app.html [L]
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security Headers
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # Report-only first: switch to Content-Security-Policy after checking the
+  # browser console on staging shows no violations.
+  Header set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Performance: Cache-Control Headers for Vite builds (immutable assets)
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Cache Vite JS and CSS files (which contain hashes in filenames) for 1 year
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Revalidate the two HTML entry points so updates are immediate: index.html
+  # (prerendered homepage) and app.html (SPA shell for every other route,
+  # added in V3.2.4; it previously had no Cache-Control header).
+  <FilesMatch "^(index|app)\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
