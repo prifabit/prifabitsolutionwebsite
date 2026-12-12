@@ -61,8 +61,13 @@ export const BRAND: BrandConfig = {
    * article publisher). Must be a raster image (PNG/JPG), at least 112 px.
    * Update it to the official PNG when it is supplied.
    */
-  schemaLogo: 'https://prifabit.com/prifab-logo@2x.png',
+  schemaLogo: 'https://prifabit.com/brand/prifab-logo-square.png',
   wordmark: { primary: 'PriFab', secondary: 'IT Solutions' },
-  // The official logo goes here (see docs/LOGO.md). null = text wordmark.
-  logo: { light: null, dark: null },
+  // Official PriFab logo (supplied December 2026). Masters in assets/brand/;
+  // see docs/LOGO.md. 1x PNG is 289 × 80 px, 2x is 578 × 160 px.
+  logo: {
+    light: { png: '/brand/prifab-logo.png', png2x: '/brand/prifab-logo@2x.png', width: 289, height: 80 },
+    // Same artwork with the wordmark in white, for the dark footer.
+    dark: { png: '/brand/prifab-logo-dark.png', png2x: '/brand/prifab-logo-dark@2x.png', width: 289, height: 80 },
+  },
 };
