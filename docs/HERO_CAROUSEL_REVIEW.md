@@ -8,14 +8,14 @@ The photos are Unsplash stock photos, so no client or product imagery is shown. 
 
 | Slide | Photo (Unsplash id) | What it shows | AVIF size (640 / 1600 px) |
 |---|---|---|---|
-| 1. AI Engineering | `1573164713988-8665fc963095` | An engineer holding a laptop in a glass-walled office corridor | 25 KB / 113 KB |
+| 1. AI Engineering | `1573164713988-8665fc963095` | An engineer with a laptop beside a glass-walled server room | 25 KB / 113 KB |
 | 2. Staff Augmentation | `1531482615713-2afd69097998` | Two developers working together at a laptop | 25 KB / 77 KB |
 | 3. Software Engineering | `1563986768609-322da13575f3` | A person using a web application on a laptop and a phone | 17 KB / 61 KB |
 | 4. Data Services | `1506521781263-d8422e82f27a` | An aerial car park with bounding-box labels drawn by PriFab, with a visible "Illustration" note | 22 KB / 98 KB |
 
 All four photos are distinct.
 
-**Fix: the AI slide's alt text.** It described "server racks in a data centre", which is not what the photo shows. It now describes the photo accurately. `docs/VISUAL_REDESIGN_REPORT.md` was corrected to match.
+**The AI slide's alt text:** it said the engineer was "between server racks in a data centre". The racks are actually behind a glass wall beside the corridor, so the alt text now says exactly that.
 
 **Not changed: the AI slide's photo.** It is a good-quality photo, but it is generic and says "technology professional" rather than AI specifically. I kept it because the brief says not to replace existing assets without a documented reason. It is listed under remaining issues for the owner to decide.
 
