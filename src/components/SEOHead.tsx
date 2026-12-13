@@ -19,7 +19,8 @@ const SEOHead = () => {
     url: SITE_URL,
     logo: BRAND.schemaLogo,
     description:
-      'IT services and software development company building custom software, enterprise applications, digital products and business software such as VanSales.',
+      'India-based technology and engineering company providing AI engineering, IT staff augmentation, software engineering and data annotation services to clients in India and internationally, and building business software such as VanSales.',
+    knowsAbout: ['AI engineering', 'RAG chatbot development', 'AI agent development', 'IT staff augmentation', 'Dedicated development teams', 'Custom software development', 'Web application development', 'Mobile app development', 'Data annotation'],
     email: CONTACT.email,
     telephone: '+91-78800-97779',
     address: {

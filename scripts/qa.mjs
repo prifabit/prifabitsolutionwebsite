@@ -23,9 +23,9 @@ const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const routes = [...sitemap.matchAll(/<loc>https:\/\/prifabit\.com([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
 const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies?industry=automotive'];
 
-const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
+const WIDTHS = [360, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
-const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/staff-augmentation', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
+const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/services/ai-engineering', '/services/staff-augmentation', '/services/software-engineering', '/services/data-services', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
 
 const launch = { args: ['--no-sandbox'] };
@@ -100,6 +100,15 @@ for (const width of SKIP_PAGES ? [] : WIDTHS) {
       info.links.filter((h) => h && h.startsWith('/')).forEach((h) => report.links.push(h.split('#')[0]));
     }
     if (SHOT_WIDTHS[width] && KEY_PAGES.includes(r)) {
+      // Scroll through once so scroll-reveal content and lazy images are shown.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 400) {
+          window.scrollTo(0, y);
+          await new Promise((res) => setTimeout(res, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(900);
       await page.screenshot({ path: `${OUT}/screenshots/${SHOT_WIDTHS[width]}-${shotName(r)}.png`, fullPage: true });
     }
   }
@@ -750,20 +759,22 @@ if (ONLY_CONSENT) {
   test('Contact: ?service= preselects option', (await page.inputValue('#cf-service')) === 'mobile-app-development');
 
   captured = null;
-  await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
   await page.click('#hire button[type=submit]');
   test('Hiring: empty submit shows validation', (await page.locator('#hire .field-error').count()) >= 5);
   await page.fill('#hf-name', 'Hiring Manager');
   await page.fill('#hf-email', 'cto@example.co.uk');
   await page.fill('#hf-company', 'Example Ltd');
+  await page.fill('#hf-country', 'United Kingdom');
   await page.selectOption('#hf-technology', { index: 2 });
   await page.selectOption('#hf-headcount', { index: 2 });
+  await page.selectOption('#hf-experience', { index: 2 });
   await page.selectOption('#hf-duration', { index: 2 });
   await page.fill('#hf-requirements', 'Two senior React Native engineers for a fintech app, UK hours.');
   await page.waitForTimeout(2600);
   await page.click('#hire button[type=submit]');
   await page.waitForSelector('text=We have your request', { timeout: 5000 }).catch(() => {});
-  test('Hiring: success and structured payload', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || ''), captured?.service);
+  test('Hiring: success and structured payload (country, experience and headcount in the message)', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || '') && /Country: United Kingdom/.test(captured?.message || '') && /Experience level:/.test(captured?.message || ''), captured?.service);
 
   // Forms (V3.2.3): failure-state preservation, message length, service value, spam signals, field limits, privacy.
   {
@@ -831,7 +842,7 @@ if (ONLY_CONSENT) {
       ...Object.fromEntries(['cf-name', 'cf-email', 'cf-company', 'cf-phone', 'cf-message'].map((id) => [id, document.getElementById(id)?.maxLength])),
       longestService: Math.max(...[...document.querySelectorAll('#cf-service option')].map((o) => o.value.length)),
     }));
-    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     const hiringLimits = await page.evaluate(() => Object.fromEntries(['hf-name', 'hf-email', 'hf-company', 'hf-requirements'].map((id) => [id, document.getElementById(id)?.maxLength])));
     test(
       'Forms (V3.2.3): field limits match the database (name, email, company 200; phone 50; message 5000; service value 100), so nothing is cut off silently',
@@ -845,7 +856,9 @@ if (ONLY_CONSENT) {
     await page.fill('#hf-name', 'Hiring Manager');
     await page.fill('#hf-email', 'cto@example.co.uk');
     await page.fill('#hf-company', 'Example Ltd');
+    await page.fill('#hf-country', 'United Arab Emirates');
     await page.selectOption('#hf-technology', 'DevOps');
+    await page.selectOption('#hf-experience', 'Senior');
     await page.selectOption('#hf-headcount', '1');
     await page.selectOption('#hf-duration', '3–6 months');
     await page.fill('#hf-requirements', 'One DevOps engineer for a cloud migration, Gulf hours.');
@@ -858,7 +871,7 @@ if (ONLY_CONSENT) {
     test(
       'Forms (V3.2.3): Hiring form failure shows the error, keeps every answer and pre-fills the email fallback',
       /could not send/i.test(hiringAlert) && hiringKept['hf-technology'] === 'DevOps' && hiringKept['hf-headcount'] === '1' && hiringKept['hf-duration'] === '3–6 months' && /cloud migration/.test(hiringKept['hf-requirements'] || '') &&
-        /subject=Hiring enquiry: DevOps/.test(hiringMailto) && ['Name: Hiring Manager', 'Email: cto@example.co.uk', 'Company: Example Ltd', 'Required technology: DevOps', 'Number of developers: 1', 'Engagement duration: 3–6 months', 'cloud migration'].every((t) => hiringMailto.includes(t)) &&
+        /subject=Staff augmentation enquiry/.test(hiringMailto) && ['Name: Hiring Manager', 'Email: cto@example.co.uk', 'Company: Example Ltd', 'Country: United Arab Emirates', 'Required technology: DevOps', 'Number of developers: 1', 'Engagement duration: 3–6 months', 'cloud migration'].every((t) => hiringMailto.includes(t)) &&
         captured?.service === 'staff-augmentation',
       { hiringKept, mailto: hiringMailto.slice(0, 160) },
     );
@@ -875,12 +888,14 @@ if (ONLY_CONSENT) {
       return route.fulfill({ status: 201, body: '' });
     });
     await fastPage.clock.setFixedTime(new Date());
-    await fastPage.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await fastPage.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     const fillBot = async (pg) => {
       await pg.fill('#hf-name', 'Bot');
       await pg.fill('#hf-email', 'bot@example.com');
       await pg.fill('#hf-company', 'Bot Ltd');
+      await pg.fill('#hf-country', 'Nowhere');
       await pg.selectOption('#hf-technology', 'DevOps');
+      await pg.selectOption('#hf-experience', 'Senior');
       await pg.selectOption('#hf-headcount', '1');
       await pg.selectOption('#hf-duration', '3–6 months');
       await pg.fill('#hf-requirements', 'Automated message from a bot.');
@@ -892,7 +907,7 @@ if (ONLY_CONSENT) {
     await fastCtx.close();
 
     captured = null;
-    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     await fillBot(page);
     await page.locator('#hf-website').fill('https://spam.example', { force: true });
     await page.waitForTimeout(2600);
@@ -927,62 +942,196 @@ if (ONLY_CONSENT) {
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  // Hero: static H1 beside four service areas (the carousel was removed in PR 5)
+  // Hero carousel (visual redesign, December 2026): four photographic
+  // slides, one per pillar, in the owner's order, with the owner's headlines
+  // and service-specific CTAs. Only slide 1's photo is in the prerendered
+  // HTML and preloaded.
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const heroAreas = await page.$$eval('section[aria-labelledby="home-h1"] ul[aria-label="What PriFab does"] > li', (ls) => ls.map((l) => ({ h2: l.querySelector('h2')?.textContent?.trim(), links: l.querySelectorAll('a[href]').length })));
-  test('Hero: four service areas, each with a distinct h2 and two links', heroAreas.length === 4 && new Set(heroAreas.map((a) => a.h2)).size === 4 && heroAreas.every((a) => a.h2 && a.links === 2) && /Web and mobile applications/.test(heroAreas[0]?.h2 || ''), heroAreas);
-  const heroDrawn = await page.evaluate(() => {
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(1200);
+  const hero = await page.evaluate(() => {
     const s = document.querySelector('section[aria-labelledby="home-h1"]');
-    return { carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length, illustrative: /Illustrative/.test(s?.textContent || ''), svg: s?.querySelectorAll('svg:not([aria-hidden="true"])').length ?? 0 };
+    const slides = [...(s?.querySelectorAll('[aria-roledescription="slide"]') || [])];
+    return {
+      carousels: s?.getAttribute('aria-roledescription'),
+      labels: slides.map((x) => x.getAttribute('aria-label')),
+      headlines: slides.map((x) => x.querySelector('h2')?.textContent?.trim()),
+      ctas: slides.map((x) => x.querySelector('a.btn-brand')?.getAttribute('href')),
+      ctaText: slides.map((x) => x.querySelector('a.btn-brand')?.textContent?.trim()),
+      hiddenInactive: slides.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.hasAttribute('inert')),
+      imgs: slides.map((x) => x.querySelector('img')?.getAttribute('src') || null),
+      dots: s?.querySelectorAll('[data-hero-dot]').length,
+      controls: ['[data-hero-prev]', '[data-hero-next]', '[data-hero-toggle]'].every((q) => s?.querySelector(q)?.getAttribute('aria-label')),
+    };
   });
-  test('Hero: no carousel and no drawn illustrations', heroDrawn.carousel === 0 && !heroDrawn.illustrative && heroDrawn.svg === 0, heroDrawn);
-  // The page H1 is visible, large and says what PriFab does.
+  test(
+    'Hero: four slides in pillar order with the owner headlines and service CTAs',
+    hero.carousels === 'carousel' &&
+      JSON.stringify(hero.headlines) === JSON.stringify(['Build Intelligent Solutions. Transform What’s Possible.', 'Scale Your Engineering Team. Accelerate Delivery.', 'Turn Your Ideas Into Powerful Software.', 'Prepare Better Data. Power Better AI.']) &&
+      JSON.stringify(hero.ctaText) === JSON.stringify(['Explore AI Engineering', 'Hire Developers', 'Explore Software Engineering', 'Explore Data Services']) &&
+      JSON.stringify(hero.ctas) === JSON.stringify(['/services/ai-engineering', '/hire-developers', '/services/software-engineering', '/services/data-services']),
+    hero,
+  );
+  test('Hero: four different photos once loaded, inactive slides hidden from assistive tech, labelled controls and dots', new Set(hero.imgs.filter(Boolean)).size === 4 && hero.hiddenInactive && hero.dots === 4 && hero.controls, hero);
+  const homeHtml = await (await fetch(BASE + '/')).text();
+  const appHtml = await (await fetch(BASE + '/app.html')).text();
+  test(
+    'Hero: prerendered HTML has only slide 1’s photo, preloaded on the homepage only',
+    homeHtml.includes('/images/hero-ai-') && !homeHtml.includes('/images/hero-staff-') && /rel="preload" as="image"[^>]*hero-ai-/.test(homeHtml) && !/as="image"/.test(appHtml),
+  );
+  // Autoplay advances on its own (about 6.5 s), then pauses while hovered.
+  const active = () => page.getAttribute('[data-hero-carousel]', 'data-active');
+  await page.waitForFunction(() => document.querySelector('[data-hero-carousel]')?.getAttribute('data-active') === '1', null, { timeout: 9000 }).catch(() => {});
+  const auto1 = await active();
+  await page.mouse.move(700, 400);
+  await page.waitForTimeout(8000);
+  const hovered = await active();
+  test('Hero: autoplay advances, and pauses while the pointer is over the hero', auto1 === '1' && hovered === '1', { auto1, hovered });
+  // Manual controls: next, previous, dots, keyboard; any manual step stops autoplay.
+  const steps = {};
+  const start = Number(await active());
+  await page.click('[data-hero-next]');
+  steps.next = Number(await active());
+  steps.autoOff = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  await page.click('[data-hero-prev]');
+  await page.click('[data-hero-prev]');
+  steps.prev = Number(await active());
+  await page.click('[data-hero-dot="3"]');
+  steps.dot = Number(await active());
+  steps.current = await page.getAttribute('[data-hero-dot="3"]', 'aria-current');
+  await page.focus('[data-hero-next]');
+  await page.keyboard.press('ArrowRight');
+  steps.key = Number(await active());
+  await page.keyboard.press('ArrowLeft');
+  steps.keyBack = Number(await active());
+  test(
+    'Hero: next, previous, dots and arrow keys work (with wrap-around) and stop autoplay',
+    steps.next === (start + 1) % 4 && steps.autoOff === 'off' && steps.prev === (start + 3) % 4 && steps.dot === 3 && steps.current === 'true' && steps.key === 0 && steps.keyBack === 3,
+    { start, ...steps },
+  );
+  await page.click('[data-hero-toggle]');
+  const toggled = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  const toggleLabel = await page.getAttribute('[data-hero-toggle]', 'aria-label');
+  test('Hero: play/pause button resumes autoplay and updates its label', toggled === 'on' && /^Pause/.test(toggleLabel || ''), { toggled, toggleLabel });
+  // Only the visible slide's links are focusable.
+  const focusable = await page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"] a')].filter((a) => !a.closest('[inert]')).length);
+  test('Hero: links of hidden slides are not focusable', focusable === 2, focusable);
   const h1 = await page.evaluate(() => {
     const all = [...document.querySelectorAll('h1')];
     const el = all[0];
     if (!el) return { count: 0 };
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
+    return { count: all.length, text: el.textContent, visible: r.width > 100 && r.height > 10 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
   });
-  test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
-  const stages = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
-  test('Home: seven delivery stages in the approach grid', stages === 7, stages);
-  const approachItems = await page.$$eval('section[aria-labelledby="approach-h"] ol > li', (ls) => ls.length);
-  const ctaOutside = await page.$$eval('section[aria-labelledby="approach-h"] a[href*="service=consultation"]', (as) => as.length > 0 && as.every((a) => !a.closest('ol')));
-  test('Home: approach list holds only the seven stages; consultation CTA outside it', approachItems === 7 && ctaOutside, { approachItems, ctaOutside });
+  test('Home: one visible H1 naming PriFab and what it is, at the top of the hero', h1.count === 1 && h1.visible && /PriFab IT Solutions/.test(h1.text || '') && /technology and engineering partner/.test(h1.text || '') && h1.top < 200, h1);
+  const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
+  test(
+    'Home: four-pillar section order (hero, at a glance, pillars, AI, staff, software, data, industries, work, products, why, technology, engagement, FAQ, contact)',
+    JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'trust-h', 'services-h', 'feature-ai-h', 'feature-staff-h', 'feature-software-h', 'feature-data-h', 'industries-h', 'work-h', 'products-h', 'why-h', 'tech-h', 'process-h', 'faq-h', 'contact-h']),
+    homeSections,
+  );
+  const pillarOrder = await page.$$eval('section[aria-labelledby="services-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
+  test('Home: the four service pillars in the agreed order', JSON.stringify(pillarOrder) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarOrder);
+  const homeWork = await page.$$eval('section[aria-labelledby="work-h"] article', (as) => as.map((a) => ({ href: a.querySelector('a')?.getAttribute('href'), attribution: /Client identity withheld|technology partner/.test(a.textContent || '') })));
+  test('Home: four case studies, each with an attribution note', homeWork.length === 4 && homeWork.every((w) => w.attribution) && homeWork.some((w) => w.href === '/case-studies/ai-shopping-platform'), homeWork);
+  const faq = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('section[aria-labelledby="faq-h"] details')];
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => { try { return JSON.parse(x.textContent || ''); } catch { return null; } }).flat();
+    const faqLd = ld.find((x) => x && x['@type'] === 'FAQPage');
+    return { items: items.length, ld: faqLd ? faqLd.mainEntity.length : 0 };
+  });
+  test('Home: FAQ items match the FAQPage structured data', faq.items >= 4 && faq.items === faq.ld, faq);
   const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
   test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
-  // Technology: only documented items, every group that has any (register C11)
-  const techRows = await page.$$eval('section[aria-labelledby="tech-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
-  const techText = await page.$$eval('section[aria-labelledby="tech-h"] h3 + p', (ps) => ps.map((p) => (p.textContent || '').trim()).join(', '));
-  const techSrc = readFileSync('src/data/technologies.ts', 'utf8');
-  const documented = [...techSrc.matchAll(/name: '([^']+)', documented: true/g)].map((m) => m[1]);
-  test(`Home: technology list equals the ${documented.length} documented technologies`, techText === documented.join(', ') && techRows.includes('Quality engineering'), { techRows, techText, documented: documented.length });
-  // Every hero CTA resolves to a real page (and anchor where given).
+  // Every hero CTA resolves to a real page.
   const ctas = await page.$$eval('section[aria-labelledby="home-h1"] a[href]', (as) => as.map((a) => a.getAttribute('href')));
   const ctaResults = [];
   for (const href of ctas) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' });
-    const notFound = await page.evaluate(() => document.title.startsWith('Page not found'));
-    const hash = href.includes('#') ? href.split('#')[1] : null;
-    const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
-    ctaResults.push({ href, ok: !notFound && anchorOk });
+    ctaResults.push({ href, ok: !(await page.evaluate(() => document.title.startsWith('Page not found'))) });
   }
-  test(`Hero: all ${ctas.length} hero CTAs resolve (pages and anchors)`, ctas.length === 10 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  test(`Hero: all ${ctas.length} hero links resolve`, ctas.length === 8 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  // How we deliver moved to /about#approach: seven stages, reachable from the footer and menu.
+  await page.goto(BASE + '/about#approach', { waitUntil: 'networkidle' });
+  const stages = await page.$$eval('section#approach ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
+  test('About: seven delivery stages at #approach', stages === 7, stages);
   await ctx.close();
 }
 {
-  // Reduced motion: the hero is static, so nothing rotates and there is no pause control.
+  // Reduced motion: no autoplay, no movement; the controls still work.
   const ctx = await newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const firstArea = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
-  await page.waitForTimeout(1500);
-  const stillFirst = await page.locator('section[aria-labelledby="home-h1"] h2').first().textContent();
-  const visibleAreas = await page.$$eval('section[aria-labelledby="home-h1"] h2', (hs) => hs.filter((h) => h.getBoundingClientRect().height > 0).length);
-  test('Hero: reduced motion, static areas and no pause control', firstArea === stillFirst && visibleAreas === 4 && (await page.locator('button[aria-label^="Pause"]').count()) === 0, { visibleAreas });
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(8000);
+  const still = await page.getAttribute('[data-hero-carousel]', 'data-active');
+  const auto = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  await page.click('[data-hero-next]');
+  const moved = await page.getAttribute('[data-hero-carousel]', 'data-active');
+  const revealHidden = await page.locator('.reveal-pending').count();
+  test('Hero: reduced motion, no autoplay, manual controls still work, no scroll-reveal hiding', still === '0' && auto === 'off' && moved === '1' && revealHidden === 0, { still, auto, moved, revealHidden });
+  await ctx.close();
+}
+{
+  // Touch: a horizontal swipe changes slide; a vertical one does not.
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const swipe = async (dx, dy) => {
+    await page.evaluate(([dx, dy]) => {
+      const el = document.querySelector('[data-hero-carousel]');
+      const t = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(300, 400)], changedTouches: [t(300, 400)] }));
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(300 + dx, 400 + dy)] }));
+    }, [dx, dy]);
+    await page.waitForTimeout(150);
+    return page.getAttribute('[data-hero-carousel]', 'data-active');
+  };
+  const left = await swipe(-120, 10);
+  const vertical = await swipe(10, -150);
+  const right = await swipe(140, 5);
+  const heroBox = await page.locator('[data-hero-carousel]').boundingBox();
+  const ctaBox = await page.locator('[data-slide="0"] a.btn-brand').boundingBox();
+  test('Hero (mobile): swipe left and right change slide, vertical scroll does not; hero is not over-tall and the CTA is on screen', left === '1' && vertical === '1' && right === '0' && heroBox.height <= 640 && ctaBox && ctaBox.y + ctaBox.height < 844, { left, vertical, right, h: heroBox.height, cta: ctaBox });
+  await ctx.close();
+}
+{
+  // Homepage carousels and tabs beyond the hero (user-controlled only).
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const prevDisabled = await page.isDisabled('[data-case-prev]');
+  const left0 = await page.$eval('[data-case-carousel] ul', (u) => u.scrollLeft);
+  await page.click('[data-case-next]');
+  await page.waitForTimeout(900);
+  const left1 = await page.$eval('[data-case-carousel] ul', (u) => u.scrollLeft);
+  const prevEnabled = !(await page.isDisabled('[data-case-prev]'));
+  test('Home: case study carousel starts at the first card and the next button scrolls it', prevDisabled && left0 === 0 && left1 > 100 && prevEnabled, { prevDisabled, left0, left1, prevEnabled });
+  await page.focus('[role="tab"][aria-selected="true"]');
+  await page.keyboard.press('ArrowRight');
+  const tabs = await page.evaluate(() => ({
+    selected: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+    focused: document.activeElement?.getAttribute('role'),
+    visiblePanels: [...document.querySelectorAll('[role="tabpanel"]')].filter((p) => p.getBoundingClientRect().height > 0).length,
+  }));
+  test('Home: product tabs switch with arrow keys, one panel visible', tabs.selected === 'Merchandising Solution' && tabs.focused === 'tab' && tabs.visiblePanels === 1, tabs);
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('main img')].map((i) => ({ src: i.getAttribute('src'), alt: i.hasAttribute('alt'), sized: !!i.getAttribute('width') && !!i.getAttribute('height'), lazy: i.getAttribute('loading') })));
+  const eager = imgs.filter((i) => i.lazy === 'eager').map((i) => i.src);
+  test('Home: every image has alt, width and height; only the first hero photo loads eagerly', imgs.every((i) => i.alt && i.sized) && eager.length === 1 && /hero-ai/.test(eager[0]), { n: imgs.length, eager, bad: imgs.filter((i) => !i.alt || !i.sized) });
+  test('Home: no testimonial section while no client-approved testimonials exist', (await page.locator('#testimonials-h').count()) === 0);
+  const cls = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        let v = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) v += e.value; })).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => res(v), 500);
+      }),
+  );
+  test('Home: cumulative layout shift below 0.1', cls < 0.1, cls);
   await ctx.close();
 }
 {
@@ -1040,14 +1189,14 @@ if (ONLY_CONSENT) {
   test('Solutions: overview links to all 7 areas', overviewLinks.length === 7 && EXPECTED_SOLUTIONS.every((id) => overviewLinks.includes(`#${id}`)), overviewLinks);
   const salesLinks = await page.$$eval('#sales-distribution a[href]', (as) => as.map((a) => a.getAttribute('href')));
   test('Solutions: sales and distribution links to VanSales and Merchandising', ['/products#vansales', '/products#merchandising', '/contact?service=product-vansales', '/contact?service=product-merchandising'].every((h) => salesLinks.includes(h)), salesLinks);
-  // Services: engineering support is one principal service, not three separate cards.
+  // Services: the four pillars in order, each linking to its page; staff augmentation lists its specialist pages.
   await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
-  const serviceCards = await page.$$eval('main article[id]', (as) => as.map((a) => a.id));
-  const supportCard = (await page.locator('main article#staff-augmentation').textContent()) || '';
+  const pillarSections = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
+  const staffLinks = await page.$$eval('section#staff-augmentation a[href]', (as) => as.map((a) => a.getAttribute('href')));
   test(
-    'Services: 10 principal services; engineering support holds the three engagement models',
-    serviceCards.length === 10 && !serviceCards.includes('it-outsourcing') && !serviceCards.includes('dedicated-development-teams') && serviceCards.includes('staff-augmentation') && /Individual engineering support/i.test(supportCard) && /workstream/i.test(supportCard) && /dedicated development team/i.test(supportCard),
-    { serviceCards },
+    'Services: four pillars in the agreed order; Staff Augmentation links to Hire developers, dedicated teams and workstream delivery',
+    JSON.stringify(pillarSections) === JSON.stringify(['ai-engineering', 'staff-augmentation', 'software-engineering', 'data-services']) && ['/services/staff-augmentation', '/hire-developers', '/services/dedicated-development-teams', '/services/it-outsourcing'].every((h) => staffLinks.includes(h)),
+    { pillarSections, staffLinks },
   );
   await ctx.close();
 }
@@ -1233,9 +1382,9 @@ if (ONLY_CONSENT) {
   await page.click('button[aria-controls=mobile-menu]');
   const visible = await page.locator('#mobile-menu').isVisible();
   await page.screenshot({ path: `${OUT}/screenshots/mobile-menu-open.png` });
-  await page.click('#mobile-menu >> text=Solutions');
+  await page.click('#mobile-menu >> text=Industries');
   await page.waitForTimeout(300);
-  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/solutions') && (await page.locator('#mobile-menu').count()) === 0);
+  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/industries') && (await page.locator('#mobile-menu').count()) === 0);
   await ctx.close();
 }
 // 6. V3.2: navigation, brand slot, standard CTAs and the prerendered home page
@@ -1252,7 +1401,7 @@ if (ONLY_CONSENT) {
   test('Home: prerendered page hydrates without errors', hydrationIssues.length === 0 && (await page.locator('h1').count()) === 1, hydrationIssues);
 
   // Every desktop menu opens and every link in it resolves.
-  const MENUS = ['services', 'solutions', 'products', 'company'];
+  const MENUS = ['services', 'products', 'company'];
   const navHrefs = new Set();
   const opened = [];
   for (const key of MENUS) {
@@ -1261,7 +1410,14 @@ if (ONLY_CONSENT) {
     for (const h of await page.$$eval(`#${key}-menu a[href]`, (as) => as.map((a) => a.getAttribute('href')))) navHrefs.add(h);
     await page.keyboard.press('Escape');
   }
-  test('Header: Services, Solutions, Products and Company menus open', opened.every(Boolean), opened);
+  test('Header: Services, Products and About Us menus open', opened.every(Boolean), opened);
+  // Top-level items (four-pillar brief): Services, Products, Industries, Case Studies, About Us, Insights, Contact.
+  const topLevel = await page.$$eval('header nav[aria-label="Main"] > ul > li', (ls) => ls.map((l) => l.querySelector('a, button')?.textContent?.trim()));
+  test('Header: top-level navigation items', JSON.stringify(topLevel) === JSON.stringify(['Services', 'Products', 'Industries', 'Case Studies', 'About Us', 'Insights', 'Contact']), topLevel);
+  await page.click('header button[aria-controls=services-menu]');
+  const pillarHeads = await page.$$eval('#services-menu a.font-semibold', (as) => as.map((a) => a.textContent?.trim()));
+  await page.keyboard.press('Escape');
+  test('Header: Services menu shows the four pillars in the agreed order', JSON.stringify(pillarHeads) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarHeads);
 
   // Keyboard: ArrowDown on a trigger opens and focuses the first link; Escape closes and returns focus.
   await page.focus('header button[aria-controls=services-menu]');
@@ -1274,10 +1430,11 @@ if (ONLY_CONSENT) {
 
   // Brand slot and header CTA.
   const logo = await page.getAttribute('header [data-brand-logo]', 'data-brand-logo');
-  const ctaHref = await page.getAttribute('header a:has-text("Book a consultation")', 'href');
+  const ctaHref = await page.getAttribute('header a:has-text("Discuss your project")', 'href');
+  const hireHref = await page.getAttribute('header a:has-text("Hire developers")', 'href');
   test('Header: brand slot present and links home', ['asset', 'wordmark'].includes(logo || '') && (await page.locator('header a[aria-label="PriFab IT Solutions home"] [data-brand-logo]').count()) === 1, logo);
-  test('Header: Book a consultation goes to consultation enquiry', ctaHref === '/contact?service=consultation', ctaHref);
-  await page.click('header a:has-text("Book a consultation")');
+  test('Header: Discuss your project goes to the consultation enquiry; Hire developers to its page', ctaHref === '/contact?service=consultation' && hireHref === '/hire-developers', { ctaHref, hireHref });
+  await page.click('header a:has-text("Discuss your project")');
   await page.waitForURL('**/contact?service=consultation');
   test('Contact: consultation preset selected', (await page.inputValue('#cf-service')) === 'consultation');
 
@@ -1289,7 +1446,7 @@ if (ONLY_CONSENT) {
     const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
     navResults.push({ href, ok: !notFound && anchorOk });
   }
-  test(`Header: all ${navHrefs.size} menu links resolve (pages and anchors)`, navHrefs.size >= 25 && navResults.every((r) => r.ok), navResults.filter((r) => !r.ok));
+  test(`Header: all ${navHrefs.size} menu links resolve (pages and anchors)`, navHrefs.size >= 24 && navResults.every((r) => r.ok), navResults.filter((r) => !r.ok));
 
   // Header height is the same on every page (logo slot is fixed).
   const heights = [];
@@ -1310,8 +1467,8 @@ if (ONLY_CONSENT) {
   test('Contact: Merchandising demo preset selected', (await page.inputValue('#cf-service')) === 'product-merchandising');
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const projHref = await page.getAttribute('main a:has-text("Discuss a software project")', 'href');
-  const footerCta = await page.getAttribute('footer a:has-text("Book a consultation")', 'href');
-  test('CTAs: Discuss a software project and footer consultation links', projHref === '/contact?service=custom-software-development' && footerCta === '/contact?service=consultation', { projHref, footerCta });
+  const footerCta = await page.getAttribute('footer a:has-text("Discuss your project")', 'href');
+  test('CTAs: Discuss a software project and footer consultation links', projHref === '/services/software-engineering#enquiry' && footerCta === '/contact?service=consultation', { projHref, footerCta });
   await page.goto(BASE + '/contact?service=custom-software-development', { waitUntil: 'networkidle' });
   test('Contact: software project preset selected', (await page.inputValue('#cf-service')) === 'custom-software-development');
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'networkidle' });
@@ -1325,7 +1482,7 @@ if (ONLY_CONSENT) {
   const rootHome = home.match(/<div id="root">([\s\S]*?)<\/div>\s*<\/body>/)?.[1] || home.split('<div id="root">')[1] || '';
   const titleTags = (home.match(/<title[\s>]/g) || []).length;
   const descTags = (home.match(/<meta[^>]+name="description"/g) || []).length;
-  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /Custom software and digital solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
+  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /technology and engineering partner/.test(home) && /Build Intelligent Solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
   const shellRoutes = ['/services', '/products', '/contact'];
   const shells = await Promise.all(shellRoutes.map(get));
   test('Prerender: other routes are served the empty SPA shell', shells.every((h) => /<div id="root"><\/div>/.test(h) && !/<h1[\s>]/.test(h)), shellRoutes);
@@ -1361,20 +1518,19 @@ if (ONLY_CONSENT) {
     else await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'simulated failure' }) });
   });
 
-  // Navigation: in the Services mega-menu under "Support and extend", not a top-level header item.
+  // Navigation (four-pillar brief): "Discuss your project" is the primary header CTA and
+  // "Hire developers" the secondary one; the page also sits under Staff Augmentation in the Services menu.
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  // With the menus closed, the only header CTA is Book a consultation and no Hire link is visible in the header.
   const headerCtas = await page.$$eval('header a.btn-primary', (as) => as.map((a) => [a.textContent?.trim(), a.getAttribute('href')]));
-  const headerHire = await page.locator('header a[href="/hire-developers"]').count();
-  test('Hire: Book a consultation remains the only header CTA', headerCtas.length === 1 && headerCtas[0][0] === 'Book a consultation' && headerCtas[0][1] === '/contact?service=consultation' && headerHire === 0, { headerCtas, headerHire });
+  const headerHire = await page.$$eval('header a.btn-secondary[href="/hire-developers"]', (as) => as.map((a) => a.textContent?.trim()));
+  test('Hire: Discuss your project is the primary header CTA and Hire developers the secondary one', headerCtas.length === 1 && headerCtas[0][0] === 'Discuss your project' && headerCtas[0][1] === '/contact?service=consultation' && JSON.stringify(headerHire) === JSON.stringify(['Hire developers']), { headerCtas, headerHire });
   await page.click('header button[aria-controls=services-menu]');
-  const inSupportGroup = await page.evaluate(() => {
+  const inStaffGroup = await page.evaluate(() => {
     const link = document.querySelector('#services-menu a[href="/hire-developers"]');
     const group = link?.closest('ul')?.parentElement;
-    return Boolean(link) && /Support and extend/.test(group?.querySelector('p')?.textContent || '') && /Hire a developer/.test(link?.textContent || '');
+    return Boolean(link) && /Staff Augmentation/.test(group?.querySelector('a.font-semibold')?.textContent || '') && /Hire developers/.test(link?.textContent || '');
   });
-  const topLevel = await page.$$eval('header nav[aria-label="Main"] > ul > li > a, header nav[aria-label="Main"] > ul > li > button', (els) => els.map((e) => e.textContent?.trim()));
-  test('Hire: in Services mega-menu under Support and extend, not a top-level header item', inSupportGroup && !topLevel.some((t) => /hire/i.test(t || '')), { inSupportGroup, topLevel });
+  test('Hire: in the Services mega-menu under Staff Augmentation', inStaffGroup, { inStaffGroup });
   await page.click('#services-menu a[href="/hire-developers"]');
   await page.waitForURL('**/hire-developers');
   await page.waitForSelector('#options article', { timeout: 5000 }).catch(() => {});
@@ -1402,14 +1558,14 @@ if (ONLY_CONSENT) {
   }));
   let service = null;
   try { service = seo.ld.map((t) => JSON.parse(t)).find((j) => j['@type'] === 'Service'); } catch { service = null; }
-  test('Hire: SEO title, description, canonical and Service structured data', /Hire Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
+  test('Hire: SEO title, description, canonical and Service structured data', /Hire React, Node\.js, Python and React Native Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
 
-  // The engineering support page and this page target different searches.
+  // The Staff Augmentation page (partner overview) and this page (hiring intent) target different searches.
   await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
-  const staffSeo = await page.evaluate(() => ({ title: document.title, description: document.querySelector('meta[name=description]')?.getAttribute('content') || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
+  const staffSeo = await page.evaluate(() => ({ url: location.pathname, title: document.title, description: document.querySelector('meta[name=description]')?.getAttribute('content') || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
   test(
-    'Hire (V3.2.2): engineering support and Hire a Developer keep separate canonicals, titles and descriptions',
-    staffSeo.canonical === 'https://prifabit.com/staff-augmentation' && staffSeo.title !== seo.title && staffSeo.description !== seo.description && /capacity/i.test(staffSeo.description) && !/dedicated development team/i.test(staffSeo.description) && /dedicated development team/i.test(seo.description) && /project/i.test(seo.description),
+    'Hire: Staff Augmentation (moved to /services/staff-augmentation) and Hire developers keep separate canonicals, titles and descriptions',
+    staffSeo.url === '/services/staff-augmentation' && staffSeo.canonical === 'https://prifabit.com/services/staff-augmentation' && staffSeo.title !== seo.title && staffSeo.description !== seo.description && /staff augmentation/i.test(staffSeo.description) && /Hire React developers/i.test(seo.description),
     { staff: staffSeo, hire: { title: seo.title, description: seo.description } },
   );
   await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
@@ -1440,8 +1596,8 @@ if (ONLY_CONSENT) {
   await form.locator('button[type=submit]').click();
   const errIds = await page.$$eval('form[aria-label="Hire a developer enquiry"] .field-error', (es) => es.map((e) => e.id));
   const roleDesc = await page.getAttribute('#hd-role', 'aria-describedby');
-  test('Hire form: empty submit shows inline errors for every required field', ['hd-engagement-err', 'hd-role-err', 'hd-skills-err', 'hd-headcount-err', 'hd-experience-err', 'hd-duration-err', 'hd-name-err', 'hd-email-err', 'hd-company-err'].every((id) => errIds.includes(id)) && roleDesc === 'hd-role-err', errIds);
-  const fields = ['engagement', 'role', 'skills', 'headcount', 'experience', 'duration', 'startDate', 'budget', 'name', 'email', 'company', 'phone'];
+  test('Hire form: empty submit shows inline errors for every required field', ['hd-engagement-err', 'hd-role-err', 'hd-skills-err', 'hd-headcount-err', 'hd-experience-err', 'hd-duration-err', 'hd-name-err', 'hd-email-err', 'hd-company-err', 'hd-country-err'].every((id) => errIds.includes(id)) && roleDesc === 'hd-role-err', errIds);
+  const fields = ['engagement', 'role', 'skills', 'headcount', 'experience', 'duration', 'startDate', 'budget', 'name', 'email', 'company', 'country', 'phone'];
   const present = await page.evaluate((names) => names.filter((n) => document.querySelector(`form[aria-label="Hire a developer enquiry"] [name="${n}"]`)), fields);
   test('Hire form: role, skills, number, experience, duration, start date, budget and contact fields present', present.length === fields.length, fields.filter((f) => !present.includes(f)));
 
@@ -1464,6 +1620,7 @@ if (ONLY_CONSENT) {
   await page.fill('#hd-name', 'QA Person');
   await page.fill('#hd-email', 'qa@example.com');
   await page.fill('#hd-company', 'QA Company');
+  await page.fill('#hd-country', 'United States');
   await page.fill('#hd-phone', '+44 20 0000 0000');
   await page.waitForTimeout(2600);
   await form.locator('button[type=submit]').click();
@@ -1473,7 +1630,7 @@ if (ONLY_CONSENT) {
   const mailto = decodeURIComponent((await page.getAttribute('[role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '');
   test(
     'Hire form: email fallback is pre-filled with every answer',
-    /subject=Hire a developer: Full stack developer/.test(mailto) && ['Name: QA Person', 'Email: qa@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0000', 'Engagement option: Individual developers', 'Role: Full stack developer', 'Skills: React, Node.js, TypeScript', 'Number of developers: 2–3', 'Experience: Senior', 'Duration: 6–12 months', 'Expected start date: 2027-02-01', 'Budget: To be discussed'].every((t) => mailto.includes(t)),
+    /subject=Hire a developer: Full stack developer/.test(mailto) && ['Name: QA Person', 'Email: qa@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0000', 'Country: United States', 'Engagement option: Individual developers', 'Role: Full stack developer', 'Skills: React, Node.js, TypeScript', 'Number of developers: 2–3', 'Experience: Senior', 'Duration: 6–12 months', 'Expected start date: 2027-02-01', 'Budget: To be discussed'].every((t) => mailto.includes(t)),
     mailto.slice(0, 200),
   );
   const keptAfterFailure = await page.evaluate(() => ({ role: document.querySelector('#hd-role')?.value, other: document.querySelector('#hd-otherSkills')?.value, phone: document.querySelector('#hd-phone')?.value }));
@@ -1486,7 +1643,7 @@ if (ONLY_CONSENT) {
     'Hire form: success, stored through the existing enquiry table with structured details',
     (await page.locator('text=We have your hiring request').count()) > 0 &&
       captured?.service === 'hire-developers' && captured?.status === 'new' && captured?.phone === '+44 20 0000 0000' && captured?.company === 'QA Company' &&
-      /Engagement option: Individual developers/.test(msg) && /Role: Full stack developer/.test(msg) && /Skills: React, Node\.js, TypeScript/.test(msg) &&
+      /Country: United States/.test(msg) && /Engagement option: Individual developers/.test(msg) && /Role: Full stack developer/.test(msg) && /Skills: React, Node\.js, TypeScript/.test(msg) &&
       /Number of developers: 2–3/.test(msg) && /Experience: Senior/.test(msg) && /Duration: 6–12 months/.test(msg) && /Expected start date: 2027-02-01/.test(msg) && /Budget: To be discussed/.test(msg),
     { service: captured?.service, message: msg.slice(0, 300) },
   );
@@ -1503,19 +1660,20 @@ if (ONLY_CONSENT) {
   await page.fill('#hd-name', 'Bot');
   await page.fill('#hd-email', 'bot@example.com');
   await page.fill('#hd-company', 'Bot Co');
+  await page.fill('#hd-country', 'Nowhere');
   await page.locator('form[aria-label="Hire a developer enquiry"] button[type=submit]').click();
   await page.waitForTimeout(800);
   test('Hire form: submission within 2.5s of load is dropped (bot signal)', captured === null);
 
-  // Links from Services, the homepage and the engineering support page.
+  // Links from Services, the homepage and the Staff Augmentation page.
   await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
-  const servicesLink = await page.locator('#support a[href="/hire-developers"]').count();
+  const servicesLink = await page.locator('#staff-augmentation a[href="/hire-developers"]').count();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const homeLinks = await page.locator('main a[href="/hire-developers"]').count();
-  await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/services/staff-augmentation', { waitUntil: 'networkidle' });
   const staffLink = await page.locator('main a[href="/hire-developers"]').count();
   const footerLink = await page.locator('footer a[href="/hire-developers"]').count();
-  test('Hire: linked from Services (Support and extend), homepage, engineering support page and footer', servicesLink >= 1 && homeLinks >= 2 && staffLink >= 1 && footerLink === 1, { servicesLink, homeLinks, staffLink, footerLink });
+  test('Hire: linked from Services (Staff Augmentation), homepage, Staff Augmentation page and footer', servicesLink >= 1 && homeLinks >= 2 && staffLink >= 1 && footerLink === 1, { servicesLink, homeLinks, staffLink, footerLink });
   await ctx.close();
 }
 {
@@ -1612,15 +1770,20 @@ if (ONLY_CONSENT) {
   }
   test('Routing (V3.2.4): trailing-slash and upper-case variants render the same page as before', variants.every((v) => v.ok), variants);
 
-  // Redirects: the old service URL replaces itself; signed-out admin goes to sign-in.
+  // Redirects: moved URLs replace themselves (keeping the fragment); signed-out admin goes to sign-in.
   await page.goto(BASE + '/contact'); await settle();
-  await page.goto(BASE + '/services/staff-augmentation'); await settle();
+  await page.goto(BASE + '/staff-augmentation#hire'); await settle();
   const redirected = (await look()).url;
   await page.goBack(); await settle();
   const afterBack = (await look()).url;
+  const moved = [];
+  for (const [from, to] of [['/services/ai-and-machine-learning', '/services/ai-engineering'], ['/services/data-engineering-and-annotation', '/services/data-services'], ['/insights', '/blog']]) {
+    await page.goto(BASE + from); await settle();
+    moved.push({ from, to, got: (await look()).url });
+  }
   await page.goto(BASE + '/admin'); await settle();
   const admin = (await look()).url;
-  test('Routing (V3.2.4): redirects keep working (old service URL replaced, signed-out /admin goes to sign-in)', redirected === '/staff-augmentation' && afterBack === '/contact' && admin === '/admin/login', { redirected, afterBack, admin });
+  test('Routing (four pillars): moved URLs redirect (keeping the fragment) and signed-out /admin goes to sign-in', redirected === '/services/staff-augmentation#hire' && afterBack === '/contact' && moved.every((m) => m.got === m.to) && admin === '/admin/login', { redirected, afterBack, moved, admin });
 
   // Unknown, malformed and encoded paths show the not-found page without a script error.
   const bad = [];

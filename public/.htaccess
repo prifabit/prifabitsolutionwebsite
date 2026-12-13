@@ -7,6 +7,11 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^(index|app)\.html$ - [L]
+  # Pages moved in the four-pillar repositioning (December 2026).
+  RewriteRule ^staff-augmentation/?$ /services/staff-augmentation [R=301,L]
+  RewriteRule ^services/ai-and-machine-learning/?$ /services/ai-engineering [R=301,L]
+  RewriteRule ^services/data-engineering-and-annotation/?$ /services/data-services [R=301,L]
+  RewriteRule ^insights/?$ /blog [R=301,L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /app.html [L]

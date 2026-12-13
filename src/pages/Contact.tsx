@@ -14,7 +14,7 @@ export default function Contact() {
     <>
       <Seo
         title="Contact PriFab IT Solutions | Discuss Your Project"
-        description="Talk to PriFab about a software project, a product demo or engineering support. Offices in Indore and Nanded, India, with listed offices in Dubai and the UK."
+        description="Discuss your project with PriFab: AI engineering, hiring developers, software, data annotation or a product demo. Based in India, working internationally."
         path="/contact"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -37,7 +37,7 @@ export default function Contact() {
             <p className="eyebrow">Contact</p>
             <h1 className="mt-5 font-display text-display-lg text-balance">Discuss your project with our team.</h1>
             <p className="lede mt-6">
-              Tell us about the software you need built or improved, a product you would like to see, or the engineering support your team needs. Every enquiry is read by someone who can discuss the technical detail.
+              Tell us about the AI solution, software or data work you need, the developers your team is looking for, or a product you would like to see. Every enquiry is read by someone who can discuss the technical detail.
             </p>
 
             <div className="mt-10 space-y-5">

@@ -29,6 +29,7 @@ type Fields = {
   name: string;
   email: string;
   company: string;
+  country: string;
   phone: string;
   website: string; // honeypot
 };
@@ -47,6 +48,7 @@ const EMPTY: Fields = {
   name: '',
   email: '',
   company: '',
+  country: '',
   phone: '',
   website: '',
 };
@@ -100,12 +102,14 @@ export default function HireDeveloperForm({ engagement }: { engagement?: Engagem
     if (fields.name.trim().length < 2) next.name = 'Please enter your name.';
     if (!isValidEmail(fields.email)) next.email = 'Please enter a valid business email.';
     if (fields.company.trim().length < 2) next.company = 'Please enter your company name.';
+    if (fields.country.trim().length < 2) next.country = 'Please enter your country.';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
   const skillList = [...skills, ...(fields.otherSkills.trim() ? [fields.otherSkills.trim()] : [])].join(', ');
   const message = [
+    `Country: ${fields.country.trim()}`,
     `Engagement option: ${fields.engagement}`,
     `Role: ${fields.role}`,
     `Skills: ${skillList}`,
@@ -288,6 +292,9 @@ export default function HireDeveloperForm({ engagement }: { engagement?: Engagem
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           {input('company', 'Company', { autoComplete: 'organization', required: true })}
+          {input('country', 'Country', { autoComplete: 'country-name', required: true, maxLength: 100 })}
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
           {input('phone', 'Phone', { type: 'tel', autoComplete: 'tel', maxLength: 50 })}
         </div>
         </fieldset>

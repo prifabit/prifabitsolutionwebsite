@@ -1,5 +1,11 @@
 // Service catalogue. Descriptions are written from PriFab's stated service
 // lines. Related case studies only reference projects in caseStudies.ts.
+// Four-pillar repositioning (December 2026): the AI Engineering, Software
+// Engineering, Staff Augmentation and Data Services pillar pages have their
+// own components (src/pages/pillars). The entries below are the specialist
+// pages under Software Engineering and Staff Augmentation. The former
+// "AI and Data Solutions" and "Data Engineering and Data Annotation" pages
+// now redirect to AI Engineering and Data Services.
 
 export interface Service {
   slug: string;
@@ -7,8 +13,10 @@ export interface Service {
   href: string;
   name: string;
   shortName: string;
-  /** build = software delivery; modernise = AI, data and modernisation; support = maintenance and engineering capacity. */
+  /** build = software delivery; modernise = modernisation; support = maintenance and engineering capacity. */
   group: 'build' | 'modernise' | 'support';
+  /** The service pillar this page sits under (src/data/pillars.ts). */
+  pillar: 'software-engineering' | 'staff-augmentation';
   summary: string;
   /**
    * Set on specialist pages that sit under a principal service. Only principal
@@ -36,6 +44,7 @@ export const SERVICES: Service[] = [
     name: 'Custom Software Development',
     shortName: 'Custom software',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['Internal platforms and back-office tools', 'Customer and partner portals', 'Integrations between existing systems', 'Workflow automation'],
     summary:
       'Software designed around how your business works: internal platforms, customer portals, integrations and workflow automation.',
@@ -67,6 +76,7 @@ export const SERVICES: Service[] = [
     name: 'Web Application Development',
     shortName: 'Web applications',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['Dashboards and admin portals', 'Customer-facing web applications', 'Backend services and APIs', 'Performance improvements to existing front ends'],
     summary:
       'Fast, maintainable web applications in React, Next.js and Angular, from dashboards and portals to customer-facing storefronts.',
@@ -98,6 +108,7 @@ export const SERVICES: Service[] = [
     name: 'Mobile Application Development',
     shortName: 'Mobile applications',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['iOS and Android apps, cross-platform or native', 'Secure payments and transactions', 'Offline support', 'Release pipelines and automated testing'],
     summary:
       'Cross-platform and native apps for iOS and Android, with secure payments, offline support, CI/CD and automated testing.',
@@ -124,72 +135,12 @@ export const SERVICES: Service[] = [
     relatedCaseStudies: ['real-estate-property-platform', 'ott-streaming-android-app', 'live-delivery-tracking-app'],
   },
   {
-    slug: 'ai-and-machine-learning',
-    href: '/services/ai-and-machine-learning',
-    name: 'AI and Data Solutions',
-    shortName: 'AI and data',
-    group: 'modernise',
-    deliverables: ['AI features inside existing products', 'Conversational assistants and agent workflows', 'Data pipelines, analytics and dashboards', 'Data annotation for machine learning'],
-    summary:
-      'Practical AI features inside real products, and the data work behind them: recommendations, conversational assistants, agent workflows, pipelines and dashboards.',
-    seoTitle: 'AI and Data Solutions: AI Integration and Machine Learning',
-    seoDescription:
-      'AI integration and machine learning development: recommendation engines, conversational assistants, agentic workflows and generative AI features.',
-    intro:
-      'We focus on AI that does a specific job inside a product. Our engineers have built AI recommendation features and a shopping assistant that monitors prices and places orders when the shopper\'s conditions are met.',
-    whatWeDo: [
-      { title: 'AI feature integration', body: 'Connecting language models and recommendation services to your product, with sensible guardrails and fallbacks.' },
-      { title: 'Conversational interfaces', body: 'Chat-based assistants that understand intent and hand off to real system actions.' },
-      { title: 'Agentic workflows', body: 'Event-driven automation that acts on behalf of users, such as price monitoring and conditional ordering.' },
-      { title: 'Machine learning and computer vision', body: 'Model development and deployment where the data supports it, scoped with you before any build.' },
-    ],
-    howItWorks: [
-      'Use-case review: what decision or task the AI should support.',
-      'Data and feasibility assessment.',
-      'Prototype against real data.',
-      'Production integration and monitoring.',
-      'Evaluation and iteration.',
-    ],
-    technologies: ['Python', 'Generative AI APIs', 'NLP', 'Recommendation systems', 'Computer vision', 'React', 'Node.js'],
-    goodFitFor: ['E-commerce personalisation', 'Customer support automation', 'Products adding AI features to existing workflows'],
-    relatedCaseStudies: ['ai-shopping-platform', 'ai-ecommerce-platform', 'enterprise-analytics-performance'],
-  },
-  {
-    slug: 'data-engineering-and-annotation',
-    href: '/services/data-engineering-and-annotation',
-    name: 'Data Engineering and Data Annotation',
-    shortName: 'Data engineering',
-    group: 'modernise',
-    parent: 'ai-and-machine-learning',
-    summary:
-      'Pipelines, analytics and labelled datasets: the groundwork that dashboards, reporting and machine learning depend on.',
-    seoTitle: 'Data Engineering and Data Annotation Services',
-    seoDescription: 'Data pipelines, analytics dashboards and data annotation services to support reporting and machine learning projects.',
-    intro:
-      'Good analytics and machine learning depend on clean, well-structured data. We help with the pipelines that move it, the dashboards that present it, and the labelled datasets that train models.',
-    whatWeDo: [
-      { title: 'Data pipelines', body: 'Extracting, transforming and loading data from operational systems into a form analysts can use.' },
-      { title: 'Analytics and dashboards', body: 'Reporting interfaces and embedded analytics, including Tableau integration.' },
-      { title: 'Data annotation', body: 'Labelling of images, text and other data to an agreed specification, with quality checks.' },
-      { title: 'Data quality', body: 'Validation rules and monitoring so problems surface before they reach a report or model.' },
-    ],
-    howItWorks: [
-      'Review of data sources and target use.',
-      'Specification of schemas, labels or metrics.',
-      'Pilot batch or pipeline for review.',
-      'Scaled delivery with quality checks.',
-      'Ongoing support as requirements change.',
-    ],
-    technologies: ['Python', 'PostgreSQL', 'MongoDB', 'Redis', 'Tableau', 'Data analytics', 'Data annotation tooling'],
-    goodFitFor: ['Teams preparing data for machine learning', 'Businesses consolidating reporting', 'Analytics platforms with slow dashboards'],
-    relatedCaseStudies: ['enterprise-analytics-performance', 'trade-management-dashboard'],
-  },
-  {
     slug: 'enterprise-application-development',
     href: '/services/enterprise-application-development',
     name: 'Enterprise Application Development',
     shortName: 'Enterprise applications',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['Internal platforms for large organisations', 'Backend services', 'Integrations that respect existing security and governance', 'Stabilisation of systems that have become hard to change'],
     summary:
       'Systems for large organisations: internal platforms, integrations and modernisation work that has to fit existing security and governance.',
@@ -220,6 +171,7 @@ export const SERVICES: Service[] = [
     name: 'E-commerce Development',
     shortName: 'E-commerce',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['Storefronts and shopping apps', 'Secure checkout and payments', 'Personalisation', 'Performance for large catalogues and traffic peaks'],
     summary:
       'Storefronts and shopping apps built for traffic peaks, large catalogues, secure checkout and personalisation.',
@@ -251,6 +203,7 @@ export const SERVICES: Service[] = [
     name: 'UI/UX and Product Engineering',
     shortName: 'UI/UX and product engineering',
     group: 'build',
+    pillar: 'software-engineering',
     deliverables: ['Discovery and user research', 'Interface designs and prototypes', 'Design systems', 'Front-end engineering to ship the designs'],
     summary:
       'Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.',
@@ -282,6 +235,7 @@ export const SERVICES: Service[] = [
     name: 'Application Maintenance and Support',
     shortName: 'Maintenance and support',
     group: 'support',
+    pillar: 'software-engineering',
     deliverables: ['Bug fixes', 'Dependency and security updates', 'Monitoring', 'Small enhancements'],
     summary:
       'Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.',
@@ -312,6 +266,7 @@ export const SERVICES: Service[] = [
     name: 'Project and Workstream Delivery',
     shortName: 'Workstream delivery',
     group: 'support',
+    pillar: 'staff-augmentation',
     parent: 'staff-augmentation',
     summary:
       'Hand over a defined project or workstream, such as a product module, QA or maintenance, with agreed scope, reporting and accountability.',
@@ -342,6 +297,7 @@ export const SERVICES: Service[] = [
     name: 'Digital Transformation',
     shortName: 'Digital transformation',
     group: 'modernise',
+    pillar: 'software-engineering',
     parent: 'custom-software-development',
     summary:
       'Replacing manual, paper-based or fragmented processes with connected digital systems, one workflow at a time.',
@@ -372,6 +328,7 @@ export const SERVICES: Service[] = [
     name: 'Cloud and Application Modernisation',
     shortName: 'Cloud and modernisation',
     group: 'modernise',
+    pillar: 'software-engineering',
     deliverables: ['CI/CD pipelines', 'Cloud infrastructure on AWS or Azure', 'Containerisation', 'Step-by-step modernisation of ageing applications'],
     summary:
       'CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.',
@@ -398,10 +355,11 @@ export const SERVICES: Service[] = [
   },
   {
     slug: 'staff-augmentation',
-    href: '/staff-augmentation',
-    name: 'Engineering Support and Flexible Engagements',
-    shortName: 'Engineering support',
+    href: '/services/staff-augmentation',
+    name: 'Staff Augmentation',
+    shortName: 'Staff Augmentation',
     group: 'support',
+    pillar: 'staff-augmentation',
     deliverables: ['Individual engineering support within your team', 'Project or workstream delivery', 'Long-term dedicated development teams'],
     summary:
       'Flexible ways to add engineering capacity when your own team needs it: individual engineers, a defined project or workstream, or a long-term dedicated team.',
@@ -420,6 +378,7 @@ export const SERVICES: Service[] = [
     name: 'Dedicated Development Teams',
     shortName: 'Dedicated teams',
     group: 'support',
+    pillar: 'staff-augmentation',
     parent: 'staff-augmentation',
     summary:
       'A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.',

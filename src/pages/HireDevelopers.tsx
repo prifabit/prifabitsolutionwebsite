@@ -4,7 +4,7 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
 import HireDeveloperForm from '../components/forms/HireDeveloperForm';
-import { ENGAGEMENT_OPTIONS, HIRE_APPROACH, HIRE_PROCESS, HIRE_TECH_GROUPS, HIRE_TECHNOLOGIES, type EngagementId } from '../data/hireDevelopers';
+import { ENGAGEMENT_OPTIONS, HIRE_APPROACH, HIRE_PROCESS, HIRE_TECH_GROUPS, HIRE_TECHNOLOGIES, type EngagementId, HIRE_ROLE_CARDS } from '../data/hireDevelopers';
 import { CONTACT, CTAS, SITE_URL } from '../lib/site';
 
 const PATH = '/hire-developers';
@@ -12,9 +12,16 @@ const isEngagement = (v: string | null): v is EngagementId => ENGAGEMENT_OPTIONS
 
 /**
  * Hire a Developer: developer hiring and IT resource engagement. Part of the
- * engineering support journey (alongside /staff-augmentation), reached from
+ * Staff Augmentation journey (alongside /services/staff-augmentation), reached from
  * the Services menu under "Support and extend".
  */
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services' },
+  { label: 'Staff Augmentation', href: '/services/staff-augmentation' },
+  { label: 'Hire developers', href: PATH },
+];
+
 export default function HireDevelopers() {
   const [params] = useSearchParams();
   const requested = params.get('engagement');
@@ -27,14 +34,10 @@ export default function HireDevelopers() {
   return (
     <>
       <Seo
-        title="Hire Developers and Dedicated Development Teams"
-        description="Hire individual developers or a dedicated development team, or give PriFab a defined project to deliver. Tell us the role, skills and timing you need."
+        title="Hire React, Node.js, Python and React Native Developers"
+        description="Hire React developers, Node.js, Python, full-stack and React Native developers, or a dedicated development team, from PriFab in India."
         path={PATH}
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Services', href: '/services' },
-          { label: 'Hire a developer', href: PATH },
-        ]}
+        breadcrumbs={crumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
@@ -43,7 +46,7 @@ export default function HireDevelopers() {
             serviceType: 'Software developer hiring and IT resource engagement',
             description: 'Individual developers, dedicated development teams and project-based engagement from PriFab IT Solutions.',
             provider: { '@type': 'Organization', name: 'PriFab IT Solutions', url: SITE_URL },
-            areaServed: ['IN', 'AE', 'GB', 'US', 'EU'],
+            areaServed: ['US', 'GB', 'AE', 'IN', 'EU'],
             url: `${SITE_URL}${PATH}`,
             hasOfferCatalog: {
               '@type': 'OfferCatalog',
@@ -55,13 +58,9 @@ export default function HireDevelopers() {
       />
 
       <PageHero
-        eyebrow="Hire a developer"
+        eyebrow="Hire developers"
         title="Hire developers for your team or your next project"
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Services', href: '/services' },
-          { label: 'Hire a developer', href: PATH },
-        ]}
+        breadcrumbs={crumbs}
         lede={
           <p>
             Add developers to your team, set up a dedicated development team, or give PriFab a defined project to deliver. Tell us the role, skills and timing, and we will come back with questions and confirm what we can offer.
@@ -136,6 +135,25 @@ export default function HireDevelopers() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Hiring intent by technology */}
+      <section id="roles" aria-labelledby="roles-h" className="section scroll-mt-16 border-t border-line">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="Hire by technology"
+            title={<span id="roles-h">The developers clients most often ask us for</span>}
+            intro="Each request is sourced and assessed for the role. Tell us the stack and seniority in the form below."
+          />
+          <ul className="mt-12 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {HIRE_ROLE_CARDS.map((r) => (
+              <li key={r.title} className="flex flex-col bg-white p-6">
+                <h3 className="text-lg font-semibold text-ink-900">{r.title}</h3>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{r.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -223,15 +241,15 @@ export default function HireDevelopers() {
               Not sure hiring is the right model?
             </h2>
             <p className="mt-3 leading-relaxed text-ink-600">
-              If you would rather hand over a whole application, see our custom software development service. If you need extra engineering capacity inside your own team, see engineering support, or book a consultation and we will talk it through.
+              If you would rather hand over a whole application, see Software Engineering. To understand how PriFab works as an engineering capacity partner, see Staff Augmentation, or contact us and we will talk it through.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 md:col-span-5 md:justify-end">
-            <ButtonLink to="/services/custom-software-development" variant="arrow">
-              Custom software development
+            <ButtonLink to="/services/software-engineering" variant="arrow">
+              Software Engineering
             </ButtonLink>
-            <ButtonLink to="/staff-augmentation" variant="arrow">
-              Engineering support
+            <ButtonLink to="/services/staff-augmentation" variant="arrow">
+              Staff Augmentation
             </ButtonLink>
             <ButtonLink to={CTAS.consultation.href} variant="arrow" track="hire-alt">
               {CTAS.consultation.label}

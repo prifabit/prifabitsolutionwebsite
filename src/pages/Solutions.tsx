@@ -7,6 +7,8 @@ import CtaBand from '../components/ui/CtaBand';
 import SolutionIcon from '../components/solutions/SolutionIcon';
 import { SOLUTIONS, type Solution } from '../data/solutions';
 import { getService } from '../data/services';
+import { PILLARS } from '../data/pillars';
+import { CTAS } from '../lib/site';
 import { demoLabel, getProduct } from '../data/products';
 
 const FEATURED_ID = 'sales-distribution';
@@ -15,7 +17,7 @@ function ServiceLinks({ slugs }: { slugs: string[] }) {
   return (
     <ul className="mt-3 space-y-2">
       {slugs.map((slug) => {
-        const svc = getService(slug);
+        const svc = getService(slug) ?? PILLARS.find((p) => p.id === slug);
         return svc ? (
           <li key={slug}>
             <Link to={svc.href} className="text-ink-700 underline decoration-line underline-offset-4 hover:text-brand-700">
@@ -279,7 +281,7 @@ export default function Solutions() {
         location="solutions"
         title="Not sure which area fits?"
         body="Tell us what is slowing your team down or what you want to launch. We will suggest whether a PriFab product, a custom build or a mix of both makes sense."
-        primary={{ label: 'Book a consultation', to: '/contact?service=consultation' }}
+        primary={{ label: CTAS.consultation.label, to: CTAS.consultation.href }}
         secondary={{ label: 'Browse services', to: '/services' }}
       />
     </>

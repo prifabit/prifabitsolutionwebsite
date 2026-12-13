@@ -20,7 +20,10 @@ const pages = [
   ['/services', '0.9', 'monthly'],
   ['/solutions', '0.8', 'monthly'],
   ['/products', '0.8', 'monthly'],
-  ['/staff-augmentation', '0.8', 'monthly'],
+  // The four service pillars (src/App.tsx). /services/staff-augmentation comes from services.ts.
+  ['/services/ai-engineering', '0.9', 'monthly'],
+  ['/services/software-engineering', '0.9', 'monthly'],
+  ['/services/data-services', '0.9', 'monthly'],
   ['/hire-developers', '0.8', 'monthly'],
   ['/case-studies', '0.9', 'monthly'],
   ['/about', '0.7', 'monthly'],
