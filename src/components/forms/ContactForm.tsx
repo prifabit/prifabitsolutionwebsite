@@ -8,23 +8,24 @@ import { buildMailto } from '../../lib/mailto';
 
 const SERVICE_OPTIONS = [
   { value: 'consultation', label: 'A consultation about my requirements' },
+  { value: 'ai-engineering', label: 'AI engineering (assistants, agents, automation)' },
+  { value: 'staff-augmentation', label: 'Staff augmentation: developers for my team' },
+  { value: 'software-engineering', label: 'Software engineering: a complete project' },
+  { value: 'data-services', label: 'Data services: annotation and AI training data' },
   { value: 'custom-software-development', label: 'Custom software development' },
   { value: 'web-application-development', label: 'Web application development' },
   { value: 'mobile-app-development', label: 'Mobile application development' },
   { value: 'enterprise-application-development', label: 'Enterprise application or workflow system' },
   { value: 'ecommerce-development', label: 'E-commerce development' },
   { value: 'ui-ux-product-engineering', label: 'UI/UX and product engineering' },
-  { value: 'ai-and-machine-learning', label: 'AI and data solutions' },
   { value: 'cloud-devops-modernisation', label: 'Cloud or application modernisation' },
   { value: 'application-maintenance-support', label: 'Maintenance and support for an existing application' },
   { value: 'product-vansales', label: 'VanSales demo' },
   { value: 'product-merchandising', label: 'Merchandising solution demo' },
   { value: 'products', label: 'Another PriFab product (HRMS, CRM, billing, admissions)' },
   { value: 'it-outsourcing', label: 'A project or workstream delivered by PriFab' },
-  { value: 'staff-augmentation', label: 'Engineers to work within my team' },
   { value: 'dedicated-development-teams', label: 'A long-term dedicated development team' },
   { value: 'digital-transformation', label: 'Digitising a business process' },
-  { value: 'data-engineering-and-annotation', label: 'Data engineering' },
   { value: 'other', label: 'Something else' },
 ];
 

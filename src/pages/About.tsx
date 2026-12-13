@@ -5,16 +5,8 @@ import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import { OFFICES } from '../lib/site';
 import { CASE_STUDIES } from '../data/caseStudies';
+import { DELIVERY_STAGES as approach } from '../data/delivery';
 
-const approach = [
-  { title: 'Requirement discovery', body: 'We learn the business goal, the users, the systems involved and the constraints.' },
-  { title: 'Solution planning', body: 'Scope, priorities, team, milestones and commercial terms, agreed in writing.' },
-  { title: 'UI/UX and architecture', body: 'Workflows, interface designs and technical architecture, reviewed before the main build.' },
-  { title: 'Development', body: 'Iterative delivery, with working software demonstrated at regular intervals.' },
-  { title: 'Quality assurance', body: 'Functional, regression and performance testing alongside development.' },
-  { title: 'Deployment', body: 'Release, environment set-up, data migration and handover, planned in advance.' },
-  { title: 'Maintenance and continuous improvement', body: 'Monitoring, fixes, updates and improvements after go-live.' },
-];
 
 const principles = [
   {
@@ -40,7 +32,7 @@ export default function About() {
     <>
       <Seo
         title="About PriFab IT Solutions"
-        description="PriFab IT Solutions is an IT services and software company: custom and enterprise software, our own business products, and flexible engineering support."
+        description="PriFab IT Solutions is an India-based technology and engineering company: AI engineering, staff augmentation, software engineering and data services."
         path="/about"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -49,14 +41,14 @@ export default function About() {
       />
       <PageHero
         eyebrow="About PriFab"
-        title="An IT services and software company that builds, supports and owns software"
+        title="A technology and engineering partner for growing businesses"
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'About', href: '/about' },
         ]}
         lede={
           <p>
-            PriFab IT Solutions designs, develops and supports business software, and builds its own products. Founded in 2019 and based in India, we work with organisations that want a long-term technology partner.
+            PriFab IT Solutions helps businesses build AI solutions, extend their engineering teams, develop software and prepare data for AI, and builds its own business products. Founded in 2019 and based in India, we work with clients in India and internationally.
           </p>
         }
       />
@@ -64,21 +56,29 @@ export default function About() {
       <section className="section">
         <div className="shell grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionHeading eyebrow="Our work" title="Three areas, one company" />
+            <SectionHeading eyebrow="Our work" title="Four services and our own products" />
           </div>
           <div className="space-y-10 lg:col-span-7">
             {[
               {
-                h: 'Software development and IT services',
-                p: 'We design, build and modernise custom, enterprise, web and mobile applications, add AI and data capabilities, and support them after launch.',
+                h: 'AI Engineering',
+                p: 'Practical AI inside business software: knowledge assistants, AI agents with controlled permissions, workflow automation and document intelligence.',
+              },
+              {
+                h: 'Staff Augmentation',
+                p: 'Our established business: screened developers, dedicated teams and defined workstreams for clients with their own product teams, sourced from our engineers and approved partners.',
+              },
+              {
+                h: 'Software Engineering',
+                p: 'We design, build, modernise and support custom, enterprise, web and mobile applications, APIs and integrations.',
+              },
+              {
+                h: 'Data Services',
+                p: 'Image, video, text, audio and document annotation to the client’s guidelines, with quality review and rework.',
               },
               {
                 h: 'PriFab products',
-                p: 'We build and maintain our own business software: VanSales, the Merchandising Solution, HRMS, CRM, billing and admission and fees management.',
-              },
-              {
-                h: 'Flexible engineering support',
-                p: 'For clients with their own product teams, we add React, React Native, Node.js, Python, PHP, DevOps and QA engineers, or take on a defined workstream.',
+                p: 'We build and maintain our own business software: VanSales, the Merchandising Solution, the Asset Management Platform, HRMS, CRM, billing and admission and fees management.',
               },
             ].map((b) => (
               <div key={b.h} className="border-t border-line pt-6">
