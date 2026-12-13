@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as Rea
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import BrandLogo from './brand/BrandLogo';
-import { CTAS, PRIMARY_CTA, PRIMARY_NAV, type NavItem } from '../lib/site';
+import { HIRE_CTA, PRIMARY_CTA, PRIMARY_NAV, type NavItem } from '../lib/site';
 import { trackCta } from '../lib/analytics';
 
 /*
- * Site header (V3.2): logo slot, five sections and the primary CTA.
- * - Services opens a wide panel with three groups; Solutions, Products and
- *   Company open single-column dropdowns. Menus open on click or Enter/Space,
+ * Site header (four-pillar repositioning): logo, seven sections, "Hire
+ * developers" (from 1280 px) and the primary CTA "Discuss your project".
+ * - Services opens a wide panel with the four pillars in order; Products and
+ *   About Us open single-column dropdowns. Menus open on click or Enter/Space,
  *   ArrowDown opens and moves focus to the first link, Escape closes and
  *   returns focus to the button, and moving focus or clicking outside closes.
  * - Below 1024 px a full-height menu with one expandable list per section.
@@ -23,7 +24,15 @@ function MenuLinks({ item, onNavigate }: { item: NavItem; onNavigate: () => void
     <>
       {item.groups?.map((g, gi) => (
         <div key={g.heading ?? gi} className={item.mega ? '' : gi > 0 ? 'mt-2 border-t border-line pt-2' : ''}>
-          {g.heading && <p className={`px-3 pb-1 text-xs font-semibold text-ink-500 ${item.mega ? 'pt-0' : 'pt-2'}`}>{g.heading}</p>}
+          {g.heading &&
+            (g.href ? (
+              <Link to={g.href} onClick={onNavigate} className="mb-1 flex items-center justify-between gap-2 rounded border-b border-line px-3 pb-2.5 pt-1 font-semibold text-ink-900 hover:text-brand-700">
+                {g.heading}
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </Link>
+            ) : (
+              <p className={`px-3 pb-1 text-xs font-semibold text-ink-500 ${item.mega ? 'pt-0' : 'pt-2'}`}>{g.heading}</p>
+            ))}
           <ul>
             {g.links.map((l) => (
               <li key={l.href}>
@@ -107,7 +116,7 @@ const Header = () => {
   };
 
   const linkCls = (active: boolean) =>
-    `relative inline-flex items-center gap-1 py-2 text-[0.9375rem] transition-colors ${
+    `relative inline-flex items-center gap-1 whitespace-nowrap py-2 text-[0.9375rem] transition-colors ${
       active ? 'text-ink-900 after:absolute after:-bottom-[1px] after:left-0 after:right-0 after:h-[2px] after:bg-brand-500' : 'text-ink-600 hover:text-ink-900'
     }`;
 
@@ -124,12 +133,12 @@ const Header = () => {
         </Link>
 
         <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-6 xl:gap-8">
+          <ul className="flex items-center gap-5 xl:gap-7">
             {PRIMARY_NAV.map((item) => {
               const active = isActive(item, location.pathname);
               if (!item.groups) {
                 return (
-                  <li key={item.key}>
+                  <li key={item.key} className={item.wideOnly ? 'hidden xl:block' : undefined}>
                     <NavLink to={item.href} className={() => linkCls(active)}>
                       {item.label}
                     </NavLink>
@@ -157,12 +166,12 @@ const Header = () => {
                     (item.mega ? (
                       <div id={`${item.key}-menu`} className="absolute inset-x-0 top-full border-y border-line bg-white shadow-[0_24px_48px_-28px_rgba(15,30,36,0.35)] motion-safe:animate-rise">
                         <div className="shell grid grid-cols-12 gap-8 py-8">
-                          <div className="col-span-9 grid grid-cols-3 gap-6">
+                          <div className="col-span-9 grid grid-cols-4 gap-5">
                             <MenuLinks item={item} onNavigate={closeAll} />
                           </div>
                           <div className="col-span-3 flex flex-col rounded border border-line bg-paper p-6">
                             <p className="font-semibold text-ink-900">Not sure which service fits?</p>
-                            <p className="mt-2 text-sm leading-relaxed text-ink-600">Tell us what you need to build, improve or support. We will suggest a service, one of our products, or a mix of both.</p>
+                            <p className="mt-2 text-sm leading-relaxed text-ink-600">Tell us what you need to build, automate or staff. We will suggest the right engagement, or a mix of services.</p>
                             <div className="mt-auto space-y-4 pt-5">
                               <Link to={PRIMARY_CTA.href} onClick={() => trackCta(PRIMARY_CTA.label, 'services-menu')} className="btn-primary w-full !py-2.5">
                                 {PRIMARY_CTA.label}
@@ -200,6 +209,9 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-3">
+          <Link to={HIRE_CTA.href} className="btn-secondary hidden !py-2.5 xl:inline-flex" onClick={() => trackCta(HIRE_CTA.label, 'header')}>
+            {HIRE_CTA.label}
+          </Link>
           <Link to={PRIMARY_CTA.href} className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta(PRIMARY_CTA.label, 'header')}>
             {PRIMARY_CTA.label}
           </Link>
@@ -250,7 +262,14 @@ const Header = () => {
                       <div id={`m-${item.key}`} className="mb-4 space-y-4 pl-4">
                         {item.groups.map((g, gi) => (
                           <div key={g.heading ?? gi}>
-                            {g.heading && <p className="pb-1 text-xs font-semibold text-ink-500">{g.heading}</p>}
+                            {g.heading &&
+                              (g.href ? (
+                                <Link to={g.href} className="block py-2 font-semibold text-ink-900">
+                                  {g.heading}
+                                </Link>
+                              ) : (
+                                <p className="pb-1 text-xs font-semibold text-ink-500">{g.heading}</p>
+                              ))}
                             <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
                               {g.links.map((l) => (
                                 <li key={l.href}>
@@ -272,8 +291,8 @@ const Header = () => {
               <Link to={PRIMARY_CTA.href} className="btn-primary w-full" onClick={() => trackCta(PRIMARY_CTA.label, 'mobile-menu')}>
                 {PRIMARY_CTA.label}
               </Link>
-              <Link to={CTAS.vansalesDemo.href} className="btn-secondary w-full" onClick={() => trackCta(CTAS.vansalesDemo.label, 'mobile-menu')}>
-                {CTAS.vansalesDemo.label}
+              <Link to={HIRE_CTA.href} className="btn-secondary w-full" onClick={() => trackCta(HIRE_CTA.label, 'mobile-menu')}>
+                {HIRE_CTA.label}
               </Link>
             </div>
           </nav>

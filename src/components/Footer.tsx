@@ -8,27 +8,24 @@ const columns = [
   {
     title: 'Services',
     links: [
-      { label: 'Custom software development', href: '/services/custom-software-development' },
-      { label: 'Web application development', href: '/services/web-application-development' },
-      { label: 'Mobile app development', href: '/services/mobile-app-development' },
-      { label: 'Enterprise software', href: '/services/enterprise-application-development' },
-      { label: 'AI and data solutions', href: '/services/ai-and-machine-learning' },
-      { label: 'Engineering support', href: '/staff-augmentation' },
-      { label: 'Hire a developer', href: '/hire-developers' },
+      { label: 'AI Engineering', href: '/services/ai-engineering' },
+      { label: 'Staff Augmentation', href: '/services/staff-augmentation' },
+      { label: 'Software Engineering', href: '/services/software-engineering' },
+      { label: 'Data Services', href: '/services/data-services' },
+      { label: 'Hire developers', href: '/hire-developers' },
+      { label: 'Dedicated development teams', href: '/services/dedicated-development-teams' },
       { label: 'All services', href: '/services' },
     ],
   },
   {
-    title: 'Solutions and products',
+    title: 'Products and industries',
     links: [
-      { label: 'Sales and distribution', href: '/solutions#sales-distribution' },
-      { label: 'Business process automation', href: '/solutions#business-automation' },
-      { label: 'All solutions', href: '/solutions' },
       { label: 'VanSales', href: '/products#vansales' },
       { label: 'Merchandising Solution', href: '/products#merchandising' },
       { label: 'Asset Management Platform', href: '/products#asset-platform' },
       { label: 'All products', href: '/products' },
       { label: 'Industries', href: '/industries' },
+      { label: 'Solutions by problem', href: '/solutions' },
     ],
   },
   {
@@ -56,7 +53,7 @@ const Footer = () => {
             <BrandLogo tone="dark" size="footer" />
           </Link>
           <p className="mt-6 max-w-sm leading-relaxed">
-            PriFab IT Solutions builds custom and enterprise software, digital products and its own business applications, with flexible engineering support. Based in India, working with international clients.
+            PriFab IT Solutions is a technology and engineering partner: AI engineering, staff augmentation, software engineering and data services, plus our own business software. Based in India, working with clients in India and internationally.
           </p>
           <dl className="mt-8 space-y-3 text-sm">
             <div>

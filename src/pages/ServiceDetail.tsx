@@ -5,21 +5,34 @@ import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import NotFound from './NotFound';
 import { getService, SERVICE_DETAIL_PAGES } from '../data/services';
+import { getPillar } from '../data/pillars';
+
+// Pages replaced by the four-pillar structure (December 2026). The server
+// also answers these with a 301 (public/.htaccess, public/_redirects).
+const MOVED: Record<string, string> = {
+  'ai-and-machine-learning': '/services/ai-engineering',
+  'data-engineering-and-annotation': '/services/data-services',
+};
 import { getCaseStudiesBySlugs } from '../data/caseStudies';
 import { Link } from 'react-router-dom';
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  if (slug === 'staff-augmentation') return <Navigate to="/staff-augmentation" replace />;
+  if (slug && MOVED[slug]) return <Navigate to={MOVED[slug]} replace />;
   const service = getService(slug);
   if (!service || !service.href.startsWith('/services/')) return <NotFound />;
 
   const related = getCaseStudiesBySlugs(service.relatedCaseStudies);
-  const parent = service.parent ? getService(service.parent) : undefined;
-  const others = SERVICE_DETAIL_PAGES.filter((s) => s.slug !== service.slug && s.group === service.group).slice(0, 4);
+  const pillar = getPillar(service.pillar);
+  const parentService = service.parent ? getService(service.parent) : undefined;
+  // Specialist pages sit under their pillar; a page with its own parent
+  // service (e.g. digital transformation) shows that parent as well.
+  const parent = parentService && parentService.href !== pillar.href ? parentService : undefined;
+  const others = SERVICE_DETAIL_PAGES.filter((s) => s.slug !== service.slug && s.pillar === service.pillar && s.href !== pillar.href).slice(0, 5);
   const crumbs = [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/services' },
+    { label: pillar.name, href: pillar.href },
     ...(parent ? [{ label: parent.shortName, href: parent.href }] : []),
     { label: service.shortName, href: service.href },
   ];
@@ -43,16 +56,16 @@ export default function ServiceDetail() {
         ]}
       />
       <PageHero
-        eyebrow={parent ? parent.shortName : 'Service'}
+        eyebrow={pillar.name}
         title={service.name}
         breadcrumbs={crumbs}
         lede={<p>{service.intro}</p>}
       >
         <ButtonLink to={`/contact?service=${encodeURIComponent(service.slug)}`} track={`service-${service.slug}`} arrow>
-          Discuss a software project
+          {service.pillar === 'staff-augmentation' ? 'Discuss your team' : 'Discuss a software project'}
         </ButtonLink>
-        {service.parent === 'staff-augmentation' ? (
-          <ButtonLink to="/staff-augmentation#models" variant="secondary">
+        {service.pillar === 'staff-augmentation' ? (
+          <ButtonLink to="/services/staff-augmentation#models" variant="secondary">
             Compare engagement models
           </ButtonLink>
         ) : (
@@ -150,7 +163,12 @@ export default function ServiceDetail() {
       {others.length > 0 && (
         <section className="border-t border-line py-12">
           <div className="shell">
-            <p className="meta">Related services</p>
+            <p className="meta">
+              More from{' '}
+              <Link to={pillar.href} className="underline underline-offset-2 hover:text-brand-700">
+                {pillar.name}
+              </Link>
+            </p>
             <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
               {others.map((o) => (
                 <li key={o.slug}>
@@ -164,7 +182,11 @@ export default function ServiceDetail() {
         </section>
       )}
 
-      <CtaBand location={`service-${service.slug}-final`} primary={{ label: 'Discuss a software project', to: `/contact?service=${service.slug}` }} secondary={{ label: 'See case studies', to: '/case-studies' }} />
+      <CtaBand
+        location={`service-${service.slug}-final`}
+        primary={{ label: service.pillar === 'staff-augmentation' ? 'Discuss your team' : 'Discuss a software project', to: `/contact?service=${service.slug}` }}
+        secondary={{ label: `Back to ${pillar.name}`, to: pillar.href }}
+      />
     </>
   );
 }

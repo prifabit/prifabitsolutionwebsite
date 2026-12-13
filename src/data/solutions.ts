@@ -83,8 +83,8 @@ export const SOLUTIONS: Solution[] = [
     outcomes: ['Reports people trust and use', 'AI features that reach production with clear guardrails'],
     approach: 'Data pipelines, reporting, data annotation and AI features built into the products your teams already use.',
     examples: ['Reporting and analytics', 'Data pipelines', 'AI assistants and recommendations', 'Training data preparation'],
-    services: ['ai-and-machine-learning', 'data-engineering-and-annotation'],
-    cta: { label: 'Discuss a data or AI project', to: '/contact?service=ai-and-machine-learning' },
+    services: ['ai-engineering', 'data-services'],
+    cta: { label: 'Discuss a data or AI project', to: '/services/ai-engineering#enquiry' },
   },
   {
     id: 'education',

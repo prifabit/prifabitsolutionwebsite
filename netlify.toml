@@ -10,6 +10,24 @@
 
 # "/" is the prerendered homepage (index.html); every other route gets the
 # SPA shell (app.html). Existing files are served first.
+# Pages moved in the four-pillar repositioning (December 2026).
+[[redirects]]
+  from = "/staff-augmentation"
+  to = "/services/staff-augmentation"
+  status = 301
+[[redirects]]
+  from = "/services/ai-and-machine-learning"
+  to = "/services/ai-engineering"
+  status = 301
+[[redirects]]
+  from = "/services/data-engineering-and-annotation"
+  to = "/services/data-services"
+  status = 301
+[[redirects]]
+  from = "/insights"
+  to = "/blog"
+  status = 301
+
 [[redirects]]
   from = "/*"
   to = "/app.html"
