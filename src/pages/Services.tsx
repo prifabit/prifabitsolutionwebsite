@@ -1,98 +1,122 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
-import ServiceCard from '../components/services/ServiceCard';
-import { PRINCIPAL_SERVICES, type Service } from '../data/services';
+import { PILLARS, type PillarId } from '../data/pillars';
+import { SERVICE_DETAIL_PAGES } from '../data/services';
 
-const groups: { key: Service['group']; title: string; intro: string }[] = [
-  { key: 'build', title: 'Build software', intro: 'Design and engineering for custom, web, mobile, enterprise and e-commerce applications.' },
-  { key: 'modernise', title: 'Modernise and add intelligence', intro: 'AI and data capabilities, cloud foundations and the modernisation of systems you already rely on.' },
-  { key: 'support', title: 'Support and extend', intro: 'Keep live applications healthy, or add engineering capacity when your own team is the constraint.' },
-];
+// Specialist pages listed under each pillar (the pillar pages themselves excluded).
+const subPages = (id: PillarId) => SERVICE_DETAIL_PAGES.filter((s) => s.pillar === id && s.slug !== 'staff-augmentation');
+const extraLinks: Partial<Record<PillarId, { label: string; href: string }[]>> = {
+  'staff-augmentation': [{ label: 'Hire developers', href: '/hire-developers' }],
+};
 
 export default function Services() {
+  const crumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/services' },
+  ];
   return (
     <>
       <Seo
-        title="Software Development, Enterprise Applications and IT Services"
-        description="Custom software, web, mobile, enterprise and e-commerce development, UI/UX, AI and data, cloud modernisation, application support and engineering support."
+        title="Services: AI Engineering, Staff Augmentation, Software and Data"
+        description="PriFab's four service pillars: AI engineering, IT staff augmentation and dedicated teams, custom software engineering, and data annotation services for AI."
         path="/services"
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Services', href: '/services' },
+        breadcrumbs={crumbs}
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'PriFab services',
+            itemListElement: PILLARS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `https://prifabit.com${p.href}` })),
+          },
         ]}
       />
       <PageHero
         eyebrow="Services"
-        title="Software and IT services, from first design to long-term support."
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Services', href: '/services' },
-        ]}
-        lede={<p>Ten services, grouped by the kind of work: building new software, modernising what you have, and supporting it once it is live. Each lists what we typically deliver and the technologies involved.</p>}
+        title="Four ways we work with technology teams"
+        breadcrumbs={crumbs}
+        lede={<p>Build intelligent AI solutions, extend your engineering team, develop complete software systems, or prepare the data your AI depends on. Each service has its own page, process and enquiry form.</p>}
       >
-        <ButtonLink to="/contact?service=custom-software-development" track="services-hero" arrow>
-          Discuss a software project
+        <ButtonLink to="/contact?service=consultation" track="services-hero" arrow>
+          Discuss your project
         </ButtonLink>
-        <ButtonLink to="/solutions" variant="secondary" track="services-hero">
-          Browse solutions by problem
+        <ButtonLink to="/hire-developers" variant="secondary" track="services-hero">
+          Hire developers
         </ButtonLink>
       </PageHero>
 
-      <nav aria-label="Service groups" className="border-b border-line bg-white">
+      <nav aria-label="Service pillars" className="border-b border-line bg-white">
         <ul className="shell flex flex-wrap gap-x-8 gap-y-2 py-4 text-sm">
-          {groups.map((g) => (
-            <li key={g.key}>
-              <a href={`#${g.key}`} className="font-medium text-ink-700 hover:text-brand-700">
-                {g.title}
+          {PILLARS.map((p) => (
+            <li key={p.id}>
+              <a href={`#${p.id}`} className="font-medium text-ink-700 hover:text-brand-700">
+                {p.name}
               </a>
             </li>
           ))}
         </ul>
       </nav>
 
-      {groups.map((g, gi) => (
-        <section key={g.key} id={g.key} aria-labelledby={`${g.key}-h`} className={`section scroll-mt-16 ${gi % 2 === 1 ? 'border-y border-line bg-paper' : ''}`}>
-          <div className="shell">
-            <div className="max-w-3xl">
-              <h2 id={`${g.key}-h`} className="font-display text-display-md">
-                {g.title}
-              </h2>
-              <p className="mt-4 text-lg leading-relaxed text-ink-600">{g.intro}</p>
-            </div>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              {PRINCIPAL_SERVICES.filter((s) => s.group === g.key).map((s) => (
-                <ServiceCard key={s.slug} service={s} />
-              ))}
-            </div>
-            {g.key === 'support' && (
-              <div id="hire-a-developer" className="mt-6 flex scroll-mt-28 flex-col gap-5 rounded border border-line bg-white p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
-                <div className="max-w-2xl">
-                  <h3 className="text-xl font-semibold leading-snug text-ink-900">
-                    <Link to="/hire-developers" className="hover:text-brand-700">
-                      Hire a Developer
-                    </Link>
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-ink-600">
-                    Individual developers for your team, a dedicated development team, or a project-based engagement, in React, Node.js, PHP, React Native and more.
-                  </p>
+      {PILLARS.map((p, i) => {
+        const subs = [...subPages(p.id).map((s) => ({ label: s.shortName, href: s.href })), ...(extraLinks[p.id] ?? [])];
+        return (
+          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-h`} className={`section scroll-mt-16 ${i % 2 === 1 ? 'border-y border-line bg-paper' : ''}`}>
+            <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-5">
+                <h2 id={`${p.id}-h`} className="font-display text-display-md">
+                  <Link to={p.href} className="hover:text-brand-700">
+                    {p.name}
+                  </Link>
+                </h2>
+                <p className="mt-3 text-xl font-medium leading-snug text-ink-800">{p.value}</p>
+                <p className="mt-4 text-lg leading-relaxed text-ink-600">{p.summary}</p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <ButtonLink to={p.href} variant={i === 0 ? 'primary' : 'secondary'} track={`services-${p.id}`} arrow>
+                    {`Explore ${p.name}`}
+                  </ButtonLink>
+                  <ButtonLink to={p.cta.href} variant="arrow" track={`services-${p.id}`}>
+                    {p.cta.label}
+                  </ButtonLink>
                 </div>
-                <ButtonLink to="/hire-developers" variant="secondary" track="services-hire" className="shrink-0">
-                  See hiring options
-                </ButtonLink>
               </div>
-            )}
-          </div>
-        </section>
-      ))}
+              <div className="lg:col-span-7">
+                <h3 className="text-sm font-semibold text-ink-900">What it covers</h3>
+                <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                  {p.capabilities.map((c) => (
+                    <li key={c} className="border-t border-line py-3 text-ink-800">
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+                {subs.length > 0 && (
+                  <>
+                    <h3 className="mt-8 text-sm font-semibold text-ink-900">Specialist pages</h3>
+                    <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                      {subs.map((s) => (
+                        <li key={s.href}>
+                          <Link to={s.href} className="inline-flex items-center gap-1.5 text-[0.95rem] font-medium text-brand-700 hover:text-brand-800">
+                            {s.label}
+                            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })}
 
       <section className="section border-t border-line">
         <div className="shell grid gap-8 md:grid-cols-2">
           <div>
-            <h2 className="font-display text-display-sm">Software products</h2>
-            <p className="mt-3 leading-relaxed text-ink-600">PriFab also builds its own business software: VanSales, a Merchandising Solution, HRMS, CRM, billing and education management.</p>
+            <h2 className="font-display text-display-sm">PriFab products</h2>
+            <p className="mt-3 leading-relaxed text-ink-600">Separate from our services, PriFab builds its own business software: VanSales, the Merchandising Solution, the Asset Management Platform, HRMS, CRM, billing and admissions.</p>
             <div className="mt-5">
               <ButtonLink to="/products" variant="arrow">
                 View products

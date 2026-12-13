@@ -4,86 +4,96 @@ import { ArrowRight } from 'lucide-react';
 import Seo from '../components/Seo';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
-import ProductScreenshot from '../components/products/ProductScreenshot';
-import { ATTRIBUTION_LABELS, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
+import StepList from '../components/ui/StepList';
+import { faqJsonLd } from '../lib/faq';
+import FaqList from '../components/ui/FaqList';
+import HomeFeatures from '../components/home/HomeFeatures';
+import CaseStudyCard from '../components/pillars/CaseStudyCard';
+import { CASE_FILTERS, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
 import { PRODUCTS, demoLabel } from '../data/products';
-import { CONTACT, CTAS } from '../lib/site';
+import { PILLARS } from '../data/pillars';
+import { TECH_GROUPS } from '../data/technologies';
+import { CONTACT, CTAS, PRIMARY_CTA } from '../lib/site';
 import { fetchPublishedPosts, type PublicPost } from '../lib/blog';
 
 /*
- * Homepage structure (simplified, December 2026, owner request): one idea per
- * section, short text, details on their own pages.
- * 1 Hero · 2 What we do · 3 Products · 4 Why PriFab · 5 Selected work ·
- * 6 FAQ · (Insights, only when published) · 7 Contact paths.
- * Solutions, technologies, industries and the delivery stages live on their
- * own pages and in the menu. Figures come from src/data/caseStudies.ts only.
+ * Homepage (four-pillar repositioning, December 2026 owner brief). Evolves
+ * the simplified PR 7 homepage: every section keeps to one idea and short
+ * text, with detail on the inner pages.
+ * 1 Hero · 2 At a glance · 3 Four service pillars · 4-7 One band per pillar ·
+ * 8 Industries · 9 Case studies · 10 Products · 11 Why PriFab ·
+ * 12 Technologies · 13 How an engagement works · FAQ · (Insights, only when
+ * published) · 14 Contact paths. 15 is the site footer.
+ * Figures come from src/data only; counts are computed, never typed.
  */
-
-const WHAT_WE_DO = [
-  {
-    id: 'software',
-    title: 'Custom software',
-    body: 'Web and mobile applications designed and built end to end, from the first prototype to release and support.',
-    link: { label: 'Development services', to: '/services' },
-  },
-  {
-    id: 'enterprise',
-    title: 'Enterprise applications',
-    body: 'Workflow systems, approvals, dashboards and integrations, built new or modernised from the systems you already run.',
-    link: { label: 'Enterprise software', to: '/services/enterprise-application-development' },
-  },
-  {
-    id: 'products',
-    title: 'Ready-made business software',
-    body: 'Our own products for field sales, retail execution and asset tracking, configured for your organisation.',
-    link: { label: 'See our products', to: '/products' },
-  },
-  {
-    id: 'engineering',
-    title: 'Engineering support',
-    body: 'Individual developers in your team, a defined project or a long-term dedicated team.',
-    link: { label: 'Hire a developer', to: '/hire-developers' },
-  },
-];
 
 const leadProducts = PRODUCTS.filter((p) => p.lead);
 const otherProducts = PRODUCTS.filter((p) => !p.lead);
-const heroScreen = PRODUCTS.find((p) => p.id === 'vansales')?.showcase?.hero;
 
-const work = ['enterprise-analytics-performance', 'real-estate-property-platform', 'vehicle-insurance-platform']
+const work = ['enterprise-analytics-performance', 'real-estate-property-platform', 'ai-shopping-platform', 'vehicle-insurance-platform']
   .map((s) => getCaseStudy(s))
   .filter((c): c is CaseStudy => Boolean(c));
 const sectors = new Set(CASE_STUDIES.flatMap((c) => c.filters.filter((f) => f !== 'ai-data'))).size;
+const roles = [...new Set(CASE_STUDIES.map((c) => c.role.split(' / ')[0]))];
 
-const reasons = [
-  { title: 'Services and products under one roof', body: 'We build software for clients and maintain our own products, so we understand both delivery and long-term ownership.' },
-  { title: 'Experience inside larger teams', body: `Our case studies document work across ${sectors} sectors, with the engineer's role, technology and results set out for each.` },
-  { title: 'Clear, written engagements', body: 'Scope, roles, responsibilities and notice terms are agreed in writing before work starts.' },
-  { title: 'A model that fits the work', body: 'A fixed-scope project, ongoing development and support, or engineers who join your team.' },
+// Hero proof: documented roles, straight from the case study data.
+const heroProof = ['enterprise-analytics-performance', 'real-estate-property-platform', 'ai-shopping-platform']
+  .map((s) => getCaseStudy(s))
+  .filter((c): c is CaseStudy => Boolean(c));
+
+const INDUSTRIES = [
+  ...CASE_FILTERS.filter((f) => f.key !== 'all' && f.key !== 'ai-data').map((f) => f.label),
+  'Distribution and field sales',
+  'Education',
 ];
 
-// Answers use only facts already published elsewhere on the site.
+// Technologies used in the published case studies only (register C11).
+const documentedTech = TECH_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.documented) })).filter((g) => g.items.length > 0);
+const documentedCount = documentedTech.reduce((n, g) => n + g.items.length, 0);
+
+const reasons = [
+  { title: 'An engineering company, not an agency', body: 'We build software, run engineering engagements and maintain our own products, so we understand delivery from the inside.' },
+  { title: 'Precise about our experience', body: `Our ${CASE_STUDIES.length} case studies across ${sectors} sectors state each engineer's role and what they were responsible for, and how the work reached us.` },
+  { title: 'Flexible engagement', body: 'A defined project, an AI build, developers in your team or a data workstream, with changes agreed as your needs change.' },
+  { title: 'Clear, written engagements', body: 'Scope, roles, responsibilities and notice terms are agreed in writing before work starts.' },
+];
+
+const ENGAGEMENT = [
+  { title: 'Conversation', body: 'We learn your goal, users, systems and constraints, and which service or mix of services fits.' },
+  { title: 'Proposal or profiles', body: 'A written proposal for a project, or relevant developer profiles for a staffing requirement.' },
+  { title: 'Agreed in writing', body: 'Scope, roles, milestones, notice periods and commercial terms, before work starts.' },
+  { title: 'Delivery and reviews', body: 'Working software shown at regular intervals, or developers in your team, with regular reviews.' },
+];
+
+// Answers use only facts published elsewhere on the site.
 const FAQS = [
   {
     q: 'What does PriFab IT Solutions do?',
-    a: 'We design, build and support custom software, enterprise applications, and web and mobile apps. We also develop our own business software, such as VanSales, and provide engineering support for teams that need extra developers.',
+    a: 'PriFab is a technology and engineering partner with four services: AI engineering, staff augmentation, software engineering and data services. We also develop our own business software, such as VanSales.',
+  },
+  {
+    q: 'Can I hire developers or a dedicated team?',
+    a: 'Yes. You can add individual developers to your team, set up a dedicated development team or hand us a defined workstream. Developers come from PriFab’s own engineers and approved partners, and availability is confirmed for each requirement.',
+  },
+  {
+    q: 'What kind of AI work do you do?',
+    a: 'Practical AI inside business software: RAG chatbots and knowledge assistants, AI agents with controlled permissions, workflow automation and document intelligence. Each solution is designed and built with the client.',
   },
   {
     q: 'Which products does PriFab offer?',
-    a: `Our lead products are ${leadProducts.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. We also offer ${otherProducts.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Each one is configured for the organisation using it.`,
-  },
-  {
-    q: 'Can I hire a developer or a dedicated team?',
-    a: 'Yes. You can add individual developers to your team, set up a dedicated development team, or hand us a defined project. We confirm availability after a first discovery call.',
-  },
-  {
-    q: 'How does a project start?',
-    a: 'With a conversation about your goals, users and the systems involved. Scope, priorities, milestones and commercial terms are then agreed in writing before work starts.',
+    a: `Our lead products are ${leadProducts.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. We also offer ${otherProducts.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
   },
   {
     q: 'Where is PriFab based?',
-    a: 'Our office is in Indore, India, and we work with clients in India and internationally.',
+    a: 'PriFab is based in India, with offices in Indore and Nanded, and works with clients in India and internationally.',
   },
+];
+
+const PATHS = [
+  { title: 'Build an AI solution', body: 'An assistant, agent or automation connected to your systems.', cta: CTAS.aiProject },
+  { title: 'Add developers to your team', body: 'Individual developers, a dedicated team or a defined workstream.', cta: CTAS.hire },
+  { title: 'Build or modernise software', body: 'A new application, a platform, or changes to a system you already run.', cta: CTAS.softwareProject },
+  { title: 'Prepare data for AI', body: 'Image, video, text, audio or document annotation to your guidelines.', cta: CTAS.dataProject },
 ];
 
 function HomeInsights() {
@@ -130,59 +140,98 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="PriFab IT Solutions | Software Development, Enterprise Applications and IT Services"
-        description="PriFab builds custom software, enterprise and mobile applications and digital products, develops business software such as VanSales, and offers engineering support."
+        title="PriFab IT Solutions | AI Engineering, Staff Augmentation and Software Development"
+        description="India-based technology and engineering partner: AI engineering, IT staff augmentation and dedicated teams, custom software engineering and data annotation."
         path="/"
-        jsonLd={[
-          { '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' },
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-          },
-        ]}
+        jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }, faqJsonLd(FAQS)]}
       />
 
-      {/* 1. Hero: one message, two actions, one real product screen */}
+      {/* 1. Hero */}
       <section className="border-b border-line bg-paper" aria-labelledby="home-h1">
         <div className="shell grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-14 lg:py-20">
-          <div className="lg:col-span-6">
-            <h1 id="home-h1" className="font-display text-[clamp(2.25rem,1.8vw+1.6rem,3.25rem)] font-semibold leading-[1.06] tracking-[-0.022em] text-balance text-ink-900">
-              Custom software and digital solutions for growing businesses
+          <div className="lg:col-span-7">
+            <p className="eyebrow">PriFab: your technology and engineering partner</p>
+            <h1 id="home-h1" className="mt-4 font-display text-[clamp(2.25rem,1.8vw+1.6rem,3.375rem)] font-semibold leading-[1.06] tracking-[-0.022em] text-balance text-ink-900">
+              Build smarter. Scale faster. Engineer what’s next.
             </h1>
-            <p className="lede mt-5 max-w-[34rem]">
-              We design, build and support software that solves real operational problems, and we make our own business products.
-            </p>
+            <p className="lede mt-5 max-w-[36rem]">PriFab helps businesses scale engineering teams, build intelligent AI solutions and develop reliable software through flexible technology partnerships.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to={CTAS.softwareProject.href} track="home-hero" arrow className="w-full justify-center sm:w-auto">
-                {CTAS.softwareProject.label}
+              <ButtonLink to={PRIMARY_CTA.href} track="home-hero" arrow className="w-full justify-center sm:w-auto">
+                {PRIMARY_CTA.label}
               </ButtonLink>
-              <ButtonLink to="/products" variant="secondary" track="home-hero" className="w-full justify-center sm:w-auto">
-                See our products
+              <ButtonLink to="/services" variant="secondary" track="home-hero" className="w-full justify-center sm:w-auto">
+                Explore our services
               </ButtonLink>
             </div>
+            <p className="mt-6 text-[0.95rem] text-ink-600">
+              Need developers now?{' '}
+              <Link to={CTAS.hire.href} className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-800">
+                Hire developers <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </p>
           </div>
-          {heroScreen && (
-            <figure className="lg:col-span-6">
-              <ProductScreenshot screen={heroScreen} sizes="(min-width: 1024px) 40vw, 100vw" eager className="shadow-panel" />
-              <figcaption className="mt-3 text-sm text-ink-500">{heroScreen.caption}</figcaption>
-            </figure>
-          )}
+          <aside className="lg:col-span-5" aria-label="Documented engineering roles">
+            <div className="rounded border border-line bg-white p-6 shadow-panel sm:p-7">
+              <p className="font-semibold text-ink-900">Recent roles held by PriFab engineers</p>
+              <ul className="mt-4 divide-y divide-line">
+                {heroProof.map((c) => (
+                  <li key={c.slug} className="py-3.5">
+                    <Link to={`/case-studies/${c.slug}`} className="group block">
+                      <span className="block font-medium text-ink-900 group-hover:text-brand-700">{c.role}</span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-ink-600">
+                        {c.shortTitle}, {c.industry.toLowerCase()}
+                        {c.metric ? `. ${c.results[0].replace(/\.$/, '')}` : ''}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs leading-relaxed text-ink-500">Individual engineer contributions inside client or partner teams. Client identities withheld.</p>
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* 2. What we do */}
+      {/* 2. At a glance (facts only; counts computed from the data files) */}
+      <section className="border-b border-line" aria-labelledby="trust-h">
+        <div className="shell py-10">
+          <h2 id="trust-h" className="text-sm font-semibold text-ink-900">
+            PriFab at a glance
+          </h2>
+          <dl className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { k: 'Based in India', v: 'Working with clients in India and internationally' },
+              { k: `${CASE_STUDIES.length} case studies`, v: `Documented engineering work across ${sectors} sectors` },
+              { k: `${roles.length} kinds of role`, v: 'From front-end lead to backend and mobile engineering' },
+              { k: `${PRODUCTS.length} PriFab products`, v: 'Business software we build and maintain ourselves' },
+            ].map((f) => (
+              <div key={f.k} className="border-l-2 border-brand-500 pl-4">
+                <dt className="text-lg font-semibold text-ink-900">{f.k}</dt>
+                <dd className="mt-1 text-[0.95rem] leading-relaxed text-ink-600">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 3. Four service pillars, in the owner's order */}
       <section className="section" aria-labelledby="services-h">
         <div className="shell">
-          <SectionHeading eyebrow="What we do" title={<span id="services-h">Four ways we help</span>} />
+          <SectionHeading eyebrow="Services" title={<span id="services-h">Four ways we help technology teams</span>} />
           <ul className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {WHAT_WE_DO.map((a) => (
-              <li key={a.id} className="bg-white">
-                <Link to={a.link.to} className="group flex h-full flex-col p-6 transition-colors hover:bg-paper">
-                  <h3 className="text-lg font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{a.title}</h3>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{a.body}</p>
+            {PILLARS.map((p) => (
+              <li key={p.id} className="bg-white">
+                <Link to={p.href} className="group flex h-full flex-col p-6 transition-colors hover:bg-paper">
+                  <h3 className="text-xl font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{p.name}</h3>
+                  <p className="mt-2 font-medium leading-snug text-ink-800">{p.value}</p>
+                  <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{p.summary}</p>
+                  <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm text-ink-700">
+                    {p.capabilities.slice(0, 3).map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
                   <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-brand-700">
-                    {a.link.label}
+                    Explore {p.name}
                     <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>
@@ -192,11 +241,52 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Products */}
+      {/* 4-7. One band per pillar */}
+      <HomeFeatures />
+
+      {/* 8. Industries */}
+      <section className="section border-t border-line" aria-labelledby="industries-h">
+        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Industries" title={<span id="industries-h">Sectors our engineers and products have served</span>} />
+            <div className="mt-6">
+              <ButtonLink to="/industries" variant="arrow" track="home-industries">
+                Industries we work with
+              </ButtonLink>
+            </div>
+          </div>
+          <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+            {INDUSTRIES.map((n) => (
+              <li key={n} className="border-t border-line py-3.5 text-ink-800">
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 9. Case studies */}
+      <section className="section border-t border-line bg-paper" aria-labelledby="work-h">
+        <div className="shell">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading eyebrow="Case studies" title={<span id="work-h">Selected work by PriFab engineers</span>} intro="Each study states the engineer's role and how the work reached us." />
+            <ButtonLink to="/case-studies" variant="arrow" track="home-work">
+              All case studies
+            </ButtonLink>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {work.map((c) => (
+              <CaseStudyCard key={c.slug} study={c} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Products */}
       <section className="section bg-ink-900 text-white" aria-labelledby="products-h">
         <div className="shell">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading tone="light" eyebrow="PriFab products" title={<span id="products-h">Software we build and run ourselves</span>} />
+            <SectionHeading tone="light" eyebrow="PriFab products" title={<span id="products-h">Software we build and run ourselves</span>} intro="Our own products, separate from client work." />
             <ButtonLink to="/products" variant="ghost-light" track="home-products">
               View all products
             </ButtonLink>
@@ -220,10 +310,16 @@ export default function Home() {
               </article>
             ))}
           </div>
+          <p className="mt-6 text-ink-300">
+            Also: {otherProducts.map((p) => p.name).join(', ')}.{' '}
+            <Link to="/products#more-products" className="font-semibold text-brand-300 hover:text-white">
+              See all products
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* 4. Why PriFab */}
+      {/* 11. Why PriFab */}
       <section className="section" aria-labelledby="why-h">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-4">
@@ -240,49 +336,64 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Selected work */}
-      <section className="section border-t border-line bg-paper" aria-labelledby="work-h">
-        <div className="shell">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading eyebrow="Case studies" title={<span id="work-h">Selected work by PriFab engineers</span>} />
-            <ButtonLink to="/case-studies" variant="arrow" track="home-work">
-              All case studies
-            </ButtonLink>
+      {/* 12. Technologies (owner-approved wording, register C11) */}
+      <section className="section border-t border-line bg-paper" aria-labelledby="tech-h">
+        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-4">
+            <SectionHeading
+              eyebrow="Technology expertise"
+              title={<span id="tech-h">Technologies across our documented projects</span>}
+              intro="A selection of technologies used across the projects featured in our case studies. Explore our Technology page for the broader range of tools and platforms we work with."
+            />
+            <p className="mt-4 text-sm text-ink-500">{documentedCount} technologies in {documentedTech.length} groups.</p>
+            <div className="mt-6">
+              <ButtonLink to="/technologies" variant="arrow" track="home-tech">
+                Technology expertise
+              </ButtonLink>
+            </div>
           </div>
-          <ul className="mt-10 grid gap-6 md:grid-cols-3">
-            {work.map((c) => (
-              <li key={c.slug}>
-                <Link to={`/case-studies/${c.slug}`} className="group flex h-full flex-col rounded border border-line bg-white p-6 transition-colors hover:border-ink-900/30">
-                  <p className="meta">{c.industry}</p>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{c.title}</h3>
-                  <p className="mt-3 text-sm text-ink-700">
-                    <span className="font-medium text-ink-900">Role:</span> {c.role}
-                  </p>
-                  {c.metric ? <p className="mt-2 text-sm text-ink-600">{c.results[0]}</p> : null}
-                  <p className="mt-auto pt-5 text-xs leading-relaxed text-ink-500">{ATTRIBUTION_LABELS[c.attribution]}</p>
-                </Link>
-              </li>
+          <dl className="lg:col-span-8">
+            {documentedTech.map((g) => (
+              <div key={g.key} className="grid gap-2 border-t border-ink-900/15 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                <dt className="font-semibold text-ink-900">{g.title}</dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-2">
+                    {g.items.map((i) => (
+                      <li key={i.name} className="chip bg-white">
+                        {i.name}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
       </section>
 
-      {/* 6. FAQ */}
-      <section className="section" aria-labelledby="faq-h">
+      {/* 13. How an engagement works */}
+      <section className="section" aria-labelledby="process-h">
+        <div className="shell">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading eyebrow="Engagement and delivery" title={<span id="process-h">How an engagement works</span>} />
+            <ButtonLink to="/about#approach" variant="arrow" track="home-process">
+              Our delivery stages
+            </ButtonLink>
+          </div>
+          <div className="mt-10">
+            <StepList steps={ENGAGEMENT} />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ (answers mirrored in FAQPage JSON-LD) */}
+      <section className="section border-t border-line" aria-labelledby="faq-h">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-4">
             <SectionHeading eyebrow="Questions" title={<span id="faq-h">Frequently asked questions</span>} />
           </div>
-          <div className="divide-y divide-line border-y border-line lg:col-span-8">
-            {FAQS.map((f) => (
-              <details key={f.q} className="group py-1">
-                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span aria-hidden="true" className="text-2xl font-normal leading-none text-ink-500 group-open:rotate-45 motion-safe:transition-transform">+</span>
-                </summary>
-                <p className="pb-5 pr-8 leading-relaxed text-ink-600">{f.a}</p>
-              </details>
-            ))}
+          <div className="lg:col-span-8">
+            <FaqList faqs={FAQS} />
           </div>
         </div>
       </section>
@@ -290,29 +401,29 @@ export default function Home() {
       {/* Insights: rendered only when approved posts are published */}
       <HomeInsights />
 
-      {/* 7. Contact paths */}
+      {/* 14. Contact paths */}
       <section className="bg-ink-900 text-white" aria-labelledby="contact-h">
         <div className="shell section">
-          <SectionHeading tone="light" eyebrow="Next step" title={<span id="contact-h">How can we help?</span>} intro="Choose the route that matches what you need. Each one goes to the same team, with the right context." />
-          <div className="mt-12 grid gap-px overflow-hidden rounded bg-line-dark md:grid-cols-3">
-            {[
-              { title: 'Build or modernise software', body: 'A new application, a platform, or changes to a system you already run.', label: CTAS.softwareProject.label, to: CTAS.softwareProject.href },
-              { title: 'See a PriFab product', body: 'A walkthrough of VanSales for field sales, or ask about the Merchandising Solution and our other products.', label: CTAS.vansalesDemo.label, to: CTAS.vansalesDemo.href },
-              { title: 'Add developers to your team', body: 'Individual developers, a dedicated team or a defined project, working with your process.', label: 'Hire a developer', to: '/hire-developers' },
-            ].map((p) => (
+          <SectionHeading tone="light" eyebrow="Next step" title={<span id="contact-h">How can we help?</span>} intro="Choose the route that matches what you need. Each one reaches the same team, with the right context." />
+          <div className="mt-12 grid gap-px overflow-hidden rounded bg-line-dark sm:grid-cols-2 lg:grid-cols-4">
+            {PATHS.map((p) => (
               <div key={p.title} className="flex flex-col bg-ink-900 p-7">
                 <h3 className="text-xl font-semibold text-white">{p.title}</h3>
                 <p className="mt-3 leading-relaxed text-ink-300">{p.body}</p>
                 <div className="mt-auto pt-6">
-                  <ButtonLink to={p.to} variant="ghost-light" track="home-contact">
-                    {p.label}
+                  <ButtonLink to={p.cta.href} variant="ghost-light" track="home-contact">
+                    {p.cta.label}
                   </ButtonLink>
                 </div>
               </div>
             ))}
           </div>
           <p className="mt-8 text-ink-300">
-            Prefer email?{' '}
+            Interested in a product?{' '}
+            <Link to={CTAS.vansalesDemo.href} className="text-white underline decoration-line-dark underline-offset-4 hover:decoration-white">
+              {CTAS.vansalesDemo.label}
+            </Link>
+            . Prefer email?{' '}
             <a href={`mailto:${CONTACT.email}`} className="text-white underline decoration-line-dark underline-offset-4 hover:decoration-white">
               {CONTACT.email}
             </a>
