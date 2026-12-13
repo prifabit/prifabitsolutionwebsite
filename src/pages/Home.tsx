@@ -250,7 +250,7 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="PriFab IT Solutions | AI Engineering, Staff Augmentation & Data Services"
+        title="PriFab IT Solutions | AI Engineering, Staff Augmentation, Software Engineering & Data Services"
         description="PriFab helps businesses build intelligent AI solutions, extend engineering teams, develop custom software and prepare quality data for AI applications."
         path="/"
         jsonLd={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PriFab IT Solutions', url: 'https://prifabit.com/' }, faqJsonLd(FAQS)]}

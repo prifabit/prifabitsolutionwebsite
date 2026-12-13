@@ -1045,7 +1045,7 @@ if (ONLY_CONSENT) {
   });
   test(
     'Home: Data Services sentence appears once, four-service title and description, Staff Augmentation hiring CTAs, no "Learn more"',
-    copy.dataDup === 1 && copy.title === 'PriFab IT Solutions | AI Engineering, Staff Augmentation & Data Services' && /custom software/.test(copy.desc || '') && copy.og === copy.title && copy.staffCtas.includes('Hire Developers') && copy.staffCtas.includes('Request Developer Profiles') && !copy.learnMore,
+    copy.dataDup === 1 && copy.title === 'PriFab IT Solutions | AI Engineering, Staff Augmentation, Software Engineering & Data Services' && /custom software/.test(copy.desc || '') && copy.og === copy.title && copy.staffCtas.includes('Hire Developers') && copy.staffCtas.includes('Request Developer Profiles') && !copy.learnMore,
     copy,
   );
   const proof = await page.evaluate(() => {
