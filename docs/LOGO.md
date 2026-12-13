@@ -59,7 +59,7 @@ an original vector file, it can replace these.
 
 | Place | Background | Variant used | Displayed height |
 |---|---|---|---|
-| Header (all pages) | White | `light` | 46 px below 640 px wide, 50 px from 640 px (artwork about 44 and 48 px; the files include a clear-space margin) |
+| Header (all pages) | White | `light` | 42 px below 640 px wide, 46 px from 640 px (artwork 40 and 44 px, about 55–60 % of the 72 px header; the files include a clear-space margin) |
 | Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 44 px |
 | Admin sign-in | White | `light` | 40 px |
 

@@ -51,18 +51,44 @@ export const ENGAGEMENT_OPTIONS: EngagementOption[] = [
 ];
 
 /**
- * The technologies named in the owner brief, grouped by the kind of work.
- * Shown as technologies a client can request, not as a promise of available
- * developers. Per-technology approval: register J2.
+ * The owner's tech stack (December 2026), in the owner's own order. Shown in
+ * the hero and as the form's skill options, as technologies a client can
+ * request, not as a promise of available developers.
  */
-export const HIRE_TECH_GROUPS: { title: string; work: string; items: string[] }[] = [
-  { title: 'Front end', work: 'Web applications, dashboards and customer portals', items: ['React', 'Next.js', 'Angular', 'Vue.js'] },
-  { title: 'Back end and APIs', work: 'APIs, integrations and business logic', items: ['Node.js', 'NestJS', 'Python', 'Django', 'PHP', 'Laravel'] },
-  { title: 'Mobile', work: 'iOS and Android apps from one codebase', items: ['React Native'] },
-  { title: 'Databases', work: 'Relational data models, queries and performance', items: ['PostgreSQL'] },
+export const HIRE_TECHNOLOGIES = [
+  'React',
+  'Angular',
+  'Next.js',
+  'NestJS',
+  'Node.js',
+  'Python',
+  '.NET',
+  'Salesforce',
+  'AI/ML',
+  'ServiceNow',
+  'Oracle',
+  'SAP',
+  'Data Engineering',
+  'DevOps',
+  'Laravel',
+  'PHP',
+  'Magento',
+  'Shopify',
+  'React Native',
+  'Flutter',
+  'Android',
+  'iOS',
 ];
 
-export const HIRE_TECHNOLOGIES = HIRE_TECH_GROUPS.flatMap((g) => g.items);
+/** The same technologies grouped by the kind of work. Every item appears in HIRE_TECHNOLOGIES. */
+export const HIRE_TECH_GROUPS: { title: string; work: string; items: string[] }[] = [
+  { title: 'Front end', work: 'Web applications, dashboards and customer portals', items: ['React', 'Angular', 'Next.js'] },
+  { title: 'Back end and APIs', work: 'APIs, integrations and business logic', items: ['Node.js', 'NestJS', 'Python', '.NET', 'PHP', 'Laravel'] },
+  { title: 'Mobile', work: 'iOS and Android apps, native or cross-platform', items: ['React Native', 'Flutter', 'Android', 'iOS'] },
+  { title: 'AI, data and DevOps', work: 'Machine learning, data pipelines, cloud delivery and automation', items: ['AI/ML', 'Data Engineering', 'DevOps'] },
+  { title: 'Enterprise platforms', work: 'CRM, ERP and IT service management platforms', items: ['Salesforce', 'ServiceNow', 'Oracle', 'SAP'] },
+  { title: 'E-commerce', work: 'Online stores, catalogues and checkout', items: ['Magento', 'Shopify'] },
+];
 
 /** Hiring intent by technology (four-pillar brief). Requests are sourced per role; no availability is implied. */
 export const HIRE_ROLE_CARDS: { title: string; body: string }[] = [

@@ -173,7 +173,7 @@ export default function HireDevelopers() {
               Full technology list
             </ButtonLink>
           </div>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {HIRE_TECH_GROUPS.map((g) => (
               <div key={g.title} className="rounded border border-line bg-white p-6">
                 <h3 className="text-lg font-semibold text-ink-900">{g.title}</h3>

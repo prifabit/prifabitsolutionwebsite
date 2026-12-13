@@ -1569,8 +1569,8 @@ if (ONLY_CONSENT) {
   const options = await page.$$eval('#options article h3', (hs) => hs.map((h) => h.textContent?.trim()));
   test('Hire: three engagement options', JSON.stringify(options) === JSON.stringify(['Hire Individual Developers', 'Dedicated Development Teams', 'Project-Based Engagement']), options);
   const techText = (await page.locator('#technologies').textContent()) || '';
-  const TECH = ['React', 'Next.js', 'Node.js', 'NestJS', 'Angular', 'Vue.js', 'React Native', 'PHP', 'Laravel', 'PostgreSQL'];
-  test('Hire: all ten named technologies shown', TECH.every((t) => techText.includes(t)), TECH.filter((t) => !techText.includes(t)));
+  const TECH = ['React', 'Angular', 'Next.js', 'NestJS', 'Node.js', 'Python', '.NET', 'Salesforce', 'AI/ML', 'ServiceNow', 'Oracle', 'SAP', 'Data Engineering', 'DevOps', 'Laravel', 'PHP', 'Magento', 'Shopify', 'React Native', 'Flutter', 'Android', 'iOS'];
+  test('Hire: all 22 named technologies shown', TECH.every((t) => techText.includes(t)), TECH.filter((t) => !techText.includes(t)));
   const sections = await page.evaluate(() => ['process', 'enquiry', 'options', 'technologies'].every((id) => document.getElementById(id)) && /Developer selection/.test(document.body.textContent || '') && /Onboarding/.test(document.body.textContent || '') && /Communication/.test(document.body.textContent || '') && /Delivery approach/.test(document.body.textContent || ''));
   test('Hire: process, selection, onboarding, communication and delivery sections present', sections);
   const banned = (await page.locator('main').textContent())?.match(/guarantee|certified|within (24|48) hours|risk-free|replacement/gi) || [];
@@ -1635,10 +1635,10 @@ if (ONLY_CONSENT) {
   await page.selectOption('#hd-role', 'Full stack developer');
   await form.locator('label:has-text("React") >> nth=0').click();
   await form.locator('label:has-text("Node.js")').click();
-  const vue = form.locator('input[type=checkbox][value="Vue.js"]');
-  await form.locator('label:has-text("Vue.js")').click();
+  const vue = form.locator('input[type=checkbox][value="Flutter"]');
+  await form.locator('label:has-text("Flutter")').click();
   const vueOn = await vue.isChecked();
-  await form.locator('label:has-text("Vue.js")').click();
+  await form.locator('label:has-text("Flutter")').click();
   test('Hire form: technology checkboxes toggle on and off', vueOn && !(await vue.isChecked()) && (await form.locator('input[type=checkbox]:checked').count()) === 2);
   await page.fill('#hd-otherSkills', 'TypeScript');
   await page.selectOption('#hd-headcount', '2–3');

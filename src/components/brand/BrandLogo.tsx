@@ -10,10 +10,12 @@ type Size = 'header' | 'footer' | 'auth';
  * cannot crowd the navigation.
  */
 const SLOT: Record<Size, { box: string; img: string; maxW: string }> = {
-  // Header: artwork about 44 px tall on phones, 48 px from 640 px (the files
-  // include a small clear-space margin), so the "IT solutions" line stays
-  // readable. The header itself is 72 px, so nothing else moves.
-  header: { box: 'h-[46px] sm:h-[50px]', img: 'h-[46px] sm:h-[50px]', maxW: 'max-w-[200px] sm:max-w-[220px]' },
+  // Header: artwork 40 px tall on phones and 44 px from 640 px (the files add
+  // a small clear-space margin, so the slot is 42 / 46 px). That is about 55-60 %
+  // of the 72 px header, the usual proportion for a header logo, and keeps the
+  // logo at roughly 40 % of a 360 px phone's width. The heavier "IT solutions"
+  // line stays readable at these sizes. The header height does not change.
+  header: { box: 'h-[42px] sm:h-[46px]', img: 'h-[42px] sm:h-[46px]', maxW: 'max-w-[200px] sm:max-w-[220px]' },
   footer: { box: 'h-[46px]', img: 'h-[46px]', maxW: 'max-w-[220px]' },
   auth: { box: 'h-12', img: 'h-10', maxW: 'max-w-[240px]' },
 };
