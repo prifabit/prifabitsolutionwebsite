@@ -63,16 +63,16 @@ const Footer = () => {
 
       {/* Service pillars */}
       <div className="shell relative pt-14">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p) => (
-            <li key={p.id}>
-              <Link to={p.href} className="group flex items-center gap-4 rounded-card border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-brand-300/60 hover:bg-white/[0.06]">
+            <li key={p.id} className="min-w-0">
+              <Link to={p.href} className="group flex h-full items-center gap-4 rounded-card border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-brand-300/60 hover:bg-white/[0.06]">
                 <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-card bg-brand-500 text-ink-900">
                   <PillarIcon pillar={p.id} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-white">{p.name}</span>
-                  <span className="block truncate text-sm text-ink-400">{p.value}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-ink-400 line-clamp-2">{p.value}</span>
                 </span>
                 <ArrowUpRight aria-hidden="true" className="h-4 w-4 flex-none text-ink-400 transition-colors group-hover:text-brand-300" />
               </Link>
