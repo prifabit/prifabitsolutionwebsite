@@ -1,4 +1,6 @@
 import Seo from '../../components/Seo';
+import WhyGrid from '../../components/visual/WhyGrid';
+import { BrainCircuit, Code2, Plug, ShieldCheck } from 'lucide-react';
 import PageHero from '../../components/ui/PageHero';
 import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
@@ -165,6 +167,17 @@ export default function AiEngineering() {
           </div>
         </div>
       </section>
+
+      <WhyGrid
+        id="ai-why-h"
+        title="AI built by software engineers"
+        items={[
+          { title: 'Built inside your systems', body: 'Assistants and agents connected to the documents, databases and applications you already use.', icon: Plug },
+          { title: 'Controlled by design', body: 'Permissions, approval steps and logging are agreed before anything goes live.', icon: ShieldCheck },
+          { title: 'Engineering, not demos', body: 'The same engineers build the surrounding application, APIs and deployment.', icon: Code2 },
+          { title: 'Hands-on AI experience', body: 'A PriFab engineer led the AI shopping chatbot module on a client project, through a technology partner.', icon: BrainCircuit },
+        ]}
+      />
 
       <section className="section" aria-labelledby="ai-faq-h">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">

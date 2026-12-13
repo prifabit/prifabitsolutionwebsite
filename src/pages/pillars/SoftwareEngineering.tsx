@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Seo from '../../components/Seo';
+import WhyGrid from '../../components/visual/WhyGrid';
+import { FileSearch, MonitorCheck, Package, Workflow } from 'lucide-react';
 import PageHero from '../../components/ui/PageHero';
 import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
@@ -78,7 +80,7 @@ export default function SoftwareEngineering() {
                     <h3 className="text-lg font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{c.title}</h3>
                     <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-600">{c.body}</p>
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-brand-700">
-                      Learn more
+                      View {c.title}
                       <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -157,6 +159,17 @@ export default function SoftwareEngineering() {
           </div>
         </div>
       </section>
+
+      <WhyGrid
+        id="se-why-h"
+        title="One team from first workshop to maintenance"
+        items={[
+          { title: 'End-to-end delivery', body: 'Design, development, testing, deployment and support, agreed in writing up front.', icon: Workflow },
+          { title: 'Documented engineering work', body: 'Our case studies state each engineer’s role, from front-end lead to backend developer.', icon: FileSearch },
+          { title: 'We run our own products', body: 'VanSales and the Asset Management Platform are built and maintained by PriFab.', icon: Package },
+          { title: 'Working software, early', body: 'Regular demonstrations, so you see progress and can change priorities.', icon: MonitorCheck },
+        ]}
+      />
 
       <section className="section" aria-labelledby="se-faq-h">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">

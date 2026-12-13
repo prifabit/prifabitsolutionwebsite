@@ -22,7 +22,7 @@ const WIDE = [640, 1024, 1600];
 const CARD = [480, 800];
 
 export const PHOTOS = {
-  heroAi: { name: 'hero-ai', widths: HERO, unsplash: '1573164713988-8665fc963095', alt: 'An engineer working on a laptop between server racks in a data centre.' },
+  heroAi: { name: 'hero-ai', widths: HERO, unsplash: '1573164713988-8665fc963095', alt: 'An engineer with a laptop in a corridor beside a glass-walled server room.' },
   heroStaff: { name: 'hero-staff', widths: HERO, unsplash: '1531482615713-2afd69097998', alt: 'Developers reviewing code together at a laptop in a shared office.' },
   heroSoftware: { name: 'hero-software', widths: HERO, unsplash: '1563986768609-322da13575f3', alt: 'A person using a web application on a laptop while checking a mobile app on a phone.' },
   heroData: { name: 'hero-data', widths: HERO, unsplash: '1506521781263-d8422e82f27a', alt: 'Aerial photo of a car park with each vehicle outlined by a labelled bounding box, as in image annotation for computer vision.' },

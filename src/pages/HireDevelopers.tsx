@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import Seo from '../components/Seo';
+import { PHOTOS } from '../data/images';
 import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import SectionHeading from '../components/ui/SectionHeading';
@@ -58,6 +59,8 @@ export default function HireDevelopers() {
       />
 
       <PageHero
+        photo={PHOTOS.featureStaff}
+        pillar="staff-augmentation"
         eyebrow="Hire developers"
         title="Hire developers for your team or your next project"
         breadcrumbs={crumbs}
@@ -86,7 +89,7 @@ export default function HireDevelopers() {
         }
       >
         <ButtonLink to="#enquiry" track="hire-hero" arrow>
-          Request developers
+          Request developer profiles
         </ButtonLink>
         <ButtonLink to="#options" variant="secondary" track="hire-hero">
           Compare engagement options

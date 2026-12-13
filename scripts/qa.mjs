@@ -1021,16 +1021,38 @@ if (ONLY_CONSENT) {
     const el = all[0];
     if (!el) return { count: 0 };
     const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return { count: all.length, text: el.textContent, visible: r.width > 100 && r.height > 10 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
+    return { count: all.length, text: el.textContent, inHero: !!el.closest('[data-hero-carousel]'), srOnly: el.classList.contains('sr-only') && r.width <= 1 };
   });
-  test('Home: one visible H1 naming PriFab and what it is, at the top of the hero', h1.count === 1 && h1.visible && /PriFab IT Solutions/.test(h1.text || '') && /technology and engineering partner/.test(h1.text || '') && h1.top < 200, h1);
+  // The visible eyebrow repeated the logo directly above it, so the H1 is visually hidden; each slide's headline is the visible message.
+  test('Home: one H1 in the hero naming PriFab and its services, visually hidden', h1.count === 1 && h1.inHero && h1.srOnly && /PriFab IT Solutions/.test(h1.text || '') && /AI engineering, staff augmentation, software engineering and data services/.test(h1.text || ''), h1);
   const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
   test(
     'Home: four-pillar section order (hero, at a glance, pillars, AI, staff, software, data, industries, work, products, why, technology, engagement, FAQ, contact)',
-    JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'trust-h', 'services-h', 'feature-ai-h', 'feature-staff-h', 'feature-software-h', 'feature-data-h', 'industries-h', 'work-h', 'products-h', 'why-h', 'tech-h', 'process-h', 'faq-h', 'contact-h']),
+    JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'trust-h', 'services-h', 'feature-ai-h', 'feature-staff-h', 'feature-software-h', 'feature-data-h', 'industries-h', 'proof-h', 'work-h', 'products-h', 'why-h', 'tech-h', 'process-h', 'faq-h', 'contact-h']),
     homeSections,
   );
+  const copy = await page.evaluate(() => {
+    const t = document.querySelector('main')?.textContent || '';
+    const dup = 'Annotation to your guidelines, starting with a pilot batch for your review';
+    return {
+      dataDup: t.split(dup).length - 1,
+      title: document.title,
+      desc: document.querySelector('meta[name="description"]')?.getAttribute('content'),
+      og: document.querySelector('meta[property="og:title"]')?.getAttribute('content'),
+      staffCtas: [...document.querySelectorAll('section[aria-labelledby="feature-staff-h"] a')].map((a) => a.textContent?.trim()),
+      learnMore: /\bLearn more\b/i.test(t),
+    };
+  });
+  test(
+    'Home: Data Services sentence appears once, four-service title and description, Staff Augmentation hiring CTAs, no "Learn more"',
+    copy.dataDup === 1 && copy.title === 'PriFab IT Solutions | AI Engineering, Staff Augmentation & Data Services' && /custom software/.test(copy.desc || '') && copy.og === copy.title && copy.staffCtas.includes('Hire Developers') && copy.staffCtas.includes('Request Developer Profiles') && !copy.learnMore,
+    copy,
+  );
+  const proof = await page.evaluate(() => {
+    const s = document.querySelector('section[aria-labelledby="proof-h"]');
+    return { metric: /40s → 5s/.test(s?.textContent || ''), partner: /Through a technology partner/.test(s?.textContent || ''), quotes: document.querySelectorAll('blockquote').length };
+  });
+  test('Home: evidence section shows the documented 40s → 5s outcome and how work reached us, with no testimonials', proof.metric && proof.partner && proof.quotes === 0, proof);
   const pillarOrder = await page.$$eval('section[aria-labelledby="services-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
   test('Home: the four service pillars in the agreed order', JSON.stringify(pillarOrder) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarOrder);
   const homeWork = await page.$$eval('section[aria-labelledby="work-h"] article', (as) => as.map((a) => ({ href: a.querySelector('a')?.getAttribute('href'), attribution: /Client identity withheld|technology partner/.test(a.textContent || '') })));
@@ -1482,7 +1504,7 @@ if (ONLY_CONSENT) {
   const rootHome = home.match(/<div id="root">([\s\S]*?)<\/div>\s*<\/body>/)?.[1] || home.split('<div id="root">')[1] || '';
   const titleTags = (home.match(/<title[\s>]/g) || []).length;
   const descTags = (home.match(/<meta[^>]+name="description"/g) || []).length;
-  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /technology and engineering partner/.test(home) && /Build Intelligent Solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
+  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /staff augmentation, software engineering and data services/.test(home) && /Build Intelligent Solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
   const shellRoutes = ['/services', '/products', '/contact'];
   const shells = await Promise.all(shellRoutes.map(get));
   test('Prerender: other routes are served the empty SPA shell', shells.every((h) => /<div id="root"><\/div>/.test(h) && !/<h1[\s>]/.test(h)), shellRoutes);

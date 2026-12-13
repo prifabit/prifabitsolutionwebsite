@@ -108,7 +108,7 @@ export default function HeroCarousel() {
       data-active={index}
       data-autoplay={autoplay ? 'on' : 'off'}
     >
-      <div className="relative h-[37rem] sm:h-[38rem] lg:h-[clamp(40rem,84vh,48rem)]" aria-live={autoplay ? 'off' : 'polite'}>
+      <div className="relative h-[35rem] sm:h-[37rem] lg:h-[clamp(40rem,84vh,48rem)]" aria-live={autoplay ? 'off' : 'polite'}>
         {slides.map((s, i) => {
           const active = i === index;
           const showPhoto = i === 0 || loadRest;
@@ -135,19 +135,19 @@ export default function HeroCarousel() {
                 )}
               </div>
               {/* Readability overlays: bottom-up on small screens, left-to-right on large. */}
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/70 to-ink-900/5 lg:bg-gradient-to-r lg:from-ink-900/95 lg:via-ink-900/70 lg:to-ink-900/5" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/70 to-ink-900/30 lg:bg-gradient-to-r lg:from-ink-900/95 lg:via-ink-900/70 lg:to-ink-900/5" />
               <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_80%_at_0%_100%,rgba(5,173,201,0.22),transparent_70%)]" />
 
-              <div className="shell relative flex h-full flex-col justify-end pb-32 pt-16 lg:justify-center lg:pb-28">
+              <div className="shell relative flex h-full flex-col justify-end pb-32 pt-10 lg:justify-center lg:pb-28">
                 <div className={`max-w-[44rem] transition-all delay-150 duration-700 ease-calm motion-reduce:transition-none ${active ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
-                  <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1.5 pl-2 pr-3.5 text-sm font-semibold text-white backdrop-blur-sm">
+                  <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink-900/45 py-1.5 pl-2 pr-3.5 text-sm font-semibold text-white backdrop-blur-sm">
                     <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-ink-900">
                       <PillarIcon pillar={s.pillar} className="h-3.5 w-3.5" />
                     </span>
                     {s.label}
                   </p>
                   <h2 className="mt-5 text-[clamp(2rem,3.4vw+1rem,4rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-balance text-white">{s.headline}</h2>
-                  <p className="mt-5 max-w-[36rem] text-[1.0625rem] leading-relaxed text-ink-300 sm:text-lg lg:text-xl lg:text-white/80">{s.body}</p>
+                  <p className="mt-5 max-w-[36rem] text-pretty text-[1.0625rem] leading-relaxed text-ink-300 sm:text-lg lg:text-xl lg:text-white/80">{s.body}</p>
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <ButtonLink to={s.cta.href} variant="brand" track="home-hero" arrow className="btn-lift justify-center">
                       {s.cta.label}
@@ -163,15 +163,11 @@ export default function HeroCarousel() {
           );
         })}
 
-        {/* Persistent page heading, above the slides. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-          <div className="shell pt-5 lg:pt-7">
-            <h1 id="home-h1" className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold text-white/85 sm:text-sm">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-leaf-500" />
-              PriFab IT Solutions: your technology and engineering partner
-            </h1>
-          </div>
-        </div>
+        {/* Page heading. Visually hidden: the logo directly above already shows
+            the company name, and each slide's headline carries the message. */}
+        <h1 id="home-h1" className="sr-only">
+          PriFab IT Solutions: AI engineering, staff augmentation, software engineering and data services
+        </h1>
 
         {/* Controls */}
         <div className="absolute inset-x-0 bottom-0 z-20 border-t border-white/15 bg-ink-900/55 backdrop-blur-md">
@@ -198,7 +194,7 @@ export default function HeroCarousel() {
                       <span aria-hidden="true" className="relative block h-0.5 w-full overflow-hidden bg-white/20">
                         {active && <Progress running={running} autoplay={autoplay} onDone={() => go(index + 1, false)} />}
                       </span>
-                      <span className={`mt-3 flex items-center gap-3 text-sm font-semibold transition-colors ${active ? 'text-white' : 'text-white/55 group-hover:text-white/90'}`}>
+                      <span className={`mt-3 flex items-center gap-2.5 whitespace-nowrap text-[0.8125rem] font-semibold transition-colors xl:gap-3 xl:text-sm ${active ? 'text-white' : 'text-white/55 group-hover:text-white/90'}`}>
                         <span aria-hidden="true" className={`tabular-nums ${active ? 'text-brand-300' : ''}`}>{String(i + 1).padStart(2, '0')}</span>
                         {s.label}
                       </span>

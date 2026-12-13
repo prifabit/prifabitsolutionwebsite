@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo';
+import WhyGrid from '../../components/visual/WhyGrid';
+import { BrainCircuit, ClipboardCheck, FlaskConical, ListChecks } from 'lucide-react';
 import PageHero from '../../components/ui/PageHero';
 import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
@@ -153,6 +155,17 @@ export default function DataServices() {
           </div>
         </div>
       </section>
+
+      <WhyGrid
+        id="data-why-h"
+        title="A careful start, then steady delivery"
+        items={[
+          { title: 'Pilot batch first', body: 'We annotate a sample to your guidelines and you review it before we scale up.', icon: FlaskConical },
+          { title: 'Your guidelines and formats', body: 'Labels, edge cases, tools and export formats are agreed per project.', icon: ListChecks },
+          { title: 'Review and rework', body: 'Every batch is reviewed, and corrections are made before it is delivered.', icon: ClipboardCheck },
+          { title: 'We also build AI', body: 'The same company builds AI applications, so we understand how your training data will be used.', icon: BrainCircuit },
+        ]}
+      />
 
       <section className="section border-t border-line bg-paper" aria-labelledby="data-faq-h">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-14">

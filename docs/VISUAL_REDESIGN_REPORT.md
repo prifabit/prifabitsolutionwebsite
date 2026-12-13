@@ -10,7 +10,7 @@ The carousel is `src/components/visual/HeroCarousel.tsx` and its slide data is i
 
 | # | Pillar | Headline (owner wording) | Main CTA | Photo |
 |---|---|---|---|---|
-| 1 | AI Engineering | Build Intelligent Solutions. Transform What’s Possible. | Explore AI Engineering | Engineer with a laptop between server racks |
+| 1 | AI Engineering | Build Intelligent Solutions. Transform What’s Possible. | Explore AI Engineering | Engineer with a laptop beside a glass-walled server room |
 | 2 | Staff Augmentation | Scale Your Engineering Team. Accelerate Delivery. | Hire Developers | Developers reviewing code together |
 | 3 | Software Engineering | Turn Your Ideas Into Powerful Software. | Explore Software Engineering | Web app on a laptop and a mobile app on a phone |
 | 4 | Data Services | Prepare Better Data. Power Better AI. | Explore Data Services | Aerial car park with labelled bounding boxes (captioned "Illustration") |
