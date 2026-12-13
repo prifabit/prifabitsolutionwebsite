@@ -7,6 +7,7 @@ import SEOHead from './components/SEOHead';
 import { startAnalytics, trackPageView } from './lib/analytics';
 import CookieConsent from './components/privacy/CookieConsent';
 import RedirectTo from './components/RedirectTo';
+import AdminRoute from './components/admin/AdminRoute';
 
 // Route-level code splitting
 const Home = React.lazy(() => import('./pages/Home'));
@@ -119,8 +120,8 @@ export function AppContent() {
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
                 <Route path="/terms" element={<Terms />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
+                <Route path="/admin/login" element={<AdminRoute><AdminLogin /></AdminRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

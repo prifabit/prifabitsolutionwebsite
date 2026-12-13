@@ -15,6 +15,8 @@
     "preview": "vite preview",
     "qa": "node scripts/qa.mjs",
     "visual-review": "node scripts/visual-review.mjs",
+    "test:blog": "node --test scripts/tests/blog-admin.test.mjs scripts/tests/sitemap.test.mjs",
+    "qa:blog": "node scripts/blog-qa.mjs",
     "test:db": "node supabase/tests/hardening.test.mjs",
     "test:db:concurrency": "bash supabase/tests/local-postgres.test.sh"
   },
