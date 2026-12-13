@@ -158,7 +158,7 @@ export default function HeroCarousel() {
                   </div>
                 </div>
               </div>
-              {s.note && <p className="absolute right-4 top-4 z-10 rounded bg-ink-900/70 px-2.5 py-1 text-xs text-ink-300 lg:bottom-28 lg:right-6 lg:top-auto">{s.note}</p>}
+              {s.note && <p className="absolute bottom-[4.75rem] right-4 z-10 rounded bg-ink-900/70 px-2.5 py-1 text-xs text-ink-300 lg:bottom-28 lg:right-6">{s.note}</p>}
             </div>
           );
         })}
