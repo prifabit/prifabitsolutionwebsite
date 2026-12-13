@@ -1,49 +1,73 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import Picture from '../visual/Picture';
 import { ATTRIBUTION_LABELS, type CaseStudy } from '../../data/caseStudies';
+import { industryPhoto } from '../../data/industries';
 
 /**
- * Case study summary: industry, challenge, PriFab's actual contribution,
- * technologies, documented outcome (only where the source has one) and the
- * attribution note. Copy comes straight from src/data/caseStudies.ts.
+ * Case study summary card: industry photo, PriFab role, documented outcome
+ * (only where the source has one), challenge, PriFab's actual contribution,
+ * technologies and the attribution note. Copy comes straight from
+ * src/data/caseStudies.ts. Used on the homepage carousel and pillar pages.
  */
-export default function CaseStudyCard({ study, headingLevel = 'h3' }: { study: CaseStudy; headingLevel?: 'h3' | 'h4' }) {
-  const H = headingLevel;
+export default function CaseStudyCard({ study: s }: { study: CaseStudy }) {
   return (
-    <article className="flex h-full flex-col rounded border border-line bg-white p-6">
-      <p className="meta">{study.industry}</p>
-      <H className="mt-2 text-lg font-semibold leading-snug text-ink-900">
-        <Link to={`/case-studies/${study.slug}`} className="hover:text-brand-700">
-          {study.title}
-        </Link>
-      </H>
-      <dl className="mt-4 space-y-3 text-[0.95rem] leading-relaxed">
-        <div>
-          <dt className="font-medium text-ink-900">Challenge</dt>
-          <dd className="text-ink-600">{study.challenge[0]}</dd>
+    <article className="card-lift group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white">
+      <div className="img-zoom relative aspect-[16/9] overflow-hidden bg-ink-800">
+        <Picture photo={industryPhoto(s.industry)} alt="" sizes="(min-width: 1280px) 400px, (min-width: 768px) 46vw, 86vw" className="block h-full w-full" imgClassName="h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/30 to-transparent" />
+        <p className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink-900">{s.industry}</p>
+        <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+          <p className="text-sm font-semibold text-white">
+            <span className="block text-xs font-medium text-brand-300">PriFab role</span>
+            {s.role}
+          </p>
+          {s.metric && (
+            <p className="rounded bg-brand-500 px-2.5 py-1.5 text-right text-ink-900">
+              <span className="block text-base font-bold leading-none tabular-nums">{s.metric.value}</span>
+              <span className="mt-0.5 block text-[0.6875rem] font-semibold leading-none">{s.metric.label}</span>
+            </p>
+          )}
         </div>
-        <div>
-          <dt className="font-medium text-ink-900">PriFab contribution</dt>
-          <dd className="text-ink-600">
-            {study.role}: {study.contribution[0].charAt(0).toLowerCase() + study.contribution[0].slice(1)}
-          </dd>
-        </div>
-        {study.metric && (
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="text-lg font-semibold leading-snug text-ink-900">
+          <Link to={`/case-studies/${s.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:text-brand-700 focus-visible:outline-none">
+            {s.title}
+          </Link>
+        </h3>
+        <dl className="mt-4 space-y-3 text-[0.9375rem] leading-relaxed">
           <div>
-            <dt className="font-medium text-ink-900">Documented outcome</dt>
-            <dd className="text-ink-600">{study.results[0]}</dd>
+            <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-500">Challenge</dt>
+            <dd className="mt-0.5 text-ink-700">{s.challenge[0]}</dd>
           </div>
-        )}
-        <div>
-          <dt className="font-medium text-ink-900">Technologies</dt>
-          <dd className="text-ink-600">{study.stack.slice(0, 4).join(', ')}</dd>
-        </div>
-      </dl>
-      <p className="mt-5 text-xs leading-relaxed text-ink-500">{ATTRIBUTION_LABELS[study.attribution]}</p>
-      <Link to={`/case-studies/${study.slug}`} className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700 hover:text-brand-800">
-        Read the case study <span className="sr-only">: {study.shortTitle}</span>
-        <ArrowRight aria-hidden="true" className="h-4 w-4" />
-      </Link>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-500">PriFab contribution</dt>
+            <dd className="mt-0.5 text-ink-700">{s.contribution[0]}</dd>
+          </div>
+          {s.metric && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-500">Documented outcome</dt>
+              <dd className="mt-0.5 text-ink-700">{s.results[0]}</dd>
+            </div>
+          )}
+        </dl>
+        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+          {s.stack.slice(0, 4).map((t) => (
+            <li key={t} className="chip bg-paper">
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs leading-relaxed text-ink-500">
+          {s.attribution === 'partner' ? `${s.role} through a technology partner. End customer not named.` : ATTRIBUTION_LABELS[s.attribution]}
+        </p>
+        <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700">
+          View case study
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </span>
+      </div>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-card ring-2 ring-transparent transition group-focus-within:ring-brand-600" />
     </article>
   );
 }

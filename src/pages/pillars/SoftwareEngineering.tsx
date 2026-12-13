@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Seo from '../../components/Seo';
 import PageHero from '../../components/ui/PageHero';
+import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
 import SectionHeading from '../../components/ui/SectionHeading';
 import StepList from '../../components/ui/StepList';
@@ -51,6 +52,8 @@ export default function SoftwareEngineering() {
       />
 
       <PageHero
+        photo={PHOTOS.heroSoftware}
+        pillar="software-engineering"
         eyebrow="Software Engineering"
         title="Software engineering built around your business"
         breadcrumbs={crumbs}

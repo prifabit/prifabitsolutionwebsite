@@ -1,5 +1,6 @@
 import Seo from '../../components/Seo';
 import PageHero from '../../components/ui/PageHero';
+import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
 import SectionHeading from '../../components/ui/SectionHeading';
 import StepList from '../../components/ui/StepList';
@@ -44,6 +45,8 @@ export default function StaffAugmentation() {
       />
 
       <PageHero
+        photo={PHOTOS.heroStaff}
+        pillar="staff-augmentation"
         eyebrow="Staff Augmentation"
         title="Scale your engineering team. Without slowing down."
         breadcrumbs={crumbs}

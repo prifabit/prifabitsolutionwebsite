@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo';
 import PageHero from '../../components/ui/PageHero';
+import { PHOTOS } from '../../data/images';
 import ButtonLink from '../../components/ui/ButtonLink';
 import SectionHeading from '../../components/ui/SectionHeading';
 import StepList from '../../components/ui/StepList';
@@ -47,6 +48,8 @@ export default function DataServices() {
       />
 
       <PageHero
+        photo={PHOTOS.heroData}
+        pillar="data-services"
         eyebrow="Data Services"
         title="Quality data. Better AI outcomes."
         breadcrumbs={crumbs}

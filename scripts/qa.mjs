@@ -23,7 +23,7 @@ const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 const routes = [...sitemap.matchAll(/<loc>https:\/\/prifabit\.com([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
 const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies?industry=automotive'];
 
-const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
+const WIDTHS = [360, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
 const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/services/ai-engineering', '/services/staff-augmentation', '/services/software-engineering', '/services/data-services', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
@@ -100,6 +100,15 @@ for (const width of SKIP_PAGES ? [] : WIDTHS) {
       info.links.filter((h) => h && h.startsWith('/')).forEach((h) => report.links.push(h.split('#')[0]));
     }
     if (SHOT_WIDTHS[width] && KEY_PAGES.includes(r)) {
+      // Scroll through once so scroll-reveal content and lazy images are shown.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 400) {
+          window.scrollTo(0, y);
+          await new Promise((res) => setTimeout(res, 60));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(900);
       await page.screenshot({ path: `${OUT}/screenshots/${SHOT_WIDTHS[width]}-${shotName(r)}.png`, fullPage: true });
     }
   }
@@ -933,23 +942,89 @@ if (ONLY_CONSENT) {
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  // Hero (four-pillar repositioning, December 2026): one H1, one sentence, two
-  // button CTAs (Discuss your project, Explore our services), a Hire developers
-  // link and a panel of documented roles linking to their case studies.
+  // Hero carousel (visual redesign, December 2026): four photographic
+  // slides, one per pillar, in the owner's order, with the owner's headlines
+  // and service-specific CTAs. Only slide 1's photo is in the prerendered
+  // HTML and preloaded.
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(1200);
   const hero = await page.evaluate(() => {
     const s = document.querySelector('section[aria-labelledby="home-h1"]');
-    const hrefs = [...(s?.querySelectorAll('a[href]') || [])].map((a) => a.getAttribute('href'));
+    const slides = [...(s?.querySelectorAll('[aria-roledescription="slide"]') || [])];
     return {
-      carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length,
-      buttons: [...(s?.querySelectorAll('a.btn-primary, a.btn-secondary') || [])].map((a) => a.textContent?.trim()),
-      hire: hrefs.includes('/hire-developers'),
-      proof: hrefs.filter((h) => h?.startsWith('/case-studies/')).length,
-      h2: s?.querySelectorAll('h2').length ?? 0,
-      withheld: /Client identities withheld/.test(s?.textContent || ''),
+      carousels: s?.getAttribute('aria-roledescription'),
+      labels: slides.map((x) => x.getAttribute('aria-label')),
+      headlines: slides.map((x) => x.querySelector('h2')?.textContent?.trim()),
+      ctas: slides.map((x) => x.querySelector('a.btn-brand')?.getAttribute('href')),
+      ctaText: slides.map((x) => x.querySelector('a.btn-brand')?.textContent?.trim()),
+      hiddenInactive: slides.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.hasAttribute('inert')),
+      imgs: slides.map((x) => x.querySelector('img')?.getAttribute('src') || null),
+      dots: s?.querySelectorAll('[data-hero-dot]').length,
+      controls: ['[data-hero-prev]', '[data-hero-next]', '[data-hero-toggle]'].every((q) => s?.querySelector(q)?.getAttribute('aria-label')),
     };
   });
-  test('Hero: no carousel, two button CTAs, Hire developers link, documented roles with attribution note', hero.carousel === 0 && JSON.stringify(hero.buttons) === JSON.stringify(['Discuss your project', 'Explore our services']) && hero.hire && hero.proof === 3 && hero.h2 === 0 && hero.withheld, hero);
+  test(
+    'Hero: four slides in pillar order with the owner headlines and service CTAs',
+    hero.carousels === 'carousel' &&
+      JSON.stringify(hero.headlines) === JSON.stringify(['Build Intelligent Solutions. Transform What’s Possible.', 'Scale Your Engineering Team. Accelerate Delivery.', 'Turn Your Ideas Into Powerful Software.', 'Prepare Better Data. Power Better AI.']) &&
+      JSON.stringify(hero.ctaText) === JSON.stringify(['Explore AI Engineering', 'Hire Developers', 'Explore Software Engineering', 'Explore Data Services']) &&
+      JSON.stringify(hero.ctas) === JSON.stringify(['/services/ai-engineering', '/hire-developers', '/services/software-engineering', '/services/data-services']),
+    hero,
+  );
+  test('Hero: four different photos once loaded, inactive slides hidden from assistive tech, labelled controls and dots', new Set(hero.imgs.filter(Boolean)).size === 4 && hero.hiddenInactive && hero.dots === 4 && hero.controls, hero);
+  const homeHtml = await (await fetch(BASE + '/')).text();
+  const appHtml = await (await fetch(BASE + '/app.html')).text();
+  test(
+    'Hero: prerendered HTML has only slide 1’s photo, preloaded on the homepage only',
+    homeHtml.includes('/images/hero-ai-') && !homeHtml.includes('/images/hero-staff-') && /rel="preload" as="image"[^>]*hero-ai-/.test(homeHtml) && !/as="image"/.test(appHtml),
+  );
+  // Autoplay advances on its own (about 6.5 s), then pauses while hovered.
+  const active = () => page.getAttribute('[data-hero-carousel]', 'data-active');
+  await page.waitForFunction(() => document.querySelector('[data-hero-carousel]')?.getAttribute('data-active') === '1', null, { timeout: 9000 }).catch(() => {});
+  const auto1 = await active();
+  await page.mouse.move(700, 400);
+  await page.waitForTimeout(8000);
+  const hovered = await active();
+  test('Hero: autoplay advances, and pauses while the pointer is over the hero', auto1 === '1' && hovered === '1', { auto1, hovered });
+  // Manual controls: next, previous, dots, keyboard; any manual step stops autoplay.
+  const steps = {};
+  const start = Number(await active());
+  await page.click('[data-hero-next]');
+  steps.next = Number(await active());
+  steps.autoOff = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  await page.click('[data-hero-prev]');
+  await page.click('[data-hero-prev]');
+  steps.prev = Number(await active());
+  await page.click('[data-hero-dot="3"]');
+  steps.dot = Number(await active());
+  steps.current = await page.getAttribute('[data-hero-dot="3"]', 'aria-current');
+  await page.focus('[data-hero-next]');
+  await page.keyboard.press('ArrowRight');
+  steps.key = Number(await active());
+  await page.keyboard.press('ArrowLeft');
+  steps.keyBack = Number(await active());
+  test(
+    'Hero: next, previous, dots and arrow keys work (with wrap-around) and stop autoplay',
+    steps.next === (start + 1) % 4 && steps.autoOff === 'off' && steps.prev === (start + 3) % 4 && steps.dot === 3 && steps.current === 'true' && steps.key === 0 && steps.keyBack === 3,
+    { start, ...steps },
+  );
+  await page.click('[data-hero-toggle]');
+  const toggled = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  const toggleLabel = await page.getAttribute('[data-hero-toggle]', 'aria-label');
+  test('Hero: play/pause button resumes autoplay and updates its label', toggled === 'on' && /^Pause/.test(toggleLabel || ''), { toggled, toggleLabel });
+  // Only the visible slide's links are focusable.
+  const focusable = await page.evaluate(() => [...document.querySelectorAll('[aria-roledescription="slide"] a')].filter((a) => !a.closest('[inert]')).length);
+  test('Hero: links of hidden slides are not focusable', focusable === 2, focusable);
+  const h1 = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('h1')];
+    const el = all[0];
+    if (!el) return { count: 0 };
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { count: all.length, text: el.textContent, visible: r.width > 100 && r.height > 10 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
+  });
+  test('Home: one visible H1 naming PriFab and what it is, at the top of the hero', h1.count === 1 && h1.visible && /PriFab IT Solutions/.test(h1.text || '') && /technology and engineering partner/.test(h1.text || '') && h1.top < 200, h1);
   const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
   test(
     'Home: four-pillar section order (hero, at a glance, pillars, AI, staff, software, data, industries, work, products, why, technology, engagement, FAQ, contact)',
@@ -967,16 +1042,6 @@ if (ONLY_CONSENT) {
     return { items: items.length, ld: faqLd ? faqLd.mainEntity.length : 0 };
   });
   test('Home: FAQ items match the FAQPage structured data', faq.items >= 4 && faq.items === faq.ld, faq);
-  // The page H1 is visible, large and says what PriFab does.
-  const h1 = await page.evaluate(() => {
-    const all = [...document.querySelectorAll('h1')];
-    const el = all[0];
-    if (!el) return { count: 0 };
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
-  });
-  test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /Engineer what/i.test(h1.text || '') && h1.top < 600, h1);
   const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
   test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
   // Every hero CTA resolves to a real page.
@@ -986,7 +1051,7 @@ if (ONLY_CONSENT) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' });
     ctaResults.push({ href, ok: !(await page.evaluate(() => document.title.startsWith('Page not found'))) });
   }
-  test(`Hero: all ${ctas.length} hero links resolve`, ctas.length === 6 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  test(`Hero: all ${ctas.length} hero links resolve`, ctas.length === 8 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
   // How we deliver moved to /about#approach: seven stages, reachable from the footer and menu.
   await page.goto(BASE + '/about#approach', { waitUntil: 'networkidle' });
   const stages = await page.$$eval('section#approach ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
@@ -994,15 +1059,79 @@ if (ONLY_CONSENT) {
   await ctx.close();
 }
 {
-  // Reduced motion: the hero is static, so nothing rotates and there is no pause control.
+  // Reduced motion: no autoplay, no movement; the controls still work.
   const ctx = await newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await blockSupabase(ctx);
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const heroText = await page.locator('section[aria-labelledby="home-h1"]').textContent();
-  await page.waitForTimeout(1500);
-  const heroText2 = await page.locator('section[aria-labelledby="home-h1"]').textContent();
-  test('Hero: reduced motion, static content and no pause control', heroText === heroText2 && (await page.locator('button[aria-label^="Pause"]').count()) === 0);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(8000);
+  const still = await page.getAttribute('[data-hero-carousel]', 'data-active');
+  const auto = await page.getAttribute('[data-hero-carousel]', 'data-autoplay');
+  await page.click('[data-hero-next]');
+  const moved = await page.getAttribute('[data-hero-carousel]', 'data-active');
+  const revealHidden = await page.locator('.reveal-pending').count();
+  test('Hero: reduced motion, no autoplay, manual controls still work, no scroll-reveal hiding', still === '0' && auto === 'off' && moved === '1' && revealHidden === 0, { still, auto, moved, revealHidden });
+  await ctx.close();
+}
+{
+  // Touch: a horizontal swipe changes slide; a vertical one does not.
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const swipe = async (dx, dy) => {
+    await page.evaluate(([dx, dy]) => {
+      const el = document.querySelector('[data-hero-carousel]');
+      const t = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(300, 400)], changedTouches: [t(300, 400)] }));
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(300 + dx, 400 + dy)] }));
+    }, [dx, dy]);
+    await page.waitForTimeout(150);
+    return page.getAttribute('[data-hero-carousel]', 'data-active');
+  };
+  const left = await swipe(-120, 10);
+  const vertical = await swipe(10, -150);
+  const right = await swipe(140, 5);
+  const heroBox = await page.locator('[data-hero-carousel]').boundingBox();
+  const ctaBox = await page.locator('[data-slide="0"] a.btn-brand').boundingBox();
+  test('Hero (mobile): swipe left and right change slide, vertical scroll does not; hero is not over-tall and the CTA is on screen', left === '1' && vertical === '1' && right === '0' && heroBox.height <= 640 && ctaBox && ctaBox.y + ctaBox.height < 844, { left, vertical, right, h: heroBox.height, cta: ctaBox });
+  await ctx.close();
+}
+{
+  // Homepage carousels and tabs beyond the hero (user-controlled only).
+  const ctx = await newContext({ viewport: { width: 1440, height: 900 } });
+  await blockSupabase(ctx);
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const prevDisabled = await page.isDisabled('[data-case-prev]');
+  const left0 = await page.$eval('[data-case-carousel] ul', (u) => u.scrollLeft);
+  await page.click('[data-case-next]');
+  await page.waitForTimeout(900);
+  const left1 = await page.$eval('[data-case-carousel] ul', (u) => u.scrollLeft);
+  const prevEnabled = !(await page.isDisabled('[data-case-prev]'));
+  test('Home: case study carousel starts at the first card and the next button scrolls it', prevDisabled && left0 === 0 && left1 > 100 && prevEnabled, { prevDisabled, left0, left1, prevEnabled });
+  await page.focus('[role="tab"][aria-selected="true"]');
+  await page.keyboard.press('ArrowRight');
+  const tabs = await page.evaluate(() => ({
+    selected: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+    focused: document.activeElement?.getAttribute('role'),
+    visiblePanels: [...document.querySelectorAll('[role="tabpanel"]')].filter((p) => p.getBoundingClientRect().height > 0).length,
+  }));
+  test('Home: product tabs switch with arrow keys, one panel visible', tabs.selected === 'Merchandising Solution' && tabs.focused === 'tab' && tabs.visiblePanels === 1, tabs);
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('main img')].map((i) => ({ src: i.getAttribute('src'), alt: i.hasAttribute('alt'), sized: !!i.getAttribute('width') && !!i.getAttribute('height'), lazy: i.getAttribute('loading') })));
+  const eager = imgs.filter((i) => i.lazy === 'eager').map((i) => i.src);
+  test('Home: every image has alt, width and height; only the first hero photo loads eagerly', imgs.every((i) => i.alt && i.sized) && eager.length === 1 && /hero-ai/.test(eager[0]), { n: imgs.length, eager, bad: imgs.filter((i) => !i.alt || !i.sized) });
+  test('Home: no testimonial section while no client-approved testimonials exist', (await page.locator('#testimonials-h').count()) === 0);
+  const cls = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        let v = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) v += e.value; })).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => res(v), 500);
+      }),
+  );
+  test('Home: cumulative layout shift below 0.1', cls < 0.1, cls);
   await ctx.close();
 }
 {
@@ -1353,7 +1482,7 @@ if (ONLY_CONSENT) {
   const rootHome = home.match(/<div id="root">([\s\S]*?)<\/div>\s*<\/body>/)?.[1] || home.split('<div id="root">')[1] || '';
   const titleTags = (home.match(/<title[\s>]/g) || []).length;
   const descTags = (home.match(/<meta[^>]+name="description"/g) || []).length;
-  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /Engineer what/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
+  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /technology and engineering partner/.test(home) && /Build Intelligent Solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
   const shellRoutes = ['/services', '/products', '/contact'];
   const shells = await Promise.all(shellRoutes.map(get));
   test('Prerender: other routes are served the empty SPA shell', shells.every((h) => /<div id="root"><\/div>/.test(h) && !/<h1[\s>]/.test(h)), shellRoutes);
