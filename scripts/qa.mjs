@@ -1050,9 +1050,16 @@ if (ONLY_CONSENT) {
   );
   const proof = await page.evaluate(() => {
     const s = document.querySelector('section[aria-labelledby="proof-h"]');
-    return { metric: /40s → 5s/.test(s?.textContent || ''), partner: /Through a technology partner/.test(s?.textContent || ''), quotes: document.querySelectorAll('blockquote').length };
+    const t = s?.textContent || '';
+    return {
+      metric: /40s → 5s/.test(t) && /about 40 seconds to about 5 seconds/.test(t) && /Front-End Lead/.test(t),
+      attribution: /Individual engineer contribution/.test(t),
+      context: /individual specialists working within client teams to projects delivered through technology partners/.test(t),
+      noBreakdown: !/How each project reached us/.test(t) && !/Individual PriFab engineer in a client team/.test(t),
+      quotes: document.querySelectorAll('blockquote').length,
+    };
   });
-  test('Home: evidence section shows the documented 40s → 5s outcome and how work reached us, with no testimonials', proof.metric && proof.partner && proof.quotes === 0, proof);
+  test('Home: evidence section shows the documented 40s → 5s outcome with its attribution and engagement context, no acquisition breakdown, no testimonials', proof.metric && proof.attribution && proof.context && proof.noBreakdown && proof.quotes === 0, proof);
   const pillarOrder = await page.$$eval('section[aria-labelledby="services-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
   test('Home: the four service pillars in the agreed order', JSON.stringify(pillarOrder) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarOrder);
   const homeWork = await page.$$eval('section[aria-labelledby="work-h"] article', (as) => as.map((a) => ({ href: a.querySelector('a')?.getAttribute('href'), attribution: /Client identity withheld|technology partner/.test(a.textContent || '') })));
