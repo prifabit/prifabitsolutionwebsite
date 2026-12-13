@@ -18,25 +18,48 @@ not redrawn, recoloured or stretched.
 
 | File | Size | Use |
 |---|---|---|
-| `assets/brand/prifab-logo-master.png` | 3593 × 994 | Trimmed master (not served) |
-| `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Master with the wordmark in white (not served) |
-| `assets/brand/prifab-mark-master.png` | 1475 × 994 | PF symbol only (not served) |
-| `public/brand/prifab-logo.png`, `@2x` | 289 × 80, 578 × 160 | Header, admin sign-in |
-| `public/brand/prifab-logo-dark.png`, `@2x` | 289 × 80, 578 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
-| `public/brand/prifab-mark.png`, `@2x` | 119 × 80, 237 × 160 | PF symbol, for compact uses |
-| `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`) |
-| `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | PF symbol, transparent |
-| `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | PF symbol on white (listed in `site.webmanifest`) |
-| `public/og-image.jpg` | 1200 × 630 | Social share card, logo replaced with the sharp version |
+| `assets/brand/prifab-logo-master-original.png` | 3593 × 994 | Trimmed master exactly as supplied (not served) |
+| `assets/brand/prifab-logo-dark-master-original.png` | 3593 × 994 | Same, wordmark in white (not served) |
+| `assets/brand/prifab-logo-master.png` | 3593 × 994 | Working master with the heavier "IT solutions" line, see below (not served) |
+| `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Working master with the wordmark in white (not served) |
+| `public/brand/prifab-logo.svg` | vector | Header, admin sign-in (preferred) |
+| `public/brand/prifab-logo-dark.svg` | vector | Footer (preferred) |
+| `public/brand/prifab-logo.png`, `@2x` | 280 × 80, 559 × 160 | Header, admin sign-in (fallback) |
+| `public/brand/prifab-logo-dark.png`, `@2x` | 280 × 80, 559 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
+| `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`). Full logo on white |
+| `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | Full logo, transparent |
+| `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | Full logo on white (listed in `site.webmanifest`) |
+| `public/og-image.jpg` | 1200 × 630 | Social share card, with the full logo |
 
-No SVG exists yet. If PriFab's designer supplies a vector SVG (text outlined),
-add it as `svg` in `brand.ts`; the PNGs stay as the fallback.
+**Always use the full logo** (PF symbol plus "PriFab IT solutions"), everywhere,
+including favicons and social images. The owner asked (December 2026) that the
+PF symbol is never used on its own, so no symbol-only files are kept.
+
+### Heavier "IT solutions" line (December 2026)
+
+In the supplied artwork the "IT solutions" line is a very light weight (strokes
+about 26 px on the 994 px master, about 1 px in the header), so it was hard to
+read on phones. In the working masters each of its letters was grown evenly
+(same letter shapes, about 1.6 times the stroke weight), the letters were
+re-spaced so the gaps between them stay as supplied, and the line was scaled to
+its original width so it still ends flush under "PriFab". The PF symbol and
+"PriFab" are untouched. The originals are kept as `*-original.png`.
+
+`public/brand/prifab-logo.svg` and `prifab-logo-dark.svg` (viewBox 3641 × 1042,
+which is the 3593 × 994 artwork plus a 24-unit clear-space margin on every side,
+about 16 KB each) are traced from the working masters with
+`scripts/brand/vectorize-logo.py`: every letter and the PF symbol are vector
+paths, and the symbol's green gradient is sampled from the artwork. They match
+the master to 99.7 % (pixel overlap at full size), are self-contained (no fonts
+or linked images) and stay sharp at any size or screen density. The site uses
+the SVG and keeps the PNGs as the fallback. If PriFab's designer later supplies
+an original vector file, it can replace these.
 
 ## Where the logo appears
 
 | Place | Background | Variant used | Displayed height |
 |---|---|---|---|
-| Header (all pages) | White | `light` | 36 px below 640 px wide, 40 px from 640 px |
+| Header (all pages) | White | `light` | 46 px below 640 px wide, 50 px from 640 px (artwork about 44 and 48 px; the files include a clear-space margin) |
 | Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 44 px |
 | Admin sign-in | White | `light` | 40 px |
 

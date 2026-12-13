@@ -64,10 +64,12 @@ export const BRAND: BrandConfig = {
   schemaLogo: 'https://prifabit.com/brand/prifab-logo-square.png',
   wordmark: { primary: 'PriFab', secondary: 'IT Solutions' },
   // Official PriFab logo (supplied December 2026). Masters in assets/brand/;
-  // see docs/LOGO.md. 1x PNG is 289 × 80 px, 2x is 578 × 160 px.
+  // see docs/LOGO.md. SVG (sharp at any size), with 1x PNG 280 × 80 px and
+  // 2x 559 × 160 px as the fallback. All include a small clear-space margin
+  // so no edge of the PF symbol touches the edge of the image.
   logo: {
-    light: { png: '/brand/prifab-logo.png', png2x: '/brand/prifab-logo@2x.png', width: 289, height: 80 },
+    light: { svg: '/brand/prifab-logo.svg', png: '/brand/prifab-logo.png', png2x: '/brand/prifab-logo@2x.png', width: 280, height: 80 },
     // Same artwork with the wordmark in white, for the dark footer.
-    dark: { png: '/brand/prifab-logo-dark.png', png2x: '/brand/prifab-logo-dark@2x.png', width: 289, height: 80 },
+    dark: { svg: '/brand/prifab-logo-dark.svg', png: '/brand/prifab-logo-dark.png', png2x: '/brand/prifab-logo-dark@2x.png', width: 280, height: 80 },
   },
 };
