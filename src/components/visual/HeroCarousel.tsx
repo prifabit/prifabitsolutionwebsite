@@ -168,7 +168,7 @@ export default function HeroCarousel() {
           <div className="shell pt-5 lg:pt-7">
             <h1 id="home-h1" className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold text-white/85 sm:text-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-leaf-500" />
-              PriFab IT Solutions: your technology and engineering partner
+              PriFab IT Solutions<span className="sr-only">: AI engineering, staff augmentation, software engineering and data services</span>
             </h1>
           </div>
         </div>

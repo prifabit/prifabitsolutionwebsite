@@ -72,7 +72,7 @@ export default function StaffAugmentation() {
           Hire developers
         </ButtonLink>
         <ButtonLink to="#hire" variant="secondary" track="staff-hero">
-          Tell us what you need
+          Discuss your hiring requirements
         </ButtonLink>
       </PageHero>
 

@@ -23,6 +23,10 @@ interface ServiceFeatureProps {
   tone?: 'white' | 'paper' | 'ink';
   primary: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** A third, quieter link under the buttons. */
+  tertiary?: { label: string; href: string };
+  /** Extra content under the intro, above the list. */
+  extra?: ReactNode;
   note?: ReactNode;
   /** Small panel layered over the photo. */
   badge?: ReactNode;
@@ -35,7 +39,7 @@ interface ServiceFeatureProps {
  * pitch and a two-column list on the other. Used for the pillar features on
  * the homepage; alternate `imageSide` and `tone` for rhythm.
  */
-export default function ServiceFeature({ id, eyebrow, title, body, items, ordered, photo, imageSide = 'left', tone = 'white', primary, secondary, note, badge, caption, track }: ServiceFeatureProps) {
+export default function ServiceFeature({ id, eyebrow, title, body, items, ordered, photo, imageSide = 'left', tone = 'white', primary, secondary, tertiary, extra, note, badge, caption, track }: ServiceFeatureProps) {
   const dark = tone === 'ink';
   const bg = dark ? 'bg-ink-900 text-white' : tone === 'paper' ? 'bg-paper' : 'bg-white';
   const List = ordered ? 'ol' : 'ul';
@@ -52,6 +56,7 @@ export default function ServiceFeature({ id, eyebrow, title, body, items, ordere
         </figure>
         <div className="lg:col-span-6" data-reveal="" data-reveal-delay="120">
           <SectionHeading tone={dark ? 'light' : 'dark'} eyebrow={eyebrow} title={<span id={id}>{title}</span>} intro={body} />
+          {extra}
           <List className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {items.map((it, i) => (
               <li key={it.title} className={`flex gap-3 rounded-card border p-3.5 ${dark ? 'border-white/10 bg-white/[0.04]' : 'border-line bg-white'}`}>
@@ -70,11 +75,18 @@ export default function ServiceFeature({ id, eyebrow, title, body, items, ordere
               {primary.label}
             </ButtonLink>
             {secondary && (
-              <ButtonLink to={secondary.href} variant="arrow" track={track} className={dark ? 'text-white hover:text-brand-300' : ''}>
+              <ButtonLink to={secondary.href} variant={dark ? 'ghost-light' : 'secondary'} track={track}>
                 {secondary.label}
               </ButtonLink>
             )}
           </div>
+          {tertiary && (
+            <div className="mt-5">
+              <ButtonLink to={tertiary.href} variant="arrow" track={track} className={dark ? 'text-white hover:text-brand-300' : ''}>
+                {tertiary.label}
+              </ButtonLink>
+            </div>
+          )}
           {note && <p className={`mt-6 max-w-xl text-sm leading-relaxed ${dark ? 'text-ink-400' : 'text-ink-500'}`}>{note}</p>}
         </div>
       </div>
