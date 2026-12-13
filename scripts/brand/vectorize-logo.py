@@ -39,7 +39,8 @@ for f in np.linspace(0, 1, 9):
     sel = A[:, lo:hi] == 255
     c = im[:, lo:hi, :3][sel].mean(0)
     stops.append(f'<stop offset="{f:.3f}" stop-color="#{int(round(c[0])):02x}{int(round(c[1])):02x}{int(round(c[2])):02x}"/>')
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="PriFab IT Solutions">'
+P = 24  # clear-space margin on every side, so no edge of the PF symbol touches the image edge
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-P} {-P} {W + 2 * P} {H + 2 * P}" width="{W + 2 * P}" height="{H + 2 * P}" role="img" aria-label="PriFab IT Solutions">'
        f'<title>PriFab IT Solutions</title>'
        f'<defs><linearGradient id="pf" gradientUnits="userSpaceOnUse" x1="{x0}" y1="0" x2="{x1}" y2="0">{"".join(stops)}</linearGradient></defs>'
        f'<path fill="url(#pf)" d="{pm}"/><path fill="{text_hex}" d="{pt}"/></svg>\n')

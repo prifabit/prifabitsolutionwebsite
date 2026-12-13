@@ -24,8 +24,8 @@ not redrawn, recoloured or stretched.
 | `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Working master with the wordmark in white (not served) |
 | `public/brand/prifab-logo.svg` | vector | Header, admin sign-in (preferred) |
 | `public/brand/prifab-logo-dark.svg` | vector | Footer (preferred) |
-| `public/brand/prifab-logo.png`, `@2x` | 289 × 80, 578 × 160 | Header, admin sign-in (fallback) |
-| `public/brand/prifab-logo-dark.png`, `@2x` | 289 × 80, 578 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
+| `public/brand/prifab-logo.png`, `@2x` | 280 × 80, 559 × 160 | Header, admin sign-in (fallback) |
+| `public/brand/prifab-logo-dark.png`, `@2x` | 280 × 80, 559 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
 | `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`). Full logo on white |
 | `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | Full logo, transparent |
 | `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | Full logo on white (listed in `site.webmanifest`) |
@@ -45,7 +45,8 @@ re-spaced so the gaps between them stay as supplied, and the line was scaled to
 its original width so it still ends flush under "PriFab". The PF symbol and
 "PriFab" are untouched. The originals are kept as `*-original.png`.
 
-`public/brand/prifab-logo.svg` and `prifab-logo-dark.svg` (viewBox 3593 × 994,
+`public/brand/prifab-logo.svg` and `prifab-logo-dark.svg` (viewBox 3641 × 1042,
+which is the 3593 × 994 artwork plus a 24-unit clear-space margin on every side,
 about 16 KB each) are traced from the working masters with
 `scripts/brand/vectorize-logo.py`: every letter and the PF symbol are vector
 paths, and the symbol's green gradient is sampled from the artwork. They match
@@ -58,7 +59,7 @@ an original vector file, it can replace these.
 
 | Place | Background | Variant used | Displayed height |
 |---|---|---|---|
-| Header (all pages) | White | `light` | 44 px below 640 px wide, 48 px from 640 px |
+| Header (all pages) | White | `light` | 46 px below 640 px wide, 50 px from 640 px (artwork about 44 and 48 px; the files include a clear-space margin) |
 | Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 44 px |
 | Admin sign-in | White | `light` | 40 px |
 
