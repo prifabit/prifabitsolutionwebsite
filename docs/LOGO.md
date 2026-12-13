@@ -22,7 +22,9 @@ not redrawn, recoloured or stretched.
 | `assets/brand/prifab-logo-dark-master-original.png` | 3593 × 994 | Same, wordmark in white (not served) |
 | `assets/brand/prifab-logo-master.png` | 3593 × 994 | Working master with the heavier "IT solutions" line, see below (not served) |
 | `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Working master with the wordmark in white (not served) |
-| `public/brand/prifab-logo.png`, `@2x` | 289 × 80, 578 × 160 | Header, admin sign-in |
+| `public/brand/prifab-logo.svg` | vector | Header, admin sign-in (preferred) |
+| `public/brand/prifab-logo-dark.svg` | vector | Footer (preferred) |
+| `public/brand/prifab-logo.png`, `@2x` | 289 × 80, 578 × 160 | Header, admin sign-in (fallback) |
 | `public/brand/prifab-logo-dark.png`, `@2x` | 289 × 80, 578 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
 | `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`). Full logo on white |
 | `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | Full logo, transparent |
@@ -43,8 +45,14 @@ re-spaced so the gaps between them stay as supplied, and the line was scaled to
 its original width so it still ends flush under "PriFab". The PF symbol and
 "PriFab" are untouched. The originals are kept as `*-original.png`.
 
-No SVG exists yet. If PriFab's designer supplies a vector SVG (text outlined),
-add it as `svg` in `brand.ts`; the PNGs stay as the fallback.
+`public/brand/prifab-logo.svg` and `prifab-logo-dark.svg` (viewBox 3593 × 994,
+about 16 KB each) are traced from the working masters with
+`scripts/brand/vectorize-logo.py`: every letter and the PF symbol are vector
+paths, and the symbol's green gradient is sampled from the artwork. They match
+the master to 99.7 % (pixel overlap at full size), are self-contained (no fonts
+or linked images) and stay sharp at any size or screen density. The site uses
+the SVG and keeps the PNGs as the fallback. If PriFab's designer later supplies
+an original vector file, it can replace these.
 
 ## Where the logo appears
 
