@@ -17,7 +17,7 @@ All four photos are distinct.
 
 **The AI slide's alt text:** it said the engineer was "between server racks in a data centre". The racks are actually behind a glass wall beside the corridor, so the alt text now says exactly that.
 
-**Not changed: the AI slide's photo.** It is a good-quality photo, but it is generic and says "technology professional" rather than AI specifically. I kept it because the brief says not to replace existing assets without a documented reason. It is listed under remaining issues for the owner to decide.
+**Not changed: the AI slide's photo.** The owner compared it with three alternatives and chose to keep it.
 
 ## Visual refinements made
 
@@ -120,6 +120,6 @@ Lighthouse also reports CLS of 0.
 
 ## Remaining issues and owner decisions
 
-1. **AI slide photo:** decide whether to replace it with one that reads more clearly as AI work. Candidates are an engineer working on a model dashboard or a whiteboard of an AI workflow, kept realistic rather than a robot or glowing-brain style image. I will not replace it without your go-ahead, since the current photo is genuine and good quality.
+1. **AI slide photo:** decided, keep the current photo. On 13 December 2026 the owner reviewed three alternatives on the live slide (whiteboard, vision-system screen and code monitors) and chose to keep this one.
 2. **Real staging check:** look at beta.prifabit.com once this is merged. Real devices, the CDN and Hostinger compression were not tested from here.
 3. **Data Services photo:** the "Illustration" note stays visible on this slide because the bounding boxes were drawn by PriFab.
