@@ -25,7 +25,7 @@ const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies
 
 const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
-const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/staff-augmentation', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
+const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/services/ai-engineering', '/services/staff-augmentation', '/services/software-engineering', '/services/data-services', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
 
 const launch = { args: ['--no-sandbox'] };
@@ -750,20 +750,22 @@ if (ONLY_CONSENT) {
   test('Contact: ?service= preselects option', (await page.inputValue('#cf-service')) === 'mobile-app-development');
 
   captured = null;
-  await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
   await page.click('#hire button[type=submit]');
   test('Hiring: empty submit shows validation', (await page.locator('#hire .field-error').count()) >= 5);
   await page.fill('#hf-name', 'Hiring Manager');
   await page.fill('#hf-email', 'cto@example.co.uk');
   await page.fill('#hf-company', 'Example Ltd');
+  await page.fill('#hf-country', 'United Kingdom');
   await page.selectOption('#hf-technology', { index: 2 });
   await page.selectOption('#hf-headcount', { index: 2 });
+  await page.selectOption('#hf-experience', { index: 2 });
   await page.selectOption('#hf-duration', { index: 2 });
   await page.fill('#hf-requirements', 'Two senior React Native engineers for a fintech app, UK hours.');
   await page.waitForTimeout(2600);
   await page.click('#hire button[type=submit]');
   await page.waitForSelector('text=We have your request', { timeout: 5000 }).catch(() => {});
-  test('Hiring: success and structured payload', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || ''), captured?.service);
+  test('Hiring: success and structured payload (country, experience and headcount in the message)', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || '') && /Country: United Kingdom/.test(captured?.message || '') && /Experience level:/.test(captured?.message || ''), captured?.service);
 
   // Forms (V3.2.3): failure-state preservation, message length, service value, spam signals, field limits, privacy.
   {
@@ -831,7 +833,7 @@ if (ONLY_CONSENT) {
       ...Object.fromEntries(['cf-name', 'cf-email', 'cf-company', 'cf-phone', 'cf-message'].map((id) => [id, document.getElementById(id)?.maxLength])),
       longestService: Math.max(...[...document.querySelectorAll('#cf-service option')].map((o) => o.value.length)),
     }));
-    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     const hiringLimits = await page.evaluate(() => Object.fromEntries(['hf-name', 'hf-email', 'hf-company', 'hf-requirements'].map((id) => [id, document.getElementById(id)?.maxLength])));
     test(
       'Forms (V3.2.3): field limits match the database (name, email, company 200; phone 50; message 5000; service value 100), so nothing is cut off silently',
@@ -845,7 +847,9 @@ if (ONLY_CONSENT) {
     await page.fill('#hf-name', 'Hiring Manager');
     await page.fill('#hf-email', 'cto@example.co.uk');
     await page.fill('#hf-company', 'Example Ltd');
+    await page.fill('#hf-country', 'United Arab Emirates');
     await page.selectOption('#hf-technology', 'DevOps');
+    await page.selectOption('#hf-experience', 'Senior');
     await page.selectOption('#hf-headcount', '1');
     await page.selectOption('#hf-duration', '3–6 months');
     await page.fill('#hf-requirements', 'One DevOps engineer for a cloud migration, Gulf hours.');
@@ -858,7 +862,7 @@ if (ONLY_CONSENT) {
     test(
       'Forms (V3.2.3): Hiring form failure shows the error, keeps every answer and pre-fills the email fallback',
       /could not send/i.test(hiringAlert) && hiringKept['hf-technology'] === 'DevOps' && hiringKept['hf-headcount'] === '1' && hiringKept['hf-duration'] === '3–6 months' && /cloud migration/.test(hiringKept['hf-requirements'] || '') &&
-        /subject=Hiring enquiry: DevOps/.test(hiringMailto) && ['Name: Hiring Manager', 'Email: cto@example.co.uk', 'Company: Example Ltd', 'Required technology: DevOps', 'Number of developers: 1', 'Engagement duration: 3–6 months', 'cloud migration'].every((t) => hiringMailto.includes(t)) &&
+        /subject=Staff augmentation enquiry/.test(hiringMailto) && ['Name: Hiring Manager', 'Email: cto@example.co.uk', 'Company: Example Ltd', 'Country: United Arab Emirates', 'Required technology: DevOps', 'Number of developers: 1', 'Engagement duration: 3–6 months', 'cloud migration'].every((t) => hiringMailto.includes(t)) &&
         captured?.service === 'staff-augmentation',
       { hiringKept, mailto: hiringMailto.slice(0, 160) },
     );
@@ -875,12 +879,14 @@ if (ONLY_CONSENT) {
       return route.fulfill({ status: 201, body: '' });
     });
     await fastPage.clock.setFixedTime(new Date());
-    await fastPage.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await fastPage.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     const fillBot = async (pg) => {
       await pg.fill('#hf-name', 'Bot');
       await pg.fill('#hf-email', 'bot@example.com');
       await pg.fill('#hf-company', 'Bot Ltd');
+      await pg.fill('#hf-country', 'Nowhere');
       await pg.selectOption('#hf-technology', 'DevOps');
+      await pg.selectOption('#hf-experience', 'Senior');
       await pg.selectOption('#hf-headcount', '1');
       await pg.selectOption('#hf-duration', '3–6 months');
       await pg.fill('#hf-requirements', 'Automated message from a bot.');
@@ -892,7 +898,7 @@ if (ONLY_CONSENT) {
     await fastCtx.close();
 
     captured = null;
-    await page.goto(BASE + '/staff-augmentation#hire', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/services/staff-augmentation#hire', { waitUntil: 'networkidle' });
     await fillBot(page);
     await page.locator('#hf-website').fill('https://spam.example', { force: true });
     await page.waitForTimeout(2600);
@@ -927,22 +933,33 @@ if (ONLY_CONSENT) {
   const skip = await page.evaluate(() => document.activeElement?.textContent || '');
   test('Keyboard: first Tab reaches skip link', /skip/i.test(skip), skip);
 
-  // Hero: one H1, one sentence, two CTAs and a real product screenshot (simplified homepage, December 2026)
+  // Hero (four-pillar repositioning, December 2026): one H1, one sentence, two
+  // button CTAs (Discuss your project, Explore our services), a Hire developers
+  // link and a panel of documented roles linking to their case studies.
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const hero = await page.evaluate(() => {
     const s = document.querySelector('section[aria-labelledby="home-h1"]');
-    const img = s?.querySelector('figure img');
+    const hrefs = [...(s?.querySelectorAll('a[href]') || [])].map((a) => a.getAttribute('href'));
     return {
       carousel: document.querySelectorAll('[aria-roledescription="carousel"]').length,
-      links: s?.querySelectorAll('a[href]').length ?? 0,
+      buttons: [...(s?.querySelectorAll('a.btn-primary, a.btn-secondary') || [])].map((a) => a.textContent?.trim()),
+      hire: hrefs.includes('/hire-developers'),
+      proof: hrefs.filter((h) => h?.startsWith('/case-studies/')).length,
       h2: s?.querySelectorAll('h2').length ?? 0,
-      img: Boolean(img && img.complete && img.naturalWidth > 0 && /\/products\//.test(img.currentSrc)),
-      illustrative: /Illustrative/.test(s?.textContent || ''),
+      withheld: /Client identities withheld/.test(s?.textContent || ''),
     };
   });
-  test('Hero: no carousel, two CTAs, no extra headings, real product screenshot loaded', hero.carousel === 0 && hero.links === 2 && hero.h2 === 0 && hero.img && !hero.illustrative, hero);
+  test('Hero: no carousel, two button CTAs, Hire developers link, documented roles with attribution note', hero.carousel === 0 && JSON.stringify(hero.buttons) === JSON.stringify(['Discuss your project', 'Explore our services']) && hero.hire && hero.proof === 3 && hero.h2 === 0 && hero.withheld, hero);
   const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
-  test('Home: simplified section order (hero, what we do, products, why, work, FAQ, contact)', JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'services-h', 'products-h', 'why-h', 'work-h', 'faq-h', 'contact-h']), homeSections);
+  test(
+    'Home: four-pillar section order (hero, at a glance, pillars, AI, staff, software, data, industries, work, products, why, technology, engagement, FAQ, contact)',
+    JSON.stringify(homeSections.filter((x) => x !== 'insights-h')) === JSON.stringify(['home-h1', 'trust-h', 'services-h', 'feature-ai-h', 'feature-staff-h', 'feature-software-h', 'feature-data-h', 'industries-h', 'work-h', 'products-h', 'why-h', 'tech-h', 'process-h', 'faq-h', 'contact-h']),
+    homeSections,
+  );
+  const pillarOrder = await page.$$eval('section[aria-labelledby="services-h"] h3', (hs) => hs.map((h) => h.textContent?.trim()));
+  test('Home: the four service pillars in the agreed order', JSON.stringify(pillarOrder) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarOrder);
+  const homeWork = await page.$$eval('section[aria-labelledby="work-h"] article', (as) => as.map((a) => ({ href: a.querySelector('a')?.getAttribute('href'), attribution: /Client identity withheld|technology partner/.test(a.textContent || '') })));
+  test('Home: four case studies, each with an attribution note', homeWork.length === 4 && homeWork.every((w) => w.attribution) && homeWork.some((w) => w.href === '/case-studies/ai-shopping-platform'), homeWork);
   const faq = await page.evaluate(() => {
     const items = [...document.querySelectorAll('section[aria-labelledby="faq-h"] details')];
     const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => { try { return JSON.parse(x.textContent || ''); } catch { return null; } }).flat();
@@ -959,7 +976,7 @@ if (ONLY_CONSENT) {
     const cs = getComputedStyle(el);
     return { count: all.length, text: el.textContent, size: parseFloat(cs.fontSize), visible: r.width > 100 && r.height > 20 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
   });
-  test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /software/i.test(h1.text || '') && h1.top < 600, h1);
+  test('Home: one visible H1 at display size', h1.count === 1 && h1.visible && h1.size >= 36 && /Engineer what/i.test(h1.text || '') && h1.top < 600, h1);
   const strayShopping = await page.evaluate(() => /trainers|Watching the price|You might also like/i.test(document.body.textContent || ''));
   test('Home: no sample shopper sentences from case study illustrations', !strayShopping, strayShopping);
   // Every hero CTA resolves to a real page.
@@ -969,7 +986,7 @@ if (ONLY_CONSENT) {
     await page.goto(BASE + href, { waitUntil: 'networkidle' });
     ctaResults.push({ href, ok: !(await page.evaluate(() => document.title.startsWith('Page not found'))) });
   }
-  test(`Hero: all ${ctas.length} hero CTAs resolve`, ctas.length === 2 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
+  test(`Hero: all ${ctas.length} hero links resolve`, ctas.length === 6 && ctaResults.every((r) => r.ok), ctaResults.filter((r) => !r.ok));
   // How we deliver moved to /about#approach: seven stages, reachable from the footer and menu.
   await page.goto(BASE + '/about#approach', { waitUntil: 'networkidle' });
   const stages = await page.$$eval('section#approach ol > li', (ls) => ls.filter((l) => /^Stage \d/.test(l.textContent?.trim() || '')).length);
@@ -1043,14 +1060,14 @@ if (ONLY_CONSENT) {
   test('Solutions: overview links to all 7 areas', overviewLinks.length === 7 && EXPECTED_SOLUTIONS.every((id) => overviewLinks.includes(`#${id}`)), overviewLinks);
   const salesLinks = await page.$$eval('#sales-distribution a[href]', (as) => as.map((a) => a.getAttribute('href')));
   test('Solutions: sales and distribution links to VanSales and Merchandising', ['/products#vansales', '/products#merchandising', '/contact?service=product-vansales', '/contact?service=product-merchandising'].every((h) => salesLinks.includes(h)), salesLinks);
-  // Services: engineering support is one principal service, not three separate cards.
+  // Services: the four pillars in order, each linking to its page; staff augmentation lists its specialist pages.
   await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
-  const serviceCards = await page.$$eval('main article[id]', (as) => as.map((a) => a.id));
-  const supportCard = (await page.locator('main article#staff-augmentation').textContent()) || '';
+  const pillarSections = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
+  const staffLinks = await page.$$eval('section#staff-augmentation a[href]', (as) => as.map((a) => a.getAttribute('href')));
   test(
-    'Services: 10 principal services; engineering support holds the three engagement models',
-    serviceCards.length === 10 && !serviceCards.includes('it-outsourcing') && !serviceCards.includes('dedicated-development-teams') && serviceCards.includes('staff-augmentation') && /Individual engineering support/i.test(supportCard) && /workstream/i.test(supportCard) && /dedicated development team/i.test(supportCard),
-    { serviceCards },
+    'Services: four pillars in the agreed order; Staff Augmentation links to Hire developers, dedicated teams and workstream delivery',
+    JSON.stringify(pillarSections) === JSON.stringify(['ai-engineering', 'staff-augmentation', 'software-engineering', 'data-services']) && ['/services/staff-augmentation', '/hire-developers', '/services/dedicated-development-teams', '/services/it-outsourcing'].every((h) => staffLinks.includes(h)),
+    { pillarSections, staffLinks },
   );
   await ctx.close();
 }
@@ -1236,9 +1253,9 @@ if (ONLY_CONSENT) {
   await page.click('button[aria-controls=mobile-menu]');
   const visible = await page.locator('#mobile-menu').isVisible();
   await page.screenshot({ path: `${OUT}/screenshots/mobile-menu-open.png` });
-  await page.click('#mobile-menu >> text=Solutions');
+  await page.click('#mobile-menu >> text=Industries');
   await page.waitForTimeout(300);
-  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/solutions') && (await page.locator('#mobile-menu').count()) === 0);
+  test('Mobile: menu opens, navigates and closes', visible && page.url().endsWith('/industries') && (await page.locator('#mobile-menu').count()) === 0);
   await ctx.close();
 }
 // 6. V3.2: navigation, brand slot, standard CTAs and the prerendered home page
@@ -1255,7 +1272,7 @@ if (ONLY_CONSENT) {
   test('Home: prerendered page hydrates without errors', hydrationIssues.length === 0 && (await page.locator('h1').count()) === 1, hydrationIssues);
 
   // Every desktop menu opens and every link in it resolves.
-  const MENUS = ['services', 'solutions', 'products', 'company'];
+  const MENUS = ['services', 'products', 'company'];
   const navHrefs = new Set();
   const opened = [];
   for (const key of MENUS) {
@@ -1264,7 +1281,14 @@ if (ONLY_CONSENT) {
     for (const h of await page.$$eval(`#${key}-menu a[href]`, (as) => as.map((a) => a.getAttribute('href')))) navHrefs.add(h);
     await page.keyboard.press('Escape');
   }
-  test('Header: Services, Solutions, Products and Company menus open', opened.every(Boolean), opened);
+  test('Header: Services, Products and About Us menus open', opened.every(Boolean), opened);
+  // Top-level items (four-pillar brief): Services, Products, Industries, Case Studies, About Us, Insights, Contact.
+  const topLevel = await page.$$eval('header nav[aria-label="Main"] > ul > li', (ls) => ls.map((l) => l.querySelector('a, button')?.textContent?.trim()));
+  test('Header: top-level navigation items', JSON.stringify(topLevel) === JSON.stringify(['Services', 'Products', 'Industries', 'Case Studies', 'About Us', 'Insights', 'Contact']), topLevel);
+  await page.click('header button[aria-controls=services-menu]');
+  const pillarHeads = await page.$$eval('#services-menu a.font-semibold', (as) => as.map((a) => a.textContent?.trim()));
+  await page.keyboard.press('Escape');
+  test('Header: Services menu shows the four pillars in the agreed order', JSON.stringify(pillarHeads) === JSON.stringify(['AI Engineering', 'Staff Augmentation', 'Software Engineering', 'Data Services']), pillarHeads);
 
   // Keyboard: ArrowDown on a trigger opens and focuses the first link; Escape closes and returns focus.
   await page.focus('header button[aria-controls=services-menu]');
@@ -1277,10 +1301,11 @@ if (ONLY_CONSENT) {
 
   // Brand slot and header CTA.
   const logo = await page.getAttribute('header [data-brand-logo]', 'data-brand-logo');
-  const ctaHref = await page.getAttribute('header a:has-text("Book a consultation")', 'href');
+  const ctaHref = await page.getAttribute('header a:has-text("Discuss your project")', 'href');
+  const hireHref = await page.getAttribute('header a:has-text("Hire developers")', 'href');
   test('Header: brand slot present and links home', ['asset', 'wordmark'].includes(logo || '') && (await page.locator('header a[aria-label="PriFab IT Solutions home"] [data-brand-logo]').count()) === 1, logo);
-  test('Header: Book a consultation goes to consultation enquiry', ctaHref === '/contact?service=consultation', ctaHref);
-  await page.click('header a:has-text("Book a consultation")');
+  test('Header: Discuss your project goes to the consultation enquiry; Hire developers to its page', ctaHref === '/contact?service=consultation' && hireHref === '/hire-developers', { ctaHref, hireHref });
+  await page.click('header a:has-text("Discuss your project")');
   await page.waitForURL('**/contact?service=consultation');
   test('Contact: consultation preset selected', (await page.inputValue('#cf-service')) === 'consultation');
 
@@ -1292,7 +1317,7 @@ if (ONLY_CONSENT) {
     const anchorOk = hash ? (await page.locator(`#${hash}`).count()) > 0 : true;
     navResults.push({ href, ok: !notFound && anchorOk });
   }
-  test(`Header: all ${navHrefs.size} menu links resolve (pages and anchors)`, navHrefs.size >= 25 && navResults.every((r) => r.ok), navResults.filter((r) => !r.ok));
+  test(`Header: all ${navHrefs.size} menu links resolve (pages and anchors)`, navHrefs.size >= 24 && navResults.every((r) => r.ok), navResults.filter((r) => !r.ok));
 
   // Header height is the same on every page (logo slot is fixed).
   const heights = [];
@@ -1313,8 +1338,8 @@ if (ONLY_CONSENT) {
   test('Contact: Merchandising demo preset selected', (await page.inputValue('#cf-service')) === 'product-merchandising');
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const projHref = await page.getAttribute('main a:has-text("Discuss a software project")', 'href');
-  const footerCta = await page.getAttribute('footer a:has-text("Book a consultation")', 'href');
-  test('CTAs: Discuss a software project and footer consultation links', projHref === '/contact?service=custom-software-development' && footerCta === '/contact?service=consultation', { projHref, footerCta });
+  const footerCta = await page.getAttribute('footer a:has-text("Discuss your project")', 'href');
+  test('CTAs: Discuss a software project and footer consultation links', projHref === '/services/software-engineering#enquiry' && footerCta === '/contact?service=consultation', { projHref, footerCta });
   await page.goto(BASE + '/contact?service=custom-software-development', { waitUntil: 'networkidle' });
   test('Contact: software project preset selected', (await page.inputValue('#cf-service')) === 'custom-software-development');
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'networkidle' });
@@ -1328,7 +1353,7 @@ if (ONLY_CONSENT) {
   const rootHome = home.match(/<div id="root">([\s\S]*?)<\/div>\s*<\/body>/)?.[1] || home.split('<div id="root">')[1] || '';
   const titleTags = (home.match(/<title[\s>]/g) || []).length;
   const descTags = (home.match(/<meta[^>]+name="description"/g) || []).length;
-  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /Custom software and digital solutions/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
+  test('Prerender: "/" HTML has the H1, one title and one description', /<h1[\s>]/.test(home) && /Engineer what/.test(home) && titleTags === 1 && descTags === 1 && rootHome.length > 1000, { titleTags, descTags });
   const shellRoutes = ['/services', '/products', '/contact'];
   const shells = await Promise.all(shellRoutes.map(get));
   test('Prerender: other routes are served the empty SPA shell', shells.every((h) => /<div id="root"><\/div>/.test(h) && !/<h1[\s>]/.test(h)), shellRoutes);
@@ -1364,20 +1389,19 @@ if (ONLY_CONSENT) {
     else await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'simulated failure' }) });
   });
 
-  // Navigation: in the Services mega-menu under "Support and extend", not a top-level header item.
+  // Navigation (four-pillar brief): "Discuss your project" is the primary header CTA and
+  // "Hire developers" the secondary one; the page also sits under Staff Augmentation in the Services menu.
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  // With the menus closed, the only header CTA is Book a consultation and no Hire link is visible in the header.
   const headerCtas = await page.$$eval('header a.btn-primary', (as) => as.map((a) => [a.textContent?.trim(), a.getAttribute('href')]));
-  const headerHire = await page.locator('header a[href="/hire-developers"]').count();
-  test('Hire: Book a consultation remains the only header CTA', headerCtas.length === 1 && headerCtas[0][0] === 'Book a consultation' && headerCtas[0][1] === '/contact?service=consultation' && headerHire === 0, { headerCtas, headerHire });
+  const headerHire = await page.$$eval('header a.btn-secondary[href="/hire-developers"]', (as) => as.map((a) => a.textContent?.trim()));
+  test('Hire: Discuss your project is the primary header CTA and Hire developers the secondary one', headerCtas.length === 1 && headerCtas[0][0] === 'Discuss your project' && headerCtas[0][1] === '/contact?service=consultation' && JSON.stringify(headerHire) === JSON.stringify(['Hire developers']), { headerCtas, headerHire });
   await page.click('header button[aria-controls=services-menu]');
-  const inSupportGroup = await page.evaluate(() => {
+  const inStaffGroup = await page.evaluate(() => {
     const link = document.querySelector('#services-menu a[href="/hire-developers"]');
     const group = link?.closest('ul')?.parentElement;
-    return Boolean(link) && /Support and extend/.test(group?.querySelector('p')?.textContent || '') && /Hire a developer/.test(link?.textContent || '');
+    return Boolean(link) && /Staff Augmentation/.test(group?.querySelector('a.font-semibold')?.textContent || '') && /Hire developers/.test(link?.textContent || '');
   });
-  const topLevel = await page.$$eval('header nav[aria-label="Main"] > ul > li > a, header nav[aria-label="Main"] > ul > li > button', (els) => els.map((e) => e.textContent?.trim()));
-  test('Hire: in Services mega-menu under Support and extend, not a top-level header item', inSupportGroup && !topLevel.some((t) => /hire/i.test(t || '')), { inSupportGroup, topLevel });
+  test('Hire: in the Services mega-menu under Staff Augmentation', inStaffGroup, { inStaffGroup });
   await page.click('#services-menu a[href="/hire-developers"]');
   await page.waitForURL('**/hire-developers');
   await page.waitForSelector('#options article', { timeout: 5000 }).catch(() => {});
@@ -1405,14 +1429,14 @@ if (ONLY_CONSENT) {
   }));
   let service = null;
   try { service = seo.ld.map((t) => JSON.parse(t)).find((j) => j['@type'] === 'Service'); } catch { service = null; }
-  test('Hire: SEO title, description, canonical and Service structured data', /Hire Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
+  test('Hire: SEO title, description, canonical and Service structured data', /Hire React, Node\.js, Python and React Native Developers/.test(seo.title) && seo.canonical === 'https://prifabit.com/hire-developers' && seo.description.length >= 70 && seo.description.length <= 165 && service?.name === 'Hire a Developer' && service?.hasOfferCatalog?.itemListElement?.length === 3 && seo.ld.some((t) => /BreadcrumbList/.test(t)), { title: seo.title, canonical: seo.canonical, len: seo.description.length });
 
-  // The engineering support page and this page target different searches.
+  // The Staff Augmentation page (partner overview) and this page (hiring intent) target different searches.
   await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
-  const staffSeo = await page.evaluate(() => ({ title: document.title, description: document.querySelector('meta[name=description]')?.getAttribute('content') || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
+  const staffSeo = await page.evaluate(() => ({ url: location.pathname, title: document.title, description: document.querySelector('meta[name=description]')?.getAttribute('content') || '', canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href') }));
   test(
-    'Hire (V3.2.2): engineering support and Hire a Developer keep separate canonicals, titles and descriptions',
-    staffSeo.canonical === 'https://prifabit.com/staff-augmentation' && staffSeo.title !== seo.title && staffSeo.description !== seo.description && /capacity/i.test(staffSeo.description) && !/dedicated development team/i.test(staffSeo.description) && /dedicated development team/i.test(seo.description) && /project/i.test(seo.description),
+    'Hire: Staff Augmentation (moved to /services/staff-augmentation) and Hire developers keep separate canonicals, titles and descriptions',
+    staffSeo.url === '/services/staff-augmentation' && staffSeo.canonical === 'https://prifabit.com/services/staff-augmentation' && staffSeo.title !== seo.title && staffSeo.description !== seo.description && /staff augmentation/i.test(staffSeo.description) && /Hire React developers/i.test(seo.description),
     { staff: staffSeo, hire: { title: seo.title, description: seo.description } },
   );
   await page.goto(BASE + '/hire-developers', { waitUntil: 'networkidle' });
@@ -1443,8 +1467,8 @@ if (ONLY_CONSENT) {
   await form.locator('button[type=submit]').click();
   const errIds = await page.$$eval('form[aria-label="Hire a developer enquiry"] .field-error', (es) => es.map((e) => e.id));
   const roleDesc = await page.getAttribute('#hd-role', 'aria-describedby');
-  test('Hire form: empty submit shows inline errors for every required field', ['hd-engagement-err', 'hd-role-err', 'hd-skills-err', 'hd-headcount-err', 'hd-experience-err', 'hd-duration-err', 'hd-name-err', 'hd-email-err', 'hd-company-err'].every((id) => errIds.includes(id)) && roleDesc === 'hd-role-err', errIds);
-  const fields = ['engagement', 'role', 'skills', 'headcount', 'experience', 'duration', 'startDate', 'budget', 'name', 'email', 'company', 'phone'];
+  test('Hire form: empty submit shows inline errors for every required field', ['hd-engagement-err', 'hd-role-err', 'hd-skills-err', 'hd-headcount-err', 'hd-experience-err', 'hd-duration-err', 'hd-name-err', 'hd-email-err', 'hd-company-err', 'hd-country-err'].every((id) => errIds.includes(id)) && roleDesc === 'hd-role-err', errIds);
+  const fields = ['engagement', 'role', 'skills', 'headcount', 'experience', 'duration', 'startDate', 'budget', 'name', 'email', 'company', 'country', 'phone'];
   const present = await page.evaluate((names) => names.filter((n) => document.querySelector(`form[aria-label="Hire a developer enquiry"] [name="${n}"]`)), fields);
   test('Hire form: role, skills, number, experience, duration, start date, budget and contact fields present', present.length === fields.length, fields.filter((f) => !present.includes(f)));
 
@@ -1467,6 +1491,7 @@ if (ONLY_CONSENT) {
   await page.fill('#hd-name', 'QA Person');
   await page.fill('#hd-email', 'qa@example.com');
   await page.fill('#hd-company', 'QA Company');
+  await page.fill('#hd-country', 'United States');
   await page.fill('#hd-phone', '+44 20 0000 0000');
   await page.waitForTimeout(2600);
   await form.locator('button[type=submit]').click();
@@ -1476,7 +1501,7 @@ if (ONLY_CONSENT) {
   const mailto = decodeURIComponent((await page.getAttribute('[role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '');
   test(
     'Hire form: email fallback is pre-filled with every answer',
-    /subject=Hire a developer: Full stack developer/.test(mailto) && ['Name: QA Person', 'Email: qa@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0000', 'Engagement option: Individual developers', 'Role: Full stack developer', 'Skills: React, Node.js, TypeScript', 'Number of developers: 2–3', 'Experience: Senior', 'Duration: 6–12 months', 'Expected start date: 2027-02-01', 'Budget: To be discussed'].every((t) => mailto.includes(t)),
+    /subject=Hire a developer: Full stack developer/.test(mailto) && ['Name: QA Person', 'Email: qa@example.com', 'Company: QA Company', 'Phone: +44 20 0000 0000', 'Country: United States', 'Engagement option: Individual developers', 'Role: Full stack developer', 'Skills: React, Node.js, TypeScript', 'Number of developers: 2–3', 'Experience: Senior', 'Duration: 6–12 months', 'Expected start date: 2027-02-01', 'Budget: To be discussed'].every((t) => mailto.includes(t)),
     mailto.slice(0, 200),
   );
   const keptAfterFailure = await page.evaluate(() => ({ role: document.querySelector('#hd-role')?.value, other: document.querySelector('#hd-otherSkills')?.value, phone: document.querySelector('#hd-phone')?.value }));
@@ -1489,7 +1514,7 @@ if (ONLY_CONSENT) {
     'Hire form: success, stored through the existing enquiry table with structured details',
     (await page.locator('text=We have your hiring request').count()) > 0 &&
       captured?.service === 'hire-developers' && captured?.status === 'new' && captured?.phone === '+44 20 0000 0000' && captured?.company === 'QA Company' &&
-      /Engagement option: Individual developers/.test(msg) && /Role: Full stack developer/.test(msg) && /Skills: React, Node\.js, TypeScript/.test(msg) &&
+      /Country: United States/.test(msg) && /Engagement option: Individual developers/.test(msg) && /Role: Full stack developer/.test(msg) && /Skills: React, Node\.js, TypeScript/.test(msg) &&
       /Number of developers: 2–3/.test(msg) && /Experience: Senior/.test(msg) && /Duration: 6–12 months/.test(msg) && /Expected start date: 2027-02-01/.test(msg) && /Budget: To be discussed/.test(msg),
     { service: captured?.service, message: msg.slice(0, 300) },
   );
@@ -1506,19 +1531,20 @@ if (ONLY_CONSENT) {
   await page.fill('#hd-name', 'Bot');
   await page.fill('#hd-email', 'bot@example.com');
   await page.fill('#hd-company', 'Bot Co');
+  await page.fill('#hd-country', 'Nowhere');
   await page.locator('form[aria-label="Hire a developer enquiry"] button[type=submit]').click();
   await page.waitForTimeout(800);
   test('Hire form: submission within 2.5s of load is dropped (bot signal)', captured === null);
 
-  // Links from Services, the homepage and the engineering support page.
+  // Links from Services, the homepage and the Staff Augmentation page.
   await page.goto(BASE + '/services', { waitUntil: 'networkidle' });
-  const servicesLink = await page.locator('#support a[href="/hire-developers"]').count();
+  const servicesLink = await page.locator('#staff-augmentation a[href="/hire-developers"]').count();
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const homeLinks = await page.locator('main a[href="/hire-developers"]').count();
-  await page.goto(BASE + '/staff-augmentation', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/services/staff-augmentation', { waitUntil: 'networkidle' });
   const staffLink = await page.locator('main a[href="/hire-developers"]').count();
   const footerLink = await page.locator('footer a[href="/hire-developers"]').count();
-  test('Hire: linked from Services (Support and extend), homepage, engineering support page and footer', servicesLink >= 1 && homeLinks >= 2 && staffLink >= 1 && footerLink === 1, { servicesLink, homeLinks, staffLink, footerLink });
+  test('Hire: linked from Services (Staff Augmentation), homepage, Staff Augmentation page and footer', servicesLink >= 1 && homeLinks >= 2 && staffLink >= 1 && footerLink === 1, { servicesLink, homeLinks, staffLink, footerLink });
   await ctx.close();
 }
 {
@@ -1615,15 +1641,20 @@ if (ONLY_CONSENT) {
   }
   test('Routing (V3.2.4): trailing-slash and upper-case variants render the same page as before', variants.every((v) => v.ok), variants);
 
-  // Redirects: the old service URL replaces itself; signed-out admin goes to sign-in.
+  // Redirects: moved URLs replace themselves (keeping the fragment); signed-out admin goes to sign-in.
   await page.goto(BASE + '/contact'); await settle();
-  await page.goto(BASE + '/services/staff-augmentation'); await settle();
+  await page.goto(BASE + '/staff-augmentation#hire'); await settle();
   const redirected = (await look()).url;
   await page.goBack(); await settle();
   const afterBack = (await look()).url;
+  const moved = [];
+  for (const [from, to] of [['/services/ai-and-machine-learning', '/services/ai-engineering'], ['/services/data-engineering-and-annotation', '/services/data-services'], ['/insights', '/blog']]) {
+    await page.goto(BASE + from); await settle();
+    moved.push({ from, to, got: (await look()).url });
+  }
   await page.goto(BASE + '/admin'); await settle();
   const admin = (await look()).url;
-  test('Routing (V3.2.4): redirects keep working (old service URL replaced, signed-out /admin goes to sign-in)', redirected === '/staff-augmentation' && afterBack === '/contact' && admin === '/admin/login', { redirected, afterBack, admin });
+  test('Routing (four pillars): moved URLs redirect (keeping the fragment) and signed-out /admin goes to sign-in', redirected === '/services/staff-augmentation#hire' && afterBack === '/contact' && moved.every((m) => m.got === m.to) && admin === '/admin/login', { redirected, afterBack, moved, admin });
 
   // Unknown, malformed and encoded paths show the not-found page without a script error.
   const bad = [];
