@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { COMPANY_NAME, SITE_URL } from '../lib/site';
+import { COMPANY_NAME, SITE_URL, isPreLaunchHost } from '../lib/site';
 
 export interface Crumb {
   label: string;
@@ -15,7 +15,11 @@ interface SeoProps {
   noindex?: boolean;
   breadcrumbs?: Crumb[];
   jsonLd?: Record<string, unknown>[];
+  /** Article pages: Open Graph article times and section. */
+  article?: { publishedTime: string; modifiedTime?: string; section?: string };
 }
+
+const DEFAULT_IMAGE = '/og-image.jpg';
 
 /**
  * Per-page metadata: title, description, canonical, Open Graph, Twitter and
@@ -25,15 +29,19 @@ export default function Seo({
   title,
   description,
   path,
-  image = '/og-image.jpg',
+  image = DEFAULT_IMAGE,
   type = 'website',
   noindex = false,
   breadcrumbs,
   jsonLd = [],
+  article,
 }: SeoProps) {
   const url = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
   const imageUrl = image.startsWith('http') ? image : `${SITE_URL}${image}`;
   const fullTitle = title.includes('PriFab') ? title : `${title} | PriFab IT Solutions`;
+  // Browser only: the build-time homepage render has no window (production host assumed).
+  const hideHost = typeof window !== 'undefined' && isPreLaunchHost(window.location.hostname);
+  const robots = noindex || hideHost ? 'noindex, nofollow' : 'index, follow';
 
   const schemas = [...jsonLd];
   if (breadcrumbs && breadcrumbs.length > 0) {
@@ -53,7 +61,7 @@ export default function Seo({
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+      <meta name="robots" content={robots} />
       <link rel="canonical" href={url} />
 
       <meta property="og:type" content={type} />
@@ -62,8 +70,12 @@ export default function Seo({
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={imageUrl} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      {/* Size is known only for the default image; article images vary. */}
+      {image === DEFAULT_IMAGE && <meta property="og:image:width" content="1200" />}
+      {image === DEFAULT_IMAGE && <meta property="og:image:height" content="630" />}
+      {article && <meta property="article:published_time" content={article.publishedTime} />}
+      {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
+      {article?.section && <meta property="article:section" content={article.section} />}
       <meta property="og:locale" content="en_GB" />
 
       <meta name="twitter:card" content="summary_large_image" />

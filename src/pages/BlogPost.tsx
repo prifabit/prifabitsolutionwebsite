@@ -5,10 +5,14 @@ import Seo from '../components/Seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
 import { COMPANY_AUTHOR, fetchPublishedPost, type PublicPost } from '../lib/blog';
-import { sanitizeHtml } from '../lib/sanitize';
+import ArticleView from '../components/blog/ArticleView';
 import { BRAND } from '../config/brand';
+import { SITE_URL } from '../lib/site';
 
 type LoadState = 'loading' | 'ready' | 'missing' | 'unavailable';
+
+/** Shortens at a word boundary for meta descriptions. */
+const truncate = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`);
 
 const stripHtml = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -73,15 +77,13 @@ export default function BlogPost() {
     );
   }
 
-  const description = (post.excerpt || stripHtml(post.content)).slice(0, 158);
-  const path = `/blog/${slug}`;
+  const description = truncate((post.excerpt || stripHtml(post.content)).replace(/\s+/g, ' ').trim(), 158);
+  const path = `/blog/${post.slug}`;
   const crumbs = [
     { label: 'Home', href: '/' },
     { label: 'Insights', href: '/blog' },
     { label: post.title, href: path },
   ];
-  const date = new Date(post.date);
-  const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <>
@@ -92,46 +94,34 @@ export default function BlogPost() {
         type="article"
         image={post.image}
         breadcrumbs={crumbs}
+        article={{ publishedTime: post.date, modifiedTime: post.updated, section: post.category }}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
             headline: post.title,
+            description,
             datePublished: post.date,
-            author: post.bylineIsPerson ? { '@type': 'Person', name: post.byline } : { '@type': 'Organization', name: COMPANY_AUTHOR },
+            ...(post.updated ? { dateModified: post.updated } : {}),
+            author: post.bylineIsPerson ? { '@type': 'Person', name: post.byline } : { '@type': 'Organization', name: COMPANY_AUTHOR, url: SITE_URL },
             publisher: { '@type': 'Organization', name: 'PriFab IT Solutions', logo: { '@type': 'ImageObject', url: BRAND.schemaLogo } },
-            image: post.image,
-            mainEntityOfPage: `https://prifabit.com${path}`,
+            ...(post.image ? { image: post.image.startsWith('http') ? post.image : `${SITE_URL}${post.image}` } : {}),
+            articleSection: post.category,
+            url: `${SITE_URL}${path}`,
+            mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${path}` },
           },
         ]}
       />
-      <article>
-        <header className="border-b border-line bg-paper">
-          <div className="shell max-w-4xl pb-12 pt-10 sm:pt-14">
-            <Breadcrumbs items={crumbs} />
-            <p className="eyebrow">{post.category}</p>
-            <h1 className="mt-4 font-display text-display-lg text-balance">{post.title}</h1>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-600">
-              <span>{post.byline}</span>
-              {dateLabel && <time dateTime={post.date}>{dateLabel}</time>}
-              <span>{post.readTime}</span>
-              <button type="button" onClick={share} className="inline-flex items-center gap-1.5 text-ink-800 hover:text-brand-700">
-                {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
-                {copied ? 'Link copied' : 'Share'}
-              </button>
-            </div>
-          </div>
-        </header>
-        {post.image && (
-          <div className="shell max-w-5xl pt-10">
-            <img src={post.image} alt="" className="aspect-[2/1] w-full rounded object-cover" />
-          </div>
-        )}
-        <div className="shell max-w-3xl py-14">
-          {/* Content comes from the admin-managed blog (Supabase), sanitised before rendering. */}
-          <div className="article-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }} />
-        </div>
-      </article>
+      <ArticleView
+        post={post}
+        breadcrumbs={<Breadcrumbs items={crumbs} />}
+        actions={
+          <button type="button" onClick={share} className="inline-flex items-center gap-1.5 text-ink-800 hover:text-brand-700">
+            {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
+            {copied ? 'Link copied' : 'Share'}
+          </button>
+        }
+      />
 
       <CtaBand location="blog-post" />
     </>

@@ -38,3 +38,27 @@ export function sanitizeHtml(html: string): string {
 export function isEditorialImage(url: string | undefined | null): url is string {
   return Boolean(url) && !/images\.pexels\.com|images\.unsplash\.com/i.test(url as string);
 }
+
+/**
+ * Stricter clean-up for content pasted into the article editor (from Word,
+ * Google Docs or web pages): keeps structure (headings, lists, links, quotes,
+ * images) and drops styles, classes, fonts and layout tags. Public pages
+ * still run sanitizeHtml() on whatever is stored.
+ */
+export function cleanPastedHtml(html: string): string {
+  if (!purifierReady) return '';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  // Google Docs wraps pasted content in <b style="font-weight:normal">.
+  doc.querySelectorAll('b[style*="font-weight:normal"], b[style*="font-weight: normal"]').forEach((b) => b.replaceWith(...Array.from(b.childNodes)));
+  // Top-level headings become section headings (the page already has the title as h1).
+  doc.querySelectorAll('h1').forEach((h) => {
+    const h2 = doc.createElement('h2');
+    h2.append(...Array.from(h.childNodes));
+    h.replaceWith(h2);
+  });
+  return DOMPurify.sanitize(doc.body.innerHTML, {
+    ALLOWED_TAGS: ['p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'a', 'blockquote', 'img', 'figure', 'figcaption'],
+    ALLOWED_ATTR: ['href', 'src', 'alt', 'title'],
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+  });
+}

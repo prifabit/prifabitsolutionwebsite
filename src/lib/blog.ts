@@ -38,12 +38,14 @@ export interface PublicPost {
   byline: string;
   bylineIsPerson: boolean;
   date: string;
+  /** Last edit time, when the database has one. */
+  updated?: string;
   readTime: string;
   image?: string;
   featured: boolean;
 }
 
-interface Row {
+export interface BlogRow {
   id: string;
   slug: string;
   title: string;
@@ -55,10 +57,11 @@ interface Row {
   featured?: boolean | null;
   published?: boolean | null;
   created_at: string;
+  updated_at?: string | null;
   read_time?: string | null;
 }
 
-export function isPublishable(row: Pick<Row, 'slug' | 'author' | 'published'>): boolean {
+export function isPublishable(row: Pick<BlogRow, 'slug' | 'author' | 'published'>): boolean {
   if (row.published === false) return false;
   if (SEEDED_EXAMPLE_SLUGS.has(row.slug)) return false;
   if (row.author && SEEDED_EXAMPLE_AUTHORS.has(row.author.trim())) return false;
@@ -77,7 +80,8 @@ function readTime(content = '', fallback?: string | null) {
   return `${Math.max(1, Math.round(words / 220))} min read`;
 }
 
-function toPost(row: Row): PublicPost {
+/** Maps a database row to what the article page renders. Also used by the admin preview. */
+export function toPost(row: BlogRow): PublicPost {
   return {
     id: String(row.id),
     slug: row.slug,
@@ -87,11 +91,14 @@ function toPost(row: Row): PublicPost {
     category: row.category,
     ...bylineFor(row.author),
     date: row.created_at,
+    updated: row.updated_at ?? undefined,
     readTime: readTime(row.content, row.read_time),
     image: isEditorialImage(row.image) ? row.image : undefined,
     featured: Boolean(row.featured),
   };
 }
+
+const PUBLIC_COLUMNS = 'id, slug, title, excerpt, content, category, author, image, featured, published, created_at, updated_at';
 
 export type LoadResult<T> = { ok: true; data: T } | { ok: false };
 
@@ -100,11 +107,11 @@ export async function fetchPublishedPosts(): Promise<LoadResult<PublicPost[]>> {
     const { supabase } = await import('./supabase');
     const { data, error } = await supabase
       .from('blog_posts')
-      .select('id, slug, title, excerpt, content, category, author, image, featured, published, created_at')
+      .select(PUBLIC_COLUMNS)
       .eq('published', true)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return { ok: true, data: (data as Row[]).filter(isPublishable).map(toPost) };
+    return { ok: true, data: (data as BlogRow[]).filter(isPublishable).map(toPost) };
   } catch (err) {
     console.warn('Blog unavailable:', err instanceof Error ? err.message : err);
     return { ok: false };
@@ -116,13 +123,13 @@ export async function fetchPublishedPost(slug: string): Promise<LoadResult<Publi
     const { supabase } = await import('./supabase');
     const { data, error } = await supabase
       .from('blog_posts')
-      .select('id, slug, title, excerpt, content, category, author, image, featured, published, created_at')
+      .select(PUBLIC_COLUMNS)
       .eq('slug', slug)
       .eq('published', true)
       .maybeSingle();
     if (error) throw error;
-    if (!data || !isPublishable(data as Row)) return { ok: true, data: null };
-    return { ok: true, data: toPost(data as Row) };
+    if (!data || !isPublishable(data as BlogRow)) return { ok: true, data: null };
+    return { ok: true, data: toPost(data as BlogRow) };
   } catch (err) {
     console.warn('Blog unavailable:', err instanceof Error ? err.message : err);
     return { ok: false };

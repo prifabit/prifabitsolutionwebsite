@@ -6,6 +6,10 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # Pre-launch hosts (beta.*): flag every response so the X-Robots-Tag header
+  # below keeps them out of search results. prifabit.com is not matched.
+  RewriteCond %{HTTP_HOST} ^beta\. [NC]
+  RewriteRule ^ - [E=PRIFAB_NOINDEX:1]
   RewriteRule ^(index|app)\.html$ - [L]
   # Pages moved in the four-pillar repositioning (December 2026).
   RewriteRule ^staff-augmentation/?$ /services/staff-augmentation [R=301,L]
@@ -21,6 +25,12 @@
 # Security Headers
 # ----------------------------------------------------------------------
 <IfModule mod_headers.c>
+  # Beta / pre-launch only (flag set above). After an internal rewrite Apache
+  # renames the variable REDIRECT_PRIFAB_NOINDEX, so both are checked.
+  # Verify after deploying: curl -sI https://beta.prifabit.com/blog | grep -i x-robots-tag
+  # (expect "noindex, nofollow" on beta and no such header on prifabit.com).
+  Header always set X-Robots-Tag "noindex, nofollow" env=PRIFAB_NOINDEX
+  Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_PRIFAB_NOINDEX
   Header set X-Frame-Options "SAMEORIGIN"
   Header set X-Content-Type-Options "nosniff"
   Header set X-XSS-Protection "1; mode=block"

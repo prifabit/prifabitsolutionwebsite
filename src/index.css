@@ -177,6 +177,11 @@
     @apply mt-1.5 text-sm text-ink-500;
   }
 
+  /* Admin list actions (text buttons with an icon) */
+  .admin-action {
+    @apply inline-flex min-h-[40px] items-center gap-1.5 rounded border border-line bg-white px-3 py-2 text-ink-800 transition-colors hover:border-ink-300 hover:bg-paper disabled:opacity-60;
+  }
+
   /* Chips used for technology stacks */
   .chip {
     @apply inline-flex items-center rounded border border-line bg-white px-2.5 py-1 text-[0.8125rem] text-ink-700;
@@ -215,6 +220,22 @@
   }
   .article-body img {
     @apply rounded;
+  }
+  .article-body em {
+    @apply italic;
+  }
+  .article-body figure {
+    @apply my-8;
+  }
+  .article-body figcaption {
+    @apply mt-2 text-sm text-ink-500;
+  }
+  /* Visual article editor: same typography as the public article. */
+  .article-editor:focus {
+    @apply outline-none;
+  }
+  .article-editor :first-child {
+    @apply mt-0;
   }
 }
 

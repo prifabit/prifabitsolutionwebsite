@@ -5,6 +5,16 @@
 export const SITE_URL = 'https://prifabit.com';
 export const COMPANY_NAME = 'PriFab IT Solutions';
 
+/**
+ * Pre-launch hosts (beta.prifabit.com and any other beta.* host) must not be
+ * indexed. Pages there get a noindex robots tag in the browser; the matching
+ * X-Robots-Tag response header is set in public/.htaccess. The production
+ * domain is never matched.
+ */
+export function isPreLaunchHost(hostname: string): boolean {
+  return /^beta\./i.test(hostname);
+}
+
 export const CONTACT = {
   email: 'info@prifabit.com', // CONFIRM: existing site also shows contact@prifabit.com
   careersEmail: 'hr@prifabit.com',
