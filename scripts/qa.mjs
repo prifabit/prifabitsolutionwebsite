@@ -1710,6 +1710,12 @@ if (ONLY_CONSENT) {
   await page.waitForTimeout(300);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   test('Hire (mobile): menu link opens the page with no horizontal overflow', page.url().endsWith('/hire-developers') && overflow <= 0 && (await page.locator('h1').count()) === 1, { overflow });
+  // The footer clips overflow, so the page-level check cannot see cards running past the edge.
+  for (const w of [360, 390]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    const rights = await page.evaluate(() => [...document.querySelectorAll('footer ul')[0].children].map((li) => Math.round(li.getBoundingClientRect().right)));
+    test(`Footer (mobile ${w}px): service cards fit inside the screen`, rights.length === 4 && rights.every((r) => r <= w), rights);
+  }
   await ctx.close();
 }
 // 9. V3.2.4: routing under React Router 7 (runs in every mode except QA_ONLY=consent)
