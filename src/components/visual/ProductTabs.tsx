@@ -146,7 +146,7 @@ function ProductStage({ product: p, eager }: { product: Product; eager: boolean 
               <div className={`overflow-hidden border border-white/10 bg-ink-900 ${s.device === 'mobile' ? 'mx-auto max-w-[9.5rem] rounded-[14px]' : 'rounded'}`}>
                 <ProductScreenshot screen={s} sizes={s.device === 'mobile' ? '152px' : '(min-width: 1024px) 18vw, 30vw'} className={`rounded-none border-0 ${s.device === 'mobile' ? 'aspect-[9/16] object-cover object-top' : ''}`} />
               </div>
-              <p className="mt-2 text-xs leading-snug text-ink-400">{s.caption}</p>
+              <p className="mt-2 text-xs leading-snug text-ink-300">{s.caption}</p>
             </li>
           ))}
         </ul>
