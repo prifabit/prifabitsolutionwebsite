@@ -83,12 +83,6 @@ const roles = [...new Set(CASE_STUDIES.map((c) => c.role.split(' / ')[0]))];
 
 const analytics = getCaseStudy('enterprise-analytics-performance');
 const screenProducts = PRODUCTS.filter((p) => p.showcase?.hero);
-const EVIDENCE_TYPES = [
-  { label: 'Individual PriFab engineer in a client team', count: CASE_STUDIES.filter((c) => c.attribution === 'withheld').length },
-  { label: 'Through a technology partner', count: CASE_STUDIES.filter((c) => c.attribution === 'partner').length },
-  { label: 'Delivered directly by PriFab', count: CASE_STUDIES.filter((c) => c.attribution === 'direct').length },
-].filter((e) => e.count > 0);
-
 const FACTS = [
   { value: String(CASE_STUDIES.length), label: 'Documented case studies', sub: 'Each states the engineer’s role' },
   { value: String(sectors), label: 'Sectors in our case studies', sub: 'From automotive to healthcare' },
@@ -511,7 +505,7 @@ export default function Home() {
             size="lg"
             eyebrow="Evidence"
             title={<span id="proof-h">Engineering Experience You Can Build On</span>}
-            intro="What we can show you, and how each piece of work reached us."
+            intro="Explore documented engineering contributions across industries, from individual specialists working within client teams to projects delivered through technology partners. Each case study explains the work, PriFab’s contribution and the engagement context."
           />
           <div className="mt-12 grid gap-5 lg:grid-cols-12">
             {analytics?.metric && (
@@ -546,18 +540,7 @@ export default function Home() {
               </ul>
               <p className="mt-4 text-sm leading-relaxed text-ink-600">From {CASE_STUDIES.length} published case studies across {sectors} sectors.</p>
             </div>
-            <div className="rounded-card border border-line bg-paper p-7 lg:col-span-4" data-reveal="" data-reveal-delay="120">
-              <h3 className="text-lg font-semibold text-ink-900">How each project reached us</h3>
-              <dl className="mt-4 space-y-3">
-                {EVIDENCE_TYPES.map((e) => (
-                  <div key={e.label} className="flex items-baseline justify-between gap-4 border-b border-line pb-3 last:border-0 last:pb-0">
-                    <dt className="text-sm leading-snug text-ink-700">{e.label}</dt>
-                    <dd className="text-2xl font-semibold tabular-nums text-ink-900">{e.count}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <Link to="/products" className="card-lift group flex flex-col rounded-card border border-line bg-white p-7 lg:col-span-3" data-reveal="" data-reveal-delay="160">
+            <Link to="/products" className="card-lift group flex flex-col rounded-card border border-line bg-white p-7 lg:col-span-7" data-reveal="" data-reveal-delay="120">
               <h3 className="text-lg font-semibold text-ink-900">Real product screens</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-600">{screenProducts.map((p) => p.name).join(' and ')}: screenshots from PriFab’s own software, with demo data.</p>
               <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-700">
@@ -576,7 +559,7 @@ export default function Home() {
               size="lg"
               eyebrow="Case studies"
               title={<span id="work-h">Selected Work by PriFab Engineers</span>}
-              intro="Each study states the PriFab engineer’s role and how the work reached us. Client identities are withheld."
+              intro="Each study states the PriFab engineer’s role and the engagement context. Client identities are withheld."
             />
             <ButtonLink to="/case-studies" variant="arrow" track="home-work" className="flex-none">
               {`All ${CASE_STUDIES.length} case studies`}
