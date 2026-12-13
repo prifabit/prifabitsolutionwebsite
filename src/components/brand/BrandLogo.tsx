@@ -10,7 +10,9 @@ type Size = 'header' | 'footer' | 'auth';
  * cannot crowd the navigation.
  */
 const SLOT: Record<Size, { box: string; img: string; maxW: string }> = {
-  header: { box: 'h-10', img: 'h-9 sm:h-10', maxW: 'max-w-[200px] sm:max-w-[220px]' },
+  // Header: 44 px tall on phones, 48 px from 640 px, so the "IT solutions" line
+  // stays readable. The header itself is 72 px, so nothing else moves.
+  header: { box: 'h-11 sm:h-12', img: 'h-11 sm:h-12', maxW: 'max-w-[200px] sm:max-w-[220px]' },
   footer: { box: 'h-11', img: 'h-11', maxW: 'max-w-[220px]' },
   auth: { box: 'h-12', img: 'h-10', maxW: 'max-w-[240px]' },
 };
