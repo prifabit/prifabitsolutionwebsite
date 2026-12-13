@@ -1021,10 +1021,10 @@ if (ONLY_CONSENT) {
     const el = all[0];
     if (!el) return { count: 0 };
     const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return { count: all.length, text: el.textContent, visible: r.width > 100 && r.height > 10 && cs.visibility !== 'hidden' && cs.clip === 'auto', top: r.top };
+    return { count: all.length, text: el.textContent, inHero: !!el.closest('[data-hero-carousel]'), srOnly: el.classList.contains('sr-only') && r.width <= 1 };
   });
-  test('Home: one visible H1 naming PriFab and what it is, at the top of the hero', h1.count === 1 && h1.visible && /PriFab IT Solutions/.test(h1.text || '') && /AI engineering, staff augmentation, software engineering and data services/.test(h1.text || '') && h1.top < 200, h1);
+  // The visible eyebrow repeated the logo directly above it, so the H1 is visually hidden; each slide's headline is the visible message.
+  test('Home: one H1 in the hero naming PriFab and its services, visually hidden', h1.count === 1 && h1.inHero && h1.srOnly && /PriFab IT Solutions/.test(h1.text || '') && /AI engineering, staff augmentation, software engineering and data services/.test(h1.text || ''), h1);
   const homeSections = await page.$$eval('main section[aria-labelledby]', (ss) => ss.map((x) => x.getAttribute('aria-labelledby')));
   test(
     'Home: four-pillar section order (hero, at a glance, pillars, AI, staff, software, data, industries, work, products, why, technology, engagement, FAQ, contact)',
