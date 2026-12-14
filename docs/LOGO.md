@@ -68,6 +68,22 @@ Very wide logos are capped at 200–240 px wide, so a logo can never push the
 navigation over. The header stays 72 px tall whatever the logo is, so swapping
 it does not move anything else on the page.
 
+### Header spacing around the logo (December 2026)
+
+The logo size above is correct and should not be changed to "fit" the header.
+From 1280 px the header row (logo, seven nav items, two buttons) shares a
+1200 px content width, so its spacing is set to fit that width:
+
+- Nav items are 24 px apart from 1280 px (`xl:gap-6`) and 20 px below that.
+- The header buttons use 16 px side padding from 1024 px (`!px-4` on
+  "Hire developers", `lg:!px-4` on "Discuss your project").
+- Result: the logo artwork ends about 39.5 px before the first nav item (more
+  than the 24 px between items), and the right button sits on the same 40 px
+  margin as the logo on the left.
+
+If a nav item or a header button is added, re-check that the row still fits at
+1280 px rather than shrinking the logo (logo responsive audit, December 2026).
+
 ## Files to ask for
 
 1. **SVG (preferred).** A clean vector file with a transparent background and

@@ -133,7 +133,7 @@ const Header = () => {
         </Link>
 
         <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-5 xl:gap-7">
+          <ul className="flex items-center gap-5 xl:gap-6">
             {PRIMARY_NAV.map((item) => {
               const active = isActive(item, location.pathname);
               if (!item.groups) {
@@ -209,10 +209,10 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to={HIRE_CTA.href} className="btn-secondary hidden !py-2.5 xl:inline-flex" onClick={() => trackCta(HIRE_CTA.label, 'header')}>
+          <Link to={HIRE_CTA.href} className="btn-secondary hidden !px-4 !py-2.5 xl:inline-flex" onClick={() => trackCta(HIRE_CTA.label, 'header')}>
             {HIRE_CTA.label}
           </Link>
-          <Link to={PRIMARY_CTA.href} className="btn-primary hidden !py-2.5 sm:inline-flex" onClick={() => trackCta(PRIMARY_CTA.label, 'header')}>
+          <Link to={PRIMARY_CTA.href} className="btn-primary hidden !py-2.5 sm:inline-flex lg:!px-4" onClick={() => trackCta(PRIMARY_CTA.label, 'header')}>
             {PRIMARY_CTA.label}
           </Link>
           <button
