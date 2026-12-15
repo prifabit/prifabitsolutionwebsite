@@ -19,8 +19,8 @@ export const INDUSTRY_TILES: IndustryTile[] = [
   { id: 'automotive', name: 'Automotive', line: 'Enterprise analytics and front-end performance', photo: PHOTOS.indAutomotive, filter: 'automotive' },
   { id: 'real-estate', name: 'Real estate and PropTech', line: 'Owner, tenant and rental management apps', photo: PHOTOS.indRealEstate, filter: 'real-estate' },
   { id: 'ecommerce', name: 'E-commerce and retail', line: 'Shopping apps, AI storefronts and assistants', photo: PHOTOS.indEcommerce, filter: 'ecommerce' },
-  { id: 'financial-services', name: 'Financial services and insurance', line: 'Trade dashboards and insurance backends', photo: PHOTOS.indFinance, filter: 'financial-services' },
-  { id: 'healthcare', name: 'Healthcare', line: 'Appointments and patient records', photo: PHOTOS.indHealthcare, filter: 'healthcare' },
+  { id: 'financial-services', name: 'Financial services and insurance', line: 'Trading platforms, AI research tools and insurance backends', photo: PHOTOS.indFinance, filter: 'financial-services' },
+  { id: 'healthcare', name: 'Healthcare', line: 'Appointments, patient records and AI assistants', photo: PHOTOS.indHealthcare, filter: 'healthcare' },
   { id: 'media', name: 'Media and entertainment', line: 'Android video streaming', photo: PHOTOS.indMedia, filter: 'media' },
   { id: 'food-hospitality', name: 'Food, hospitality and delivery', line: 'Ordering, live tracking and memberships', photo: PHOTOS.indFood, filter: 'food-hospitality' },
   { id: 'distribution', name: 'Distribution and field sales', line: 'Van sales and merchandising', photo: PHOTOS.indDistribution, evidence: 'PriFab products' },
@@ -40,5 +40,8 @@ export function industryPhoto(industry: string): Photo {
   if (i.includes('health')) return PHOTOS.indHealthcare;
   if (i.includes('media')) return PHOTOS.indMedia;
   if (i.includes('food')) return PHOTOS.indFood;
+  // No dedicated photos yet for these two sectors: use the neutral software and AI card photos.
+  if (i.includes('transport')) return PHOTOS.cardSoftware;
+  if (i.includes('enterprise software')) return PHOTOS.cardAi;
   return PHOTOS.indEcommerce;
 }

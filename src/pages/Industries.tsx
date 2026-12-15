@@ -33,8 +33,8 @@ const INDUSTRIES: Industry[] = [
     id: 'financial-services',
     filter: 'financial-services',
     name: 'Financial services and insurance',
-    body: 'Internal trade dashboards for a pension fund and serverless backend services for a vehicle insurance platform covering policies, claims and payouts.',
-    themes: ['Trade data dashboards', 'Policy and claims workflows', 'Serverless APIs', 'Data simplification for business users'],
+    body: 'Order management and live portfolio tracking for a trading platform, AI assistants for stock analysis and options research, internal trade dashboards for a pension fund, and serverless backend services for a vehicle insurance platform.',
+    themes: ['Trading and portfolio platforms', 'AI-assisted market research', 'Policy and claims workflows', 'Serverless APIs'],
   },
   {
     id: 'automotive',
@@ -47,8 +47,8 @@ const INDUSTRIES: Industry[] = [
     id: 'healthcare',
     filter: 'healthcare',
     name: 'Healthcare',
-    body: 'Appointment and patient record management with a mobile app and staff dashboard kept in sync in real time.',
-    themes: ['Appointment booking', 'Patient records', 'Real-time sync', 'Secure APIs'],
+    body: 'Appointment and patient record management with a mobile app and staff dashboard kept in sync, and an AI patient assistant whose answers cite verified medical documents.',
+    themes: ['Appointment booking', 'Patient records', 'Document-grounded AI assistants', 'Access control for sensitive data'],
   },
   {
     id: 'media',
@@ -63,6 +63,13 @@ const INDUSTRIES: Industry[] = [
     name: 'Food, hospitality and delivery',
     body: 'Food ordering with multiple delivery modes, live GPS order tracking and a membership-based dining rewards app.',
     themes: ['Ordering and payments', 'Live tracking', 'Memberships and offers', 'Push notifications'],
+  },
+  {
+    id: 'transport',
+    filter: 'transport',
+    name: 'Transport and mobility',
+    body: 'A passenger app for real-time bus tracking, with route maps, stops, estimated arrival times and push alerts.',
+    themes: ['Real-time vehicle tracking', 'Routes and schedules', 'Arrival estimates', 'Passenger notifications'],
   },
   {
     id: 'distribution',
@@ -83,7 +90,7 @@ export default function Industries() {
     <>
       <Seo
         title="Industries: Real Estate, Retail, Financial Services and More"
-        description="Software and engineering experience across distribution, retail, financial services, real estate, automotive, healthcare, education and media."
+        description="Software and engineering experience across distribution, retail, financial services, real estate, automotive, healthcare, education, media and transport."
         path="/industries"
         breadcrumbs={[
           { label: 'Home', href: '/' },

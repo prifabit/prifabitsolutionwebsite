@@ -24,7 +24,7 @@ const crumbs = [
 ];
 
 export default function AiEngineering() {
-  const proof = getCaseStudiesBySlugs(['ai-shopping-platform', 'ai-ecommerce-platform']);
+  const proof = getCaseStudiesBySlugs(['multi-model-ai-chatbot-platform', 'ai-healthcare-assistant', 'ai-stock-analysis-assistant', 'ai-shopping-platform']);
   return (
     <>
       <Seo
