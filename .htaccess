@@ -1,0 +1,59 @@
+# ----------------------------------------------------------------------
+# Rewrite rules for Single Page Application (React Router / Vite)
+# "/" is served by index.html, the prerendered homepage. Every other route
+# that is not a real file is served the empty SPA shell, app.html (V3.2).
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  # Pre-launch hosts (beta.*): flag every response so the X-Robots-Tag header
+  # below keeps them out of search results. prifabit.com is not matched.
+  RewriteCond %{HTTP_HOST} ^beta\. [NC]
+  RewriteRule ^ - [E=PRIFAB_NOINDEX:1]
+  RewriteRule ^(index|app)\.html$ - [L]
+  # Pages moved in the four-pillar repositioning (December 2026).
+  RewriteRule ^staff-augmentation/?$ /services/staff-augmentation [R=301,L]
+  RewriteRule ^services/ai-and-machine-learning/?$ /services/ai-engineering [R=301,L]
+  RewriteRule ^services/data-engineering-and-annotation/?$ /services/data-services [R=301,L]
+  RewriteRule ^insights/?$ /blog [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /app.html [L]
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security Headers
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Beta / pre-launch only (flag set above). After an internal rewrite Apache
+  # renames the variable REDIRECT_PRIFAB_NOINDEX, so both are checked.
+  # Verify after deploying: curl -sI https://beta.prifabit.com/blog | grep -i x-robots-tag
+  # (expect "noindex, nofollow" on beta and no such header on prifabit.com).
+  Header always set X-Robots-Tag "noindex, nofollow" env=PRIFAB_NOINDEX
+  Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_PRIFAB_NOINDEX
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # Report-only first: switch to Content-Security-Policy after checking the
+  # browser console on staging shows no violations.
+  Header set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Performance: Cache-Control Headers for Vite builds (immutable assets)
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Cache Vite JS and CSS files (which contain hashes in filenames) for 1 year
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Revalidate the two HTML entry points so updates are immediate: index.html
+  # (prerendered homepage) and app.html (SPA shell for every other route,
+  # added in V3.2.4; it previously had no Cache-Control header).
+  <FilesMatch "^(index|app)\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
