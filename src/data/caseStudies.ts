@@ -3,7 +3,10 @@
  *
  * Source: the two PriFab case study documents supplied for the redesign
  * ("_Case_Studies_Portfolio.docx" = portfolio A, "Case_Studies_Full_Stack_Project.docx"
- * = portfolio B). No facts, figures or outcomes have been added.
+ * = portfolio B), plus two documents supplied in December 2026: an updated
+ * portfolio A (adds CS-19 and CS-20; its other eight studies duplicate CS-01 to
+ * CS-08 and were not added again) and portfolio C (CS-14 to CS-18).
+ * No facts, figures or outcomes have been added.
  *
  * PUBLICATION RULES
  * - Every project here was delivered by an individual PriFab-provided engineer
@@ -25,6 +28,7 @@ export type CaseFilter =
   | 'financial-services'
   | 'media'
   | 'food-hospitality'
+  | 'transport'
   | 'ai-data';
 
 export const CASE_FILTERS: { key: CaseFilter | 'all'; label: string }[] = [
@@ -36,6 +40,7 @@ export const CASE_FILTERS: { key: CaseFilter | 'all'; label: string }[] = [
   { key: 'financial-services', label: 'Financial Services' },
   { key: 'media', label: 'Media' },
   { key: 'food-hospitality', label: 'Food & Hospitality' },
+  { key: 'transport', label: 'Transport' },
   { key: 'ai-data', label: 'AI and Data' },
 ];
 
@@ -52,7 +57,10 @@ export type CaseVisualKind =
   | 'shopping-agent'
   | 'web-storefront'
   | 'trade-dashboard'
-  | 'insurance-api';
+  | 'insurance-api'
+  | 'ai-assistant'
+  | 'market-assistant'
+  | 'bus-tracking';
 
 /**
  * How the work reached PriFab, in public-safe terms.
@@ -103,7 +111,7 @@ export interface CaseStudy {
   statusNote?: string;
   visual: CaseVisualKind;
   featured?: boolean;
-  source: 'Portfolio A' | 'Portfolio B';
+  source: 'Portfolio A' | 'Portfolio B' | 'Portfolio C';
 }
 
 const DEDICATED_ENGINEER = 'PriFab engineer working within the project team';
@@ -727,6 +735,417 @@ export const CASE_STUDIES: CaseStudy[] = [
     results: ['Real-time tracking in place.', 'Better user experience.', 'Improved delivery efficiency reported.'],
     businessValue: ['Higher customer satisfaction.', 'More transparency.', 'Tracking that scales.'],
     visual: 'live-tracking',
+    source: 'Portfolio A',
+  },
+  // ------------------------------------------------------------------ C1
+  {
+    ref: 'CS-14',
+    attribution: 'withheld',
+    slug: 'trading-order-management-platform',
+    title: 'Order management and portfolio tracking for a trading platform',
+    shortTitle: 'Trading and portfolio platform',
+    industry: 'Financial Services',
+    filters: ['financial-services'],
+    client: 'Broking and trading platform',
+    solutionType: 'Full stack trading and portfolio platform',
+    role: 'Full Stack Developer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Web dashboards with a Python backend on AWS',
+    summary:
+      'A trading platform where investors place orders, track positions and holdings, and follow their portfolios in real time. A PriFab full stack developer built the order APIs, live quote streaming, end-of-day background jobs and the React dashboards.',
+    introduction:
+      'The platform lets investors place orders, monitor positions and holdings, and manage funds. It combines a backend that has to cope with market-hours traffic with dashboards for portfolio, order and fund management.',
+    industryContext:
+      'Trading platforms see their heaviest load in a few hours each day. Orders must be handled quickly and reliably, prices and profit and loss must update live, and sensitive financial data must be protected.',
+    engagementContext:
+      'PriFab provided a full stack developer within the platform\'s delivery team, working across the backend services and the web dashboards.',
+    challenge: [
+      'High-volume traffic during market hours that needed fast, reliable order handling.',
+      'A need for live quotes, watchlists and real-time profit and loss.',
+      'Manual, time-consuming end-of-day reconciliation and reporting.',
+      'Secure, role-based access to sensitive financial data.',
+      'Orders, positions, holdings and funds shown in separate, fragmented views.',
+    ],
+    contribution: [
+      'Built REST APIs for order placement, the order book, positions and holdings.',
+      'Streamed live quotes, watchlists and profit and loss updates with Redis and WebSockets.',
+      'Automated end-of-day reconciliation and report generation with Celery background jobs.',
+      'Built React and TypeScript dashboards for portfolio overview, order history and fund management.',
+      'Implemented JWT authentication with role-based access control.',
+    ],
+    implementation: [
+      'Designed the REST APIs to handle high-volume order traffic during market hours.',
+      'Python and FastAPI services with PostgreSQL for transactional data.',
+      'Redis and WebSockets for real-time quotes and portfolio updates.',
+      'Services containerised with Docker and deployed on AWS.',
+    ],
+    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'WebSockets', 'Celery', 'React', 'TypeScript', 'JWT', 'Docker', 'AWS'],
+    results: [
+      'A stable trading backend that handled high-volume market-hours traffic.',
+      'Real-time portfolio tracking with live quotes and profit and loss.',
+      'End-of-day reconciliation and reports generated automatically.',
+      'A secure, role-aware experience across portfolio, orders and funds.',
+    ],
+    businessValue: [
+      'Investors see their positions and performance in real time.',
+      'Less manual effort in reconciliation and reporting.',
+      'Stronger security through authenticated, role-based access.',
+      'A foundation that can take further trading features.',
+    ],
+    visual: 'trade-dashboard',
+    source: 'Portfolio C',
+  },
+  // ------------------------------------------------------------------ C2
+  {
+    ref: 'CS-15',
+    attribution: 'withheld',
+    slug: 'multi-model-ai-chatbot-platform',
+    title: 'Reliability and observability for a multi-model AI chatbot platform',
+    shortTitle: 'Multi-model AI chatbot platform',
+    industry: 'Enterprise Software / AI',
+    filters: ['ai-data'],
+    client: 'Enterprise AI chatbot platform',
+    solutionType: 'Agentic AI chat, question answering and retrieval platform',
+    role: 'AI Developer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Cloud platform on AWS (Amazon Bedrock, Kubernetes)',
+    summary:
+      'An agentic chatbot platform that serves chat, question answering and retrieval-augmented generation across several large language models. A PriFab AI developer built inference pipelines, agent tool-calling, CI/CD and tracing, and production failures fell by 40%.',
+    introduction:
+      'The platform brings several large language models (Gemini, GPT and Claude) into one product for chat, question answering and retrieval-augmented generation (RAG), running on AWS for scalable inference.',
+    industryContext:
+      'Companies building on large language models need to switch between providers, run inference reliably at scale and see what is happening when an AI workflow fails. Without tracing and systematic evaluation, problems are slow to find and prompt changes are risky.',
+    engagementContext:
+      'PriFab provided an AI developer within the platform\'s engineering team, working on the inference pipelines, agent architecture, deployment and observability.',
+    challenge: [
+      'Supporting several large language models within a single platform.',
+      'Scalable, reliable inference for production workloads.',
+      'Frequent production failures and limited visibility when debugging.',
+      'Agents that had to call external APIs and internal tools dynamically.',
+      'No systematic evaluation or regression testing of prompts and responses.',
+    ],
+    contribution: [
+      'Deployed LLM pipelines on Amazon Bedrock for scalable inference.',
+      'Designed an MCP-style tool-calling architecture for planner-router agents.',
+      'Built conversational APIs with metadata-driven response schemas.',
+      'Added OpenTelemetry tracing and structured audit logging for debugging distributed workflows.',
+      'Set up prompt experimentation, regression testing and benchmarking with LangSmith and PromptFoo.',
+    ],
+    implementation: [
+      'Async Python pipelines (asyncio, httpx) for concurrent inference and tool execution.',
+      'Backend services containerised with Docker and run on Kubernetes (EKS).',
+      'CI/CD with Jenkins and GitLab for automated testing and zero-downtime deployments.',
+      'Monitoring with CloudWatch and access control with IAM.',
+    ],
+    stack: ['Python', 'FastAPI', 'Amazon Bedrock', 'AWS Lambda', 'Amazon S3', 'DynamoDB', 'LangChain', 'RAG', 'React', 'TypeScript', 'Docker', 'Kubernetes (EKS)', 'Jenkins', 'GitLab CI/CD', 'OpenTelemetry', 'CloudWatch', 'LangSmith', 'PromptFoo', 'Pytest'],
+    results: [
+      'System failures reduced by 40% through monitoring and production debugging workflows.',
+      'Scalable multi-model inference on AWS.',
+      'Zero-downtime deployments through automated CI/CD.',
+      'Better observability and easier debugging of distributed AI workflows.',
+    ],
+    businessValue: [
+      'A more reliable platform that users can trust.',
+      'An architecture that supports several LLM providers.',
+      'Faster iteration through automated testing and prompt evaluation.',
+      'A foundation for further agentic AI capabilities.',
+    ],
+    metric: { value: '40%', label: 'Fewer system failures' },
+    visual: 'ai-assistant',
+    source: 'Portfolio C',
+  },
+  // ------------------------------------------------------------------ C3
+  {
+    ref: 'CS-16',
+    attribution: 'withheld',
+    slug: 'ai-healthcare-assistant',
+    title: 'AI patient assistant grounded in verified medical documents',
+    shortTitle: 'AI healthcare assistant',
+    industry: 'Healthcare',
+    filters: ['healthcare', 'ai-data'],
+    client: 'Healthcare technology platform',
+    solutionType: 'Agentic AI chat and voice assistant',
+    role: 'AI Engineer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Serverless backend on AWS',
+    summary:
+      'An AI assistant that helps patients resolve queries and get appointment guidance by chat and voice, with answers grounded in verified medical documents. A PriFab AI engineer built the retrieval pipeline, voice and entity recognition, patient intake workflows and policy-based access control.',
+    introduction:
+      'The assistant answers patient questions and guides them towards appointments through chat and voice. Every answer has to come from verified medical documents and cite its source.',
+    industryContext:
+      'In healthcare an AI assistant is only useful if its answers can be traced to approved material and sensitive documents are only seen by the right people. Intake is often a manual, multi-step process that slows patients down.',
+    engagementContext:
+      'PriFab provided an AI engineer within the platform\'s team, working on retrieval, conversational workflows and the serverless backend.',
+    challenge: [
+      'Answers had to be accurate and grounded in medical documents.',
+      'Patient intake was a manual, multi-step process.',
+      'Voice interaction and medical entity understanding were needed.',
+      'Strict access control and compliance requirements for healthcare data.',
+      'Reliable retrieval across a large volume of clinical documents.',
+    ],
+    contribution: [
+      'Built patient query resolution and appointment guidance with Amazon Bedrock and LangChain.',
+      'Implemented RAG with Bedrock Knowledge Bases and OpenSearch for citation-backed answers.',
+      'Designed hybrid search combining BM25 and vector similarity, measured with Recall@K, MRR and NDCG.',
+      'Added voice-to-text with Amazon Transcribe and medical entity recognition with Amazon Comprehend.',
+      'Orchestrated multi-step patient intake with AWS Step Functions.',
+      'Enforced policy-based access to healthcare documents with OPA/Rego and IAM roles.',
+    ],
+    implementation: [
+      'Serverless backend on AWS Lambda and API Gateway, monitored with CloudWatch.',
+      'DynamoDB for session state.',
+      'Metadata-driven API generation for dynamic healthcare forms and workflow schemas.',
+    ],
+    stack: ['Python', 'FastAPI', 'Amazon Bedrock', 'LangChain', 'RAG', 'OpenSearch', 'Elasticsearch', 'Amazon Transcribe', 'Amazon Comprehend', 'AWS Lambda', 'API Gateway', 'Step Functions', 'DynamoDB', 'CloudWatch', 'IAM', 'OPA / Rego'],
+    results: [
+      'Citation-backed answers drawn from medical documents.',
+      'Better document retrieval accuracy through hybrid search.',
+      'Multi-step patient intake automated.',
+      'Voice interaction with entity recognition and sentiment analysis.',
+    ],
+    businessValue: [
+      'Faster answers and appointment guidance for patients.',
+      'More trust through answers that cite their sources.',
+      'Compliance-aware handling of sensitive healthcare documents.',
+      'A serverless foundation for further healthcare workflows.',
+    ],
+    visual: 'ai-assistant',
+    source: 'Portfolio C',
+  },
+  // ------------------------------------------------------------------ C4
+  {
+    ref: 'CS-17',
+    attribution: 'withheld',
+    slug: 'ai-stock-analysis-assistant',
+    title: 'AI stock analysis assistant with sentiment and trend prediction',
+    shortTitle: 'AI stock analysis assistant',
+    industry: 'Financial Services',
+    filters: ['financial-services', 'ai-data'],
+    client: 'Stock analysis platform',
+    solutionType: 'Generative AI and machine learning stock assistant',
+    role: 'AI Full Stack Developer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Python services with serverless ingestion on AWS',
+    summary:
+      'An AI stock assistant that combines generative AI, machine learning and real-time market and sentiment data. A PriFab AI full stack developer built the agentic analysis pipeline, data ingestion and prediction models, and stock analysis time fell by 90%.',
+    introduction:
+      'The assistant helps users analyse stocks quickly by bringing market data, social sentiment and model predictions together in one place.',
+    industryContext:
+      'Manual stock research means reading prices, news and social commentary from many sources. Combining that data automatically, and checking the quality of AI-generated answers, saves time and gives a more rounded view.',
+    engagementContext:
+      'PriFab provided an AI full stack developer within the platform\'s team, working on the analysis pipeline, data ingestion and models.',
+    challenge: [
+      'Manual stock research and analysis took a long time.',
+      'Real-time financial and sentiment data was needed from several sources.',
+      'Stock trend prediction needed reliable machine learning models.',
+      'Large, continuous data streams had to be ingested at scale.',
+      'The quality of AI-generated answers had to be validated.',
+    ],
+    contribution: [
+      'Built an agentic analysis pipeline using generative AI.',
+      'Extracted financial and sentiment signals from Twitter, Reddit and market APIs.',
+      'Trained and deployed Random Forest, regression and KNN prediction models on AWS.',
+      'Implemented serverless data ingestion with AWS Lambda.',
+      'Evaluated the RAG pipelines with RAGAS metrics such as faithfulness and answer relevancy.',
+    ],
+    implementation: [
+      'Python and FastAPI services.',
+      'Amazon Bedrock and LangChain with RAG.',
+      'Scikit-learn models trained and deployed on AWS.',
+      'AWS Lambda for scalable ingestion.',
+    ],
+    stack: ['Python', 'FastAPI', 'Amazon Bedrock', 'LangChain', 'RAG', 'AWS Lambda', 'Amazon Transcribe', 'Amazon Comprehend', 'Scikit-learn', 'RAGAS'],
+    results: [
+      'Stock analysis time reduced by 90%.',
+      'Real-time data and insights delivered to users.',
+      'Higher prediction accuracy reported from the trained models.',
+      'Answer quality validated with RAGAS-based evaluation.',
+    ],
+    businessValue: [
+      'Faster, better-informed investment decisions.',
+      'Quantitative predictions combined with market sentiment.',
+      'Scalable, serverless data processing.',
+      'A reusable foundation for AI-driven financial analysis.',
+    ],
+    metric: { value: '90%', label: 'Less stock analysis time' },
+    visual: 'market-assistant',
+    source: 'Portfolio C',
+  },
+  // ------------------------------------------------------------------ C5
+  {
+    ref: 'CS-18',
+    attribution: 'withheld',
+    slug: 'ai-trading-research-assistant',
+    title: 'AI research assistant for equity analysis and options strategies',
+    shortTitle: 'AI trading research assistant',
+    industry: 'Financial Services',
+    filters: ['financial-services', 'ai-data'],
+    client: 'Trading research platform',
+    solutionType: 'Agentic AI research and reporting assistant',
+    role: 'AI Engineer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Serverless APIs on AWS',
+    summary:
+      'An AI assistant for equity analysis, futures and options (F&O) strategy generation and financial report summarisation, with citation-backed insights. A PriFab AI engineer built the retrieval pipeline, the strategy engine, report generation and graph-based market relationship mapping.',
+    introduction:
+      'The assistant supports traders and investors with equity research, options strategy suggestions and summaries of financial reports. Its insights have to be grounded in source documents and auditable.',
+    industryContext:
+      'Research teams read large volumes of earnings reports, balance sheets, news and filings. Choosing an options strategy depends on market conditions, volatility and risk appetite, and any AI used in that process has to be transparent and auditable.',
+    engagementContext:
+      'PriFab provided an AI engineer within the platform\'s team, working on retrieval, strategy logic, reporting and the backend services.',
+    challenge: [
+      'Large volumes of earnings reports, balance sheets, news and filings to analyse.',
+      'Choosing options strategies to suit market conditions, volatility and risk profile.',
+      'Turning raw stock data into structured, usable insights.',
+      'Understanding relationships between stocks, sectors, institutions and market events.',
+      'Auditability and compliance in AI-driven financial workflows.',
+    ],
+    contribution: [
+      'Implemented RAG over financial documents with Pinecone and OpenSearch for citation-backed insights.',
+      'Designed an F&O strategy engine covering straddles, strangles and spreads, driven by market conditions, volatility and risk profile.',
+      'Built LLM-based report generation with buy/sell signals, risk analysis and trend summaries.',
+      'Mapped relationships between stocks, sectors, institutions and events with Neo4j and Cypher.',
+      'Implemented semantic financial search with hybrid ranking.',
+      'Added LLM evaluation with LangSmith, PromptFoo and RAGAS.',
+    ],
+    implementation: [
+      'FastAPI services on AWS Lambda and API Gateway, with Step Functions for orchestration.',
+      'LangChain orchestration with OpenAI and Amazon Bedrock models.',
+      'DynamoDB, PostgreSQL and Redis for data and caching.',
+      'Structured logging, traceability and policy-aware controls for audit-compliant workflows.',
+    ],
+    stack: ['Python', 'FastAPI', 'LangChain', 'OpenAI', 'Amazon Bedrock', 'RAG', 'Pinecone', 'OpenSearch', 'Elasticsearch', 'Neo4j', 'DynamoDB', 'PostgreSQL', 'Redis', 'AWS Lambda', 'API Gateway', 'Step Functions', 'LangSmith', 'PromptFoo', 'RAGAS', 'yFinance'],
+    results: [
+      'Citation-backed investment insights.',
+      'Equity research, F&O strategy generation and report summarisation in one workflow.',
+      'Low-latency, highly available backend services.',
+      'Better answer quality through automated LLM evaluation.',
+    ],
+    businessValue: [
+      'Faster, data-driven research for traders and investors.',
+      'Strategy suggestions matched to market conditions and risk profile.',
+      'Transparent, auditable AI workflows for financial use.',
+      'A platform that can take further AI-driven trading features.',
+    ],
+    visual: 'market-assistant',
+    source: 'Portfolio C',
+  },
+  // ------------------------------------------------------------------ A9
+  {
+    ref: 'CS-19',
+    attribution: 'withheld',
+    slug: 'enterprise-knowledge-assistant',
+    title: 'AI knowledge assistant for enterprise employee support',
+    shortTitle: 'Enterprise knowledge assistant',
+    industry: 'Enterprise Software / AI',
+    filters: ['ai-data'],
+    client: 'Enterprise knowledge management platform',
+    solutionType: 'AI-powered enterprise search and question answering',
+    role: 'Senior Mobile Consultant / Lead React Developer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'Web and mobile (React, React Native)',
+    summary:
+      'A conversational assistant that helps employees search internal documents and get answers in context. A PriFab lead React developer built the chat and search interfaces and integrated LLM, RAG and semantic search capabilities with role-based access.',
+    introduction:
+      'The platform gives employees one conversational interface to search internal documents, find contextual information and get answers drawn from organisational knowledge.',
+    industryContext:
+      'In large organisations knowledge is spread across many systems, and finding the right document takes time. An assistant that searches by meaning and answers from internal sources only works if it respects who is allowed to see what.',
+    engagementContext:
+      'PriFab provided a senior mobile consultant, working as lead React developer, within the platform\'s delivery team.',
+    challenge: [
+      'Enterprise knowledge spread across several systems.',
+      'Slow, manual document search and information retrieval.',
+      'Difficulty finding accurate, contextual business information.',
+      'No central knowledge management.',
+      'A need for secure, scalable enterprise support.',
+    ],
+    contribution: [
+      'Designed a modular application architecture.',
+      'Integrated LLM-powered conversational AI.',
+      'Implemented RAG pipelines for context-aware document retrieval.',
+      'Enabled semantic search and vector-based knowledge discovery.',
+      'Built reusable UI components for the chat and search interfaces.',
+      'Integrated secure APIs and role-based access control.',
+    ],
+    implementation: [
+      'React and React Native front ends in TypeScript with Redux Toolkit.',
+      'Python FastAPI and Node.js services with REST and GraphQL APIs.',
+      'OpenAI / Azure OpenAI with a vector database for semantic search.',
+      'JWT authentication and role-based access control on cloud infrastructure.',
+    ],
+    stack: ['React', 'React Native', 'TypeScript', 'JavaScript', 'Redux Toolkit', 'FastAPI', 'Node.js', 'OpenAI / Azure OpenAI', 'RAG', 'Vector database', 'REST APIs', 'GraphQL', 'AWS', 'JWT'],
+    results: [
+      'Simpler knowledge discovery for employees.',
+      'Contextual answers through AI-powered search.',
+      'Organisational information easier to reach.',
+      'Less reliance on manual document searches.',
+    ],
+    businessValue: [
+      'One place to reach enterprise knowledge.',
+      'Better employee productivity and information discovery.',
+      'Decisions supported by contextual information.',
+      'A foundation for further AI-enabled enterprise tools.',
+    ],
+    visual: 'ai-assistant',
+    source: 'Portfolio A',
+  },
+  // ------------------------------------------------------------------ A10
+  {
+    ref: 'CS-20',
+    attribution: 'withheld',
+    slug: 'bus-tracking-mobility-app',
+    title: 'Real-time bus tracking app for daily commuters',
+    shortTitle: 'Bus tracking app',
+    industry: 'Transport and Mobility',
+    filters: ['transport'],
+    client: 'Public transport and mobility platform',
+    solutionType: 'Real-time vehicle tracking and passenger information app',
+    role: 'Senior Mobile Consultant / Lead React Developer',
+    engagementModel: DEDICATED_ENGINEER,
+    platform: 'iOS and Android (React Native) with web',
+    summary:
+      'A mobility app that lets passengers track buses live, see routes and stops, and check estimated arrival times. A PriFab lead React developer built GPS tracking, interactive route maps, arrival estimates and push alerts.',
+    introduction:
+      'The platform simplifies daily commuting with real-time bus tracking, route discovery, schedules and digital passenger services in one mobile app.',
+    industryContext:
+      'Passengers who cannot see where their bus is, or when it will arrive, wait longer and trust public transport less. Live location and clear arrival times make journeys easier to plan.',
+    engagementContext:
+      'PriFab provided a senior mobile consultant, working as lead React developer, within the platform\'s delivery team.',
+    challenge: [
+      'No real-time visibility of bus locations and arrival times.',
+      'Accurate routes and schedules were hard to find.',
+      'Uncertainty about delays and estimated arrival times.',
+      'Limited communication between passengers and transport operators.',
+      'A need for a scalable, reliable digital transport service.',
+    ],
+    contribution: [
+      'Designed a modular mobile application architecture.',
+      'Integrated GPS-based real-time bus tracking.',
+      'Built interactive maps with route lines and location markers.',
+      'Developed estimated arrival time and bus schedule features.',
+      'Integrated backend APIs for routes, stops and vehicle information.',
+      'Added real-time updates and push notifications for passenger alerts.',
+    ],
+    implementation: [
+      'React Native and React in TypeScript with Redux Toolkit.',
+      'Node.js and Python FastAPI services with REST and GraphQL APIs.',
+      'Google Maps API / Mapbox with WebSocket location updates.',
+      'Firebase Cloud Messaging for push notifications, JWT authentication and role-based access.',
+    ],
+    stack: ['React Native', 'React', 'TypeScript', 'JavaScript', 'Redux Toolkit', 'Node.js', 'FastAPI', 'Google Maps API', 'Mapbox', 'WebSockets', 'REST APIs', 'GraphQL', 'Firebase Cloud Messaging', 'JWT'],
+    results: [
+      'Passengers can see bus locations in real time.',
+      'Clearer routes, stops and estimated arrival times.',
+      'Simpler daily commuting and journey planning.',
+      'Easier access to transport information.',
+    ],
+    businessValue: [
+      'A better passenger experience.',
+      'More transparency in public transport operations.',
+      'Less uncertainty about arrivals and journey planning.',
+      'Support for the digital transformation of transport services.',
+    ],
+    visual: 'bus-tracking',
     source: 'Portfolio A',
   },
 ];

@@ -100,6 +100,7 @@ const INDUSTRIES = [
   ['education', 'Education'],
   ['food-hospitality', 'Food, hospitality and delivery'],
   ['media', 'Media and entertainment'],
+  ['transport', 'Transport and mobility'],
 ];
 
 const approach = [

@@ -35,6 +35,9 @@ const defaultTone: Record<CaseVisualKind, NonNullable<CaseVisualProps['tone']>> 
   'web-storefront': 'paper',
   'trade-dashboard': 'paper',
   'insurance-api': 'ink',
+  'ai-assistant': 'brand',
+  'market-assistant': 'paper',
+  'bus-tracking': 'leaf',
 };
 
 function Phone({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
@@ -418,6 +421,85 @@ function Inner({ kind }: { kind: CaseVisualKind }) {
             serverless
           </text>
         </svg>
+      );
+    case 'ai-assistant':
+      return (
+        <div className="w-[78%] max-w-[420px] space-y-2.5">
+          <div className="ml-auto w-4/5 rounded-[10px] rounded-br-sm bg-ink-900 px-3 py-2 text-[11px] leading-snug text-white">
+            What does the guidance say about this?
+          </div>
+          <div className="w-[88%] rounded-[10px] rounded-bl-sm bg-white px-3 py-2 shadow-sm">
+            <div className="space-y-1.5">
+              <Bar c="bg-ink-900/30" />
+              <Bar w="w-5/6" c="bg-ink-900/30" />
+              <Bar w="w-2/3" c="bg-ink-900/30" />
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {['Source 1', 'Source 2'].map((s) => (
+                <span key={s} className="rounded-sm border border-brand-500/40 bg-brand-50 px-1.5 py-0.5 text-[8px] text-brand-800">
+                  {s}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="flex w-3/5 items-center gap-1.5 rounded-[10px] rounded-bl-sm bg-white px-3 py-2 shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-leaf-500" />
+            <span className="text-[10px] text-ink-700">Searching documents…</span>
+          </div>
+        </div>
+      );
+    case 'market-assistant':
+      return (
+        <Browser>
+          <div className="mb-3 flex items-center gap-2">
+            <Bar w="w-20" c="bg-ink-900/60" h="h-2" />
+            <span className="ml-auto rounded-sm bg-paper px-1.5 py-0.5 font-mono text-[8px] text-ink-500">Stock A</span>
+          </div>
+          <div className="grid grid-cols-5 gap-2">
+            <div className="col-span-3 rounded-sm border border-ink-900/10 p-2">
+              <svg viewBox="0 0 200 80" className="h-auto w-full" aria-hidden="true">
+                <path d="M0 20 H200 M0 40 H200 M0 60 H200" stroke="rgba(15,30,36,0.06)" strokeWidth="1" />
+                <polyline points="0,62 20,58 40,60 60,48 80,52 100,40 120,44 140,30 160,34 180,22 200,26" fill="none" stroke="#05ADC9" strokeWidth="2" />
+                <polyline points="140,30 160,28 180,20 200,16" fill="none" stroke="#49BF93" strokeWidth="2" strokeDasharray="4 3" />
+              </svg>
+            </div>
+            <div className="col-span-2 space-y-1.5 rounded-sm border border-ink-900/10 p-2">
+              <div className="text-[8px] font-medium text-ink-700">Summary</div>
+              <Bar c="bg-ink-900/20" />
+              <Bar w="w-4/5" c="bg-ink-900/20" />
+              <div className="flex flex-wrap gap-1 pt-1">
+                <span className="rounded-sm bg-leaf-100 px-1 text-[7px] text-leaf-700">Sentiment</span>
+                <span className="rounded-sm bg-brand-100 px-1 text-[7px] text-brand-800">Trend</span>
+              </div>
+            </div>
+          </div>
+        </Browser>
+      );
+    case 'bus-tracking':
+      return (
+        <Phone>
+          <div className="relative flex-1 overflow-hidden rounded-md bg-[#E9EEE9]">
+            <svg viewBox="0 0 100 160" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <path d="M0 50 H100 M0 115 H100 M40 0 V160 M80 0 V160" stroke="#fff" strokeWidth="5" />
+              <path d="M10 150 L40 115 L40 50 L80 20" fill="none" stroke="#0A7488" strokeWidth="2.5" />
+              {[
+                [10, 150],
+                [40, 115],
+                [40, 50],
+                [80, 20],
+              ].map(([x, y]) => (
+                <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill="#fff" stroke="#0A7488" strokeWidth="1.5" />
+              ))}
+              <rect x="33" y="76" width="14" height="10" rx="2" fill="#49BF93" stroke="#fff" strokeWidth="1.5" />
+            </svg>
+          </div>
+          {['Stop 1', 'Stop 2'].map((s, i) => (
+            <div key={s} className="flex items-center justify-between rounded-md border border-ink-900/10 px-1.5 py-1 text-[7px] text-ink-600">
+              <span>{s}</span>
+              <span className={`h-1.5 w-6 rounded-sm ${i === 0 ? 'bg-leaf-500/70' : 'bg-ink-900/15'}`} />
+            </div>
+          ))}
+        </Phone>
       );
     default:
       return null;
