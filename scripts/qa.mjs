@@ -924,7 +924,7 @@ if (ONLY_CONSENT) {
   await page.click('button:has-text("Financial Services")');
   await page.waitForTimeout(200);
   const fin = await page.locator('main article').count();
-  test('Case studies: 13 listed, filter narrows and updates URL', all === 13 && fin === 2 && page.url().includes('industry=financial-services'), { all, fin });
+  test('Case studies: 20 listed, filter narrows and updates URL', all === 20 && fin === 5 && page.url().includes('industry=financial-services'), { all, fin });
 
   await page.goto(BASE + '/case-studies/trade-management-dashboard', { waitUntil: 'networkidle' });
   test('Case study: discontinued status shown on pension fund dashboard', (await page.locator('text=discontinued by the client').count()) > 0);
