@@ -3,4 +3,6 @@
 /services/ai-and-machine-learning         /services/ai-engineering      301
 /services/data-engineering-and-annotation /services/data-services       301
 /insights                                 /blog                         301
-/*    /app.html   200
+# Real routes (scripts/agent-files.mjs fills them in at build time); every
+# other URL gets a 404 status with the app's "not found" page.
+# @@SPA_ROUTES@@

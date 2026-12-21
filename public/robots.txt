@@ -1,4 +1,8 @@
 User-agent: *
+# Content Signals (https://contentsignals.org): search engines and AI agents
+# answering a person's question may use this site; it may not be used to
+# train AI models.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin
 
