@@ -24,10 +24,9 @@ export const CONTACT = {
   hours: 'Monday to Friday, 10:00 to 19:00 IST',
 } as const;
 
-// CONFIRM: LinkedIn company URL is taken from the existing seed data and
-// structured data; it has not been verified against a live page.
+// LinkedIn company page, supplied by PriFab (December 2026).
 export const SOCIAL = {
-  linkedin: 'https://www.linkedin.com/company/prifab-it-solutions',
+  linkedin: 'https://in.linkedin.com/company/prifabitsolutions',
 } as const;
 
 export interface Office {

@@ -40,7 +40,7 @@ Revised 10 December 2026 (Asset Management Platform evidence pack): a seventh pr
 | A4 | Corporate office, Indore; registered office, Nanded (addresses in `site.ts`) | Contact, About, footer, Organization JSON-LD | Original site | Verify |
 | A5 | Dubai office: Office 1304, The One Tower, Barsha Heights | Contact, About | Original site | Verify that it is active |
 | A6 | UK presence: "Coventry, United Kingdom" with +44 7799 517086. The street fragment was removed | Contact, About | Original site (incomplete) | Verify, and supply a full address or remove |
-| A7 | LinkedIn `linkedin.com/company/prifab-it-solutions` | Footer, JSON-LD `sameAs` | Old seed data | Verify that the URL resolves |
+| A7 | LinkedIn `in.linkedin.com/company/prifabitsolutions` | Footer, JSON-LD `sameAs`, llms.txt, MCP and WebMCP company profile | Supplied by the owner, 21 December 2026 | Confirmed |
 | A8 | Office hours "Monday to Friday, 10:00 to 19:00 IST" | Contact | Original site | Verify |
 | A9 | Blog author "Dr. Shaikh Husen" on the 13 built-in articles | Was: Blog, BlogPosting JSON-LD. The articles are no longer published; they are kept unbundled in `content/legacy-blog/` | Original site | **Removed.** Re-publish an article only with owner approval of the content, date and byline. Add the author to `APPROVED_AUTHORS` in `src/lib/blog.ts` only with written permission |
 
