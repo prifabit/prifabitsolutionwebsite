@@ -13,6 +13,7 @@ const About = React.lazy(() => import('./pages/About'));
 const Services = React.lazy(() => import('./pages/Services'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 const Products = React.lazy(() => import('./pages/Products'));
+const PrifabAts = React.lazy(() => import('./pages/PrifabAts'));
 const Solutions = React.lazy(() => import('./pages/Solutions'));
 const Industries = React.lazy(() => import('./pages/Industries'));
 const Technologies = React.lazy(() => import('./pages/Technologies'));
@@ -97,6 +98,7 @@ export function AppContent() {
                 <Route path="/hire-developers" element={<HireDevelopers />} />
                 <Route path="/solutions" element={<Solutions />} />
                 <Route path="/products" element={<Products />} />
+                <Route path="/products/prifab-ats" element={<PrifabAts />} />
                 <Route path="/industries" element={<Industries />} />
                 <Route path="/technologies" element={<Technologies />} />
                 <Route path="/case-studies" element={<CaseStudies />} />

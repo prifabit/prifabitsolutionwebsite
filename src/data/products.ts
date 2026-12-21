@@ -20,6 +20,8 @@ export interface Product {
   /** Demo CTA label (standard wording, V3.2). Defaults to "Request a {name} demo". */
   demoLabel?: string;
   lead?: boolean;
+  /** Products with a page of their own (e.g. /products/prifab-ats). Cards and links go there instead of an anchor on /products. */
+  page?: string;
   /** Lead products only: the full showcase on /products. */
   showcase?: {
     problem: string;
@@ -108,6 +110,28 @@ export const PRODUCTS: Product[] = [
     },
   },
   {
+    // Content source: owner-supplied product pack (facts.md), see src/data/prifabAts.ts and register section L.
+    id: 'prifab-ats',
+    name: 'PriFab ATS',
+    tagline: 'IT staffing and recruitment management',
+    description:
+      'An applicant tracking and recruitment operations platform that connects administrators, managers, sales teams, HR screeners and external staffing vendors in one workflow.',
+    audience: 'IT staffing companies, recruitment agencies and staff augmentation businesses',
+    features: [
+      'Job requirements and approvals',
+      'Vendor portal and candidate submissions',
+      'Duplicate candidate detection',
+      'Screening slots and interview rounds',
+      'Client candidate sharing',
+      'AI-assisted screening',
+      'Recruitment reports and SLA ageing',
+    ],
+    value: ['Requirements, vendor submissions, interviews and client sharing in one workflow'],
+    enquiry: 'product-prifab-ats',
+    demoLabel: 'Request a PriFab ATS demo',
+    page: '/products/prifab-ats',
+  },
+  {
     id: 'hrms',
     name: 'HRMS',
     tagline: 'Human resource management',
@@ -151,3 +175,7 @@ export const PRODUCTS: Product[] = [
 
 export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const demoLabel = (p: Product) => p.demoLabel ?? `Request a ${p.name} demo`;
+/** Where a product's details live: its own page, or its section on /products. */
+export const productHref = (p: Product) => p.page ?? `/products#${p.id}`;
+/** Where a product's demo request goes: the form on its own page, or the contact form preset. */
+export const productDemoHref = (p: Product) => (p.page ? `${p.page}#demo` : `/contact?service=${p.enquiry}`);

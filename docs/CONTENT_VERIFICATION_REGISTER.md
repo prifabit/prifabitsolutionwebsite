@@ -22,6 +22,8 @@ Revised 3 December 2026 (V3.2.3, controlled remediation): section K added (owner
 
 Revised 3 December 2026 (V3.2.4, React Router 7, branch `release/v3.2.4`): K2 updated (implemented on the release branch, awaiting owner approval for staging). No public claim, product name, service or page content was changed in V3.2.4. The V3.2.4 owner input register is `release-evidence/V3.2.4/V3.2.4-OWNER-INPUT-REGISTER.md`.
 
+Revised 21 December 2026 (PriFab ATS): section L added for the new `/products/prifab-ats` page, its demo form and the PriFab ATS card on `/products`.
+
 Revised 3 December 2026 (V3.2, refinement and polish): D6 extended to the Merchandising demo CTA; D9 added (Products hero overview); section H added (logo, navigation labels and the standard calls to action). Product names are unchanged.
 
 ## A. Company facts
@@ -166,4 +168,20 @@ Added on 3 December 2026 for V3.2.3. None of these change public wording; they a
 | K6 | **Admin dashboard scope.** The Enquiries tab lists the latest 200 enquiries, read-only. The database allows admins to update and delete them, but the dashboard has no controls for that, and older enquiries are not shown | `src/components/AdminDashboard.tsx` | **Owner decision.** Say if status changes, deletion or paging are needed (a separate change) |
 | K7 | **Development-only advisories** in Vite 5 and esbuild (dev server, Windows editor launching). The fix is Vite 6 or later, a major upgrade of the build tool. They do not affect the built site | `package.json` (devDependencies) | **Developer, later.** Do not expose `vite` dev or preview servers to a network |
 | K8 | **Form field limits (done, for information).** Contact and careers form fields now stop at the same lengths the database accepts (for example 5000 characters for a message). Before, longer text was cut off without warning when sent | Contact form, careers form | Done in V3.2.3. No wording changed |
+
+## L. PriFab ATS product page (21 December 2026)
+
+Source: the owner-supplied product pack `prifab-ats-website-assets.zip` (`facts.md`, `facts.json`, `screens.md`, `open-questions.md`) and the owner's brief for this page. Every capability on the page is listed as "Live" in `facts.md`. Content lives in `src/data/prifabAts.ts`.
+
+| # | Item | Location | Status |
+|---|---|---|---|
+| L1 | **Product name.** The brief names the product "PriFab ATS"; `open-questions.md` item 1 says "Confirmed as ATS Portal", and the app's own login page and mobile app use "ATS Portal" (its footer shows "PriFab ATS"). The site uses **PriFab ATS**, as the brief instructs | `src/data/products.ts`, `src/data/prifabAts.ts`, Products menu, footer, contact form | **Owner decision.** Confirm "PriFab ATS" as the public name. A rename is a data change plus the CTA labels |
+| L2 | **Real product screenshots.** Eight screens from the pack (fictional demo data), converted to WebP. The "Application and AI Settings" screen is **cropped to the branding panel**, because the full screen names AI providers and `open-questions.md` item 4 says not to name providers publicly. Captions say "fictional demo data". Approval: the owner supplied them for this page | `public/images/prifab-ats/`, ATS page hero and gallery | Verify. Owner to confirm the demo data shown (for example "0% selection rate" on the dashboard) is acceptable on the public site |
+| L3 | **Deployment and commercial terms:** separate instance per customer organisation; multiple client and vendor organisations within a deployment; pricing on discussion; accounts created by the customer's administrator, no public sign-up | ATS page (hero chips, "Deployment and commercial terms", FAQs) | From the brief and `facts.md` sections 9 and 11. Verify wording |
+| L4 | **Negative statements in FAQs**, written to avoid unsupported claims: not a shared multi-tenant service; WhatsApp sharing is by share link, not automated through the WhatsApp Business API; no Google or Outlook calendar sync; web and mobile apps need a network connection | ATS page FAQs | Verify. Remove a statement if PriFab prefers not to mention it |
+| L5 | **AI wording.** "Configurable AI-assisted recruitment": works with the AI provider and model the administrator chooses, a built-in parser as a fallback, and AI output is a suggestion for the team to review. No provider is named | ATS page AI section, FAQs, benefits | Verify |
+| L6 | **Mobile companion apps:** iOS and Android; push notifications; interviews, submissions and booked screening slots loaded live; messaging; light and dark themes; distributed through app stores or privately. No mobile screenshots (excluded in `screens.md`) | ATS page mobile section | Verify, and confirm store availability before linking to any store listing |
+| L7 | **Problem statements and benefits** (for example "Commercial details stay internal", "Built around staffing vendors") restate the business problem and live features in `facts.md`. No metrics, customer names, logos or testimonials | ATS page | Verify |
+| L8 | **Demo CTA** "Request a PriFab ATS demo" implies a demo can be arranged. The form sends through the existing enquiry path (`service = "product-prifab-ats"`) | ATS page, Products page card, Products menu, contact form option | Verify a demo environment exists |
+| L9 | **SoftwareApplication structured data** has no `offers` or rating, because pricing is on discussion and no ratings exist. Google's software rich result needs one of those, so the page may not get that rich result; the data is still valid | `src/pages/PrifabAts.tsx` | For information |
 

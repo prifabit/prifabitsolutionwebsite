@@ -11,7 +11,7 @@ import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, CASE_STUDIES, getCaseStudy, type 
 import { getService, type Service } from '../data/services';
 import { SOLUTIONS } from '../data/solutions';
 import SolutionIcon from '../components/solutions/SolutionIcon';
-import { PRODUCTS, demoLabel } from '../data/products';
+import { PRODUCTS, demoLabel, productHref } from '../data/products';
 import { TECH_GROUPS } from '../data/technologies';
 import { CONTACT, CTAS } from '../lib/site';
 import { fetchPublishedPosts, type PublicPost } from '../lib/blog';
@@ -330,7 +330,7 @@ export default function Home() {
             Also available:{' '}
             {otherProducts.map((p, i) => (
               <span key={p.id}>
-                <Link to={`/products#${p.id}`} className="text-white underline decoration-line-dark underline-offset-4 hover:decoration-white">
+                <Link to={productHref(p)} className="text-white underline decoration-line-dark underline-offset-4 hover:decoration-white">
                   {p.name}
                 </Link>
                 {i < otherProducts.length - 1 ? ', ' : '.'}
