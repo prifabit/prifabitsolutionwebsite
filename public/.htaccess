@@ -1,8 +1,28 @@
 # ----------------------------------------------------------------------
 # Rewrite rules for Single Page Application (React Router / Vite)
-# "/" is served by index.html, the prerendered homepage. Every other route
-# that is not a real file is served the empty SPA shell, app.html (V3.2).
+# "/" is served by index.html, the prerendered homepage. Every real route is
+# served the empty SPA shell, app.html (V3.2). Any other URL that is not a
+# file gets a real 404 status, with app.html (the app's "not found" page) as
+# the body (agent readiness, December 2026).
 # ----------------------------------------------------------------------
+Options -Indexes
+# Let the route rules below handle /products (a page and an image folder)
+# instead of redirecting it to /products/.
+DirectorySlash Off
+DirectoryIndex index.html index.php
+ErrorDocument 404 /app.html
+
+# Agent-readiness file types.
+AddType text/markdown .md
+AddType text/plain .txt
+AddCharset utf-8 .md .txt .json
+<Files "server-card.json">
+  ForceType application/mcp-server-card+json
+</Files>
+<Files "ai-catalog.json">
+  ForceType application/ai-catalog+json
+</Files>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -10,15 +30,24 @@
   # below keeps them out of search results. prifabit.com is not matched.
   RewriteCond %{HTTP_HOST} ^beta\. [NC]
   RewriteRule ^ - [E=PRIFAB_NOINDEX:1]
+  # Agents that ask for Markdown (Accept: text/markdown) get the Markdown
+  # version of the homepage, written at build time (scripts/agent-files.mjs).
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ /index.md [L]
   RewriteRule ^(index|app)\.html$ - [L]
+  # Read-only MCP server (public/mcp/index.php; card in /.well-known/mcp/).
+  RewriteRule ^mcp/server-card$ /.well-known/mcp/server-card.json [L]
+  RewriteRule ^mcp/?$ /mcp/index.php [L]
+  RewriteRule ^mcp/site-data\.json$ - [F]
   # Pages moved in the four-pillar repositioning (December 2026).
   RewriteRule ^staff-augmentation/?$ /services/staff-augmentation [R=301,L]
   RewriteRule ^services/ai-and-machine-learning/?$ /services/ai-engineering [R=301,L]
   RewriteRule ^services/data-engineering-and-annotation/?$ /services/data-services [R=301,L]
   RewriteRule ^insights/?$ /blog [R=301,L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /app.html [L]
+  # Real routes only. scripts/agent-files.mjs replaces the next line with the
+  # route list from src/App.tsx and the data files at build time. Everything
+  # else that is not a file falls through to "ErrorDocument 404" above.
+  # @@SPA_ROUTES@@
 </IfModule>
 
 # ----------------------------------------------------------------------
@@ -55,5 +84,21 @@
   # added in V3.2.4; it previously had no Cache-Control header).
   <FilesMatch "^(index|app)\.html$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # The homepage and its Markdown version vary with the Accept header, and the
+  # homepage advertises its Markdown version and llms.txt (RFC 8288 Link).
+  <FilesMatch "^index\.(html|md)$">
+    Header append Vary "Accept"
+    Header set Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  </FilesMatch>
+  <FilesMatch "^index\.md$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # Agent discovery files: readable from any origin, cached for an hour.
+  <FilesMatch "^(server-card\.json|ai-catalog\.json|llms\.txt)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 </IfModule>

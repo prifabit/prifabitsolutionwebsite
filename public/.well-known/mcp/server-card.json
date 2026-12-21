@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.prifabit/site",
+  "version": "1.0.0",
+  "title": "PriFab IT Solutions",
+  "description": "Read-only facts about PriFab IT Solutions: services, products, case studies and contacts.",
+  "websiteUrl": "https://prifabit.com/",
+  "icons": [
+    { "src": "https://prifabit.com/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://prifabit.com/mcp",
+      "supportedProtocolVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]
+    }
+  ]
+}
