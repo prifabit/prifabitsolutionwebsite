@@ -70,7 +70,7 @@ Tokens live in `tailwind.config.js`; component classes in `src/index.css`. Use t
 - Forms: visible labels, required markers, inline errors linked with `aria-describedby`, loading, success and failure states, and an email fallback on failure. Never `alert()`.
 - No horizontal scrolling at any width. No layout shift from late-loading fonts or images (set dimensions).
 - Avoid duplicated sections and repetitive copy across a page.
-- **Products page:** VanSales, the Merchandising Solution and (since December 2026) the Asset Management Platform each get a full showcase (positioning, a real screenshot or a labelled illustrative interface, problem, who it is for, grouped capabilities, workflow, what it changes, demo CTA). Other products sit in a smaller secondary section that never competes with the two lead products.
+- **Products page:** VanSales, the Merchandising Solution and (since December 2026) the Asset Management Platform each get a full showcase (positioning, a real screenshot or a labelled illustrative interface, problem, who it is for, grouped capabilities, workflow, what it changes, demo CTA). Other products sit in a smaller secondary section that never competes with the two lead products. Products with a page of their own (`page` in `src/data/products.ts`; since December 2026, PriFab ATS at `/products/prifab-ats`) appear as `ProductCard`s in the "Our products" grid, with their content in a data file (`src/data/prifabAts.ts`) and real screenshots under `public/images/<id>/`.
 - **Solutions page:** problem first, then how PriFab helps, what should change and the services or products involved. Link to Products rather than repeating product detail or Services copy.
 
 ## 5. Content standards

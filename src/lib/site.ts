@@ -173,6 +173,7 @@ export const PRIMARY_NAV: NavItem[] = [
           { label: 'VanSales', href: '/products#vansales', note: 'Field and van sales, stock and routes' },
           { label: 'Merchandising Solution', href: '/products#merchandising', note: 'Retail execution and shelf compliance' },
           { label: 'Asset Management Platform', href: '/products#asset-platform', note: 'Asset tagging, custody and scanning' },
+          { label: 'PriFab ATS', href: '/products/prifab-ats', note: 'IT staffing and recruitment management' },
           { label: 'Business management tools', href: '/products#more-products', note: 'HRMS, CRM, billing, admissions' },
         ],
       },
@@ -181,6 +182,7 @@ export const PRIMARY_NAV: NavItem[] = [
         links: [
           { label: 'Request a VanSales demo', href: '/contact?service=product-vansales' },
           { label: 'Request a Merchandising demo', href: '/contact?service=product-merchandising' },
+          { label: 'Request a PriFab ATS demo', href: '/products/prifab-ats#demo' },
         ],
       },
     ],
@@ -223,6 +225,8 @@ export const CTAS = {
   consultation: PRIMARY_CTA,
   vansalesDemo: { label: 'Request a VanSales demo', href: '/contact?service=product-vansales' },
   merchandisingDemo: { label: 'Request a Merchandising demo', href: '/contact?service=product-merchandising' },
+  /** The PriFab ATS demo form is on the product page itself. */
+  atsDemo: { label: 'Request a PriFab ATS demo', href: '/products/prifab-ats#demo' },
   contact: { label: 'Contact PriFab', href: '/contact' },
   hire: HIRE_CTA,
   aiProject: { label: 'Discuss an AI project', href: '/services/ai-engineering#enquiry' },

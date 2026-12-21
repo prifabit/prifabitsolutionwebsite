@@ -10,6 +10,8 @@ Status values:
 - **Owner decision:** a choice only PriFab can make (naming, publication).
 - **Removed:** taken off the public site until it is confirmed.
 
+Revised 21 December 2026 (PriFab ATS): section M added for the new `/products/prifab-ats` page, its demo form and the PriFab ATS card on `/products`.
+
 Revised 3 December 2026 (V3): A9 reclassified (the blog no longer shows built-in articles); B1–B7 locations updated after the homepage rewrite; C5–C7, D4–D6 and G1–G4 added for the repositioning and blog changes.
 
 Revised 3 December 2026 (V3.1, visual refinement): B12 updated to the seven owner-named stages; B1–B6 locations updated after the engineering support consolidation; C3 updated; C8–C10 added (service deliverables, engagement models, hero copy); C6 extended (solution headlines and outcomes); D2 extended (payment processing restored); D4 rewritten with the three naming options; D7–D8 added (product showcases, sales and distribution diagram).
@@ -202,3 +204,19 @@ Implemented on `claude/project-thread-mlh5ze` (13 December 2026). The owner brie
 | L16 | **Homepage facts tiles**: 13 case studies, 7 sectors, 7 kinds of role, 7 products, all computed from `src/data` at build time | Home | Source-backed. No action |
 | L17 | **Testimonials**: none published. `src/data/testimonials.ts` is empty, so the testimonial carousel does not render. Add a testimonial only with the client's written approval | Home | **Owner action** if approved testimonials exist |
 | L18 | **Product name**: the brief says "Elite VanSales"; the site keeps "VanSales" as in the product evidence pack (register D4 still open) | Home, Products | **Owner decision, open** (D4) |
+
+## M. PriFab ATS product page (21 December 2026)
+
+Source: the owner-supplied product pack `prifab-ats-website-assets.zip` (`facts.md`, `facts.json`, `screens.md`, `open-questions.md`) and the owner's brief for this page. Every capability on the page is listed as "Live" in `facts.md`. Content lives in `src/data/prifabAts.ts`.
+
+| # | Item | Location | Status |
+|---|---|---|---|
+| M1 | **Product name.** The brief names the product "PriFab ATS"; `open-questions.md` item 1 says "Confirmed as ATS Portal", and the app's own login page and mobile app use "ATS Portal" (its footer shows "PriFab ATS"). The site uses **PriFab ATS**, as the brief instructs | `src/data/products.ts`, `src/data/prifabAts.ts`, Products menu, footer, contact form | **Owner decision.** Confirm "PriFab ATS" as the public name. A rename is a data change plus the CTA labels |
+| M2 | **Real product screenshots.** Eight screens from the pack (fictional demo data), converted to WebP. The "Application and AI Settings" screen is **cropped to the branding panel**, because the full screen names AI providers and `open-questions.md` item 4 says not to name providers publicly. Captions say "fictional demo data". Approval: the owner supplied them for this page | `public/images/prifab-ats/`, ATS page hero and gallery | Verify. Owner to confirm the demo data shown (for example "0% selection rate" on the dashboard) is acceptable on the public site |
+| M3 | **Deployment and commercial terms:** separate instance per customer organisation; multiple client and vendor organisations within a deployment; pricing on discussion; accounts created by the customer's administrator, no public sign-up | ATS page (hero chips, "Deployment and commercial terms", FAQs) | From the brief and `facts.md` sections 9 and 11. Verify wording |
+| M4 | **Negative statements in FAQs**, written to avoid unsupported claims: not a shared multi-tenant service; WhatsApp sharing is by share link, not automated through the WhatsApp Business API; no Google or Outlook calendar sync; web and mobile apps need a network connection | ATS page FAQs | Verify. Remove a statement if PriFab prefers not to mention it |
+| M5 | **AI wording.** "Configurable AI-assisted recruitment": works with the AI provider and model the administrator chooses, a built-in parser as a fallback, and AI output is a suggestion for the team to review. No provider is named | ATS page AI section, FAQs, benefits | Verify |
+| M6 | **Mobile companion apps:** iOS and Android; push notifications; interviews, submissions and booked screening slots loaded live; messaging; light and dark themes; distributed through app stores or privately. No mobile screenshots (excluded in `screens.md`) | ATS page mobile section | Verify, and confirm store availability before linking to any store listing |
+| M7 | **Problem statements and benefits** (for example "Commercial details stay internal", "Built around staffing vendors") restate the business problem and live features in `facts.md`. No metrics, customer names, logos or testimonials | ATS page | Verify |
+| M8 | **Demo CTA** "Request a PriFab ATS demo" implies a demo can be arranged. The form sends through the existing enquiry path (`service = "product-prifab-ats"`) | ATS page, Products page card, Products menu, contact form option | Verify a demo environment exists |
+| M9 | **SoftwareApplication structured data** has no `offers` or rating, because pricing is on discussion and no ratings exist. Google's software rich result needs one of those, so the page may not get that rich result; the data is still valid | `src/pages/PrifabAts.tsx` | For information |

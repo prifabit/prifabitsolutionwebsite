@@ -47,7 +47,7 @@ const llms = [
   '## Products',
   '',
   `- [Products](${url('/products')}): PriFab's own business software`,
-  ...PRODUCTS.map((p) => `- [${p.name}](${url('/products')}): ${p.tagline}. ${p.description}`),
+  ...PRODUCTS.map((p) => `- [${p.name}](${url(p.page ?? '/products')}): ${p.tagline}. ${p.description}`),
   '',
   '## Case studies',
   '',
@@ -174,7 +174,7 @@ const siteData = {
     ...PILLARS.map((p) => ({ id: p.id, name: p.name, url: url(p.href), summary: p.summary, capabilities: p.capabilities })),
     ...specialist.map((s) => ({ id: s.slug, name: s.name, url: url(s.href), summary: s.summary, pillar: s.pillar, technologies: s.technologies })),
   ],
-  products: PRODUCTS.map((p) => ({ id: p.id, name: p.name, tagline: p.tagline, description: p.description, audience: p.audience, features: p.features, url: url('/products') })),
+  products: PRODUCTS.map((p) => ({ id: p.id, name: p.name, tagline: p.tagline, description: p.description, audience: p.audience, features: p.features, url: url(p.page ?? '/products') })),
   caseStudies: CASE_STUDIES.map((c) => ({
     slug: c.slug,
     title: c.title,
@@ -199,6 +199,8 @@ const routes = [
   ...STATIC_ROUTES,
   ...PILLARS.map((p) => p.href.slice(1)),
   ...SERVICES.map((s) => s.href.slice(1)),
+  // Products with a page of their own (e.g. products/prifab-ats).
+  ...PRODUCTS.filter((p) => p.page).map((p) => p.page.slice(1)),
   ...CASE_STUDIES.map((c) => `case-studies/${c.slug}`),
 ];
 const unique = [...new Set(routes)].sort();

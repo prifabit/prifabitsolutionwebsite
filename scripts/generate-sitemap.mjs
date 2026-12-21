@@ -28,6 +28,7 @@ const pages = [
   ['/services', '0.9', 'monthly'],
   ['/solutions', '0.8', 'monthly'],
   ['/products', '0.8', 'monthly'],
+  ['/products/prifab-ats', '0.8', 'monthly'],
   // The four service pillars (src/App.tsx). /services/staff-augmentation comes from services.ts.
   ['/services/ai-engineering', '0.9', 'monthly'],
   ['/services/software-engineering', '0.9', 'monthly'],

@@ -22,6 +22,7 @@ const SERVICE_OPTIONS = [
   { value: 'application-maintenance-support', label: 'Maintenance and support for an existing application' },
   { value: 'product-vansales', label: 'VanSales demo' },
   { value: 'product-merchandising', label: 'Merchandising solution demo' },
+  { value: 'product-prifab-ats', label: 'PriFab ATS demo' },
   { value: 'products', label: 'Another PriFab product (HRMS, CRM, billing, admissions)' },
   { value: 'it-outsourcing', label: 'A project or workstream delivered by PriFab' },
   { value: 'dedicated-development-teams', label: 'A long-term dedicated development team' },

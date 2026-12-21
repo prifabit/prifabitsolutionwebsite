@@ -25,7 +25,7 @@ const extraRoutes = ['/admin/login', '/this-page-does-not-exist', '/case-studies
 
 const WIDTHS = [360, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const SHOT_WIDTHS = { 390: 'mobile', 1440: 'desktop' };
-const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/services/ai-engineering', '/services/staff-augmentation', '/services/software-engineering', '/services/data-services', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
+const KEY_PAGES = ['/', '/services', '/solutions', '/services/ui-ux-product-engineering', '/services/ai-engineering', '/services/staff-augmentation', '/services/software-engineering', '/services/data-services', '/hire-developers', '/case-studies', '/case-studies/enterprise-analytics-performance', '/case-studies/trade-management-dashboard', '/about', '/industries', '/technologies', '/products', '/products/prifab-ats', '/careers', '/blog', '/contact', '/privacy-policy', '/this-page-does-not-exist'];
 const IGNORE_CONSOLE = /example\.supabase\.co|Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_TUNNEL|ERR_CONNECTION|Error fetching|Error loading|fonts\.g|google-analytics|googletagmanager|is_admin\(\) check unavailable/i;
 
 const launch = { args: ['--no-sandbox'] };
@@ -776,6 +776,48 @@ if (ONLY_CONSENT) {
   await page.waitForSelector('text=We have your request', { timeout: 5000 }).catch(() => {});
   test('Hiring: success and structured payload (country, experience and headcount in the message)', (await page.locator('text=We have your request').count()) > 0 && captured?.service === 'staff-augmentation' && /Number of developers:/.test(captured?.message || '') && /Country: United Kingdom/.test(captured?.message || '') && /Experience level:/.test(captured?.message || ''), captured?.service);
 
+  // PriFab ATS demo form (/products/prifab-ats#demo): validation, failure with email fallback, success payload.
+  captured = null;
+  mode = 'fail';
+  await page.goto(BASE + '/products/prifab-ats#demo', { waitUntil: 'networkidle' });
+  await page.click('#demo form button[type=submit]');
+  const atsErrIds = await page.$$eval('#demo .field-error', (els) => els.map((e) => e.id));
+  const atsDescribed = await page.getAttribute('#ats-country', 'aria-describedby');
+  test('ATS demo: empty submit shows 6 inline errors linked to fields', atsErrIds.length === 6 && atsDescribed === 'ats-country-err' && captured === null, atsErrIds);
+  await page.fill('#ats-name', 'QA Recruiter');
+  await page.fill('#ats-email', 'not-an-email');
+  await page.fill('#ats-company', 'Example Staffing Ltd');
+  await page.fill('#ats-country', 'United Kingdom');
+  await page.selectOption('#ats-users', '6 to 15');
+  await page.selectOption('#ats-process', 'Spreadsheets and email');
+  await page.click('#demo form button[type=submit]');
+  test('ATS demo: invalid business email rejected', (await page.locator('#ats-email-err').count()) === 1 && captured === null);
+  await page.fill('#ats-email', 'talent@example.co.uk');
+  await page.fill('#ats-message', 'We work with about ten vendors and want to see the vendor portal.');
+  await page.waitForTimeout(2600);
+  await page.click('#demo form button[type=submit]');
+  await page.waitForSelector('#demo [role=alert]', { timeout: 5000 }).catch(() => {});
+  const atsAlert = (await page.locator('#demo [role=alert]').first().textContent().catch(() => '')) || '';
+  const atsMailto = (await page.getAttribute('#demo [role=alert] a[href^="mailto:"]', 'href').catch(() => '')) || '';
+  test('ATS demo: backend failure keeps input and offers email fallback', /could not send/i.test(atsAlert) && /info%40prifabit\.com|info@prifabit\.com/.test(atsMailto) && /United%20Kingdom/.test(atsMailto) && (await page.inputValue('#ats-company')) === 'Example Staffing Ltd', atsAlert.slice(0, 80));
+  mode = 'ok';
+  await page.click('#demo form button[type=submit]');
+  await page.waitForSelector('text=We have your demo request', { timeout: 5000 }).catch(() => {});
+  const atsMsg = captured?.message || '';
+  test(
+    'ATS demo: success state and structured payload through the existing enquiry path',
+    (await page.locator('text=We have your demo request').count()) > 0 &&
+      captured?.service === 'product-prifab-ats' &&
+      captured?.company === 'Example Staffing Ltd' &&
+      captured?.status === 'new' &&
+      /Country: United Kingdom/.test(atsMsg) &&
+      /Recruitment users: 6 to 15/.test(atsMsg) &&
+      /Current recruitment process: Spreadsheets and email/.test(atsMsg) &&
+      /ten vendors/.test(atsMsg),
+    { service: captured?.service, message: atsMsg.slice(0, 160) },
+  );
+
+
   // Forms (V3.2.3): failure-state preservation, message length, service value, spam signals, field limits, privacy.
   {
     let reads = 0;
@@ -1210,6 +1252,54 @@ if (ONLY_CONSENT) {
   const vsText = (await page.locator('#vansales').textContent()) || '';
   test('Products: VanSales claims no messaging bot or payment processing (register D10)', !/messaging bot|payment processing/i.test(vsText));
   test('Products: VanSales demo CTA wording', (await page.locator('#vansales a:has-text("Request a VanSales demo")').count()) >= 1);
+  const cardLinks = await page.$$eval('section[aria-labelledby="product-overview-h"] article', (as) => as.map((a) => [a.querySelector('h3')?.textContent, [...a.querySelectorAll('a')].map((l) => l.getAttribute('href'))]));
+  test(
+    'Products: reusable product cards for the lead products and PriFab ATS with correct links',
+    cardLinks.length === 4 &&
+      cardLinks.some(([n, l]) => n === 'PriFab ATS' && l.includes('/products/prifab-ats') && l.includes('/products/prifab-ats#demo')) &&
+      cardLinks.some(([n, l]) => n === 'VanSales' && l.includes('/products#vansales') && l.includes('/contact?service=product-vansales')),
+    cardLinks,
+  );
+  await page.click('section[aria-labelledby="product-overview-h"] a[href="/products/prifab-ats"]');
+  await page.waitForURL('**/products/prifab-ats');
+  await page.waitForSelector('h1');
+  const ats = await page.evaluate(() => {
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => { try { return JSON.parse(x.textContent || ''); } catch { return null; } });
+    const app = ld.find((x) => x && x['@type'] === 'SoftwareApplication');
+    return {
+      h1: document.querySelector('h1')?.textContent,
+      title: document.title,
+      desc: document.querySelector('meta[name="description"]')?.getAttribute('content'),
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      og: document.querySelector('meta[property="og:image"]')?.getAttribute('content'),
+      app: app ? { name: app.name, category: app.applicationCategory, url: app.url, offers: 'offers' in app, screenshots: (app.screenshot || []).length } : null,
+      faq: ld.some((x) => x && x['@type'] === 'FAQPage'),
+      sections: ['problems', 'features', 'workflow', 'portals', 'ai', 'screens', 'mobile', 'benefits', 'faqs', 'demo'].filter((id) => document.getElementById(id)),
+      heroImg: (() => { const i = document.querySelector('main section img'); return i ? { ok: i.complete && i.naturalWidth > 0, alt: i.alt.length } : null; })(),
+    };
+  });
+  test('ATS page: h1, exact SEO title and description, canonical and OG image', ats.h1 === 'PriFab ATS' && ats.title === 'PriFab ATS – Applicant Tracking & IT Staffing Software' && ats.desc === 'Manage IT recruitment, staffing vendors, candidate submissions, interviews and AI-assisted screening with PriFab ATS. Request a personalised demo.' && ats.canonical === 'https://prifabit.com/products/prifab-ats' && /og-prifab-ats\.jpg$/.test(ats.og || ''), ats);
+  test('ATS page: SoftwareApplication and FAQPage JSON-LD (no invented offer)', ats.app?.name === 'PriFab ATS' && ats.app.category === 'BusinessApplication' && ats.app.url === 'https://prifabit.com/products/prifab-ats' && !ats.app.offers && ats.app.screenshots === 8 && ats.faq, ats.app);
+  test('ATS page: all ten content sections after the hero are present', ats.sections.length === 10, ats.sections);
+  test('ATS page: hero screenshot loads with alt text', ats.heroImg?.ok && ats.heroImg.alt > 20, ats.heroImg);
+  const counts = await page.evaluate(() => ({ features: document.querySelectorAll('#features article').length, steps: document.querySelectorAll('#workflow ol > li').length, portals: [...document.querySelectorAll('#portals h3')].map((h) => h.textContent), ai: document.querySelectorAll('#ai li').length, faqs: document.querySelectorAll('#faqs details').length }));
+  test('ATS page: 6 feature groups, 5 workflow steps, 5 portals, 4 AI capabilities, FAQs', counts.features === 6 && counts.steps === 5 && counts.portals.join('|') === 'Admin portal|Manager portal|Sales portal|HR portal|Vendor portal' && counts.ai === 4 && counts.faqs >= 6, counts);
+  // Every screenshot tab loads its image; arrow keys move between tabs.
+  const tabCount = await page.locator('#screens [role=tab]').count();
+  const shots = [];
+  for (let i = 0; i < tabCount; i++) {
+    await page.locator('#screens [role=tab]').nth(i).click();
+    await page.waitForFunction(() => { const im = document.querySelector('#ats-screen-panel img'); return im && im.complete && im.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
+    shots.push(await page.evaluate(() => { const im = document.querySelector('#ats-screen-panel img'); return { src: im?.currentSrc.split('/').pop(), ok: Boolean(im && im.complete && im.naturalWidth > 0), sel: document.querySelector('#screens [role=tab][aria-selected=true]')?.textContent }; }));
+  }
+  test('ATS page: all 8 screenshots load from the gallery tabs', tabCount === 8 && shots.every((x) => x.ok), shots);
+  await page.locator('#screens [role=tab]').first().focus();
+  await page.keyboard.press('ArrowRight');
+  test('ATS page: arrow keys move between screenshot tabs', (await page.evaluate(() => document.activeElement?.getAttribute('aria-selected') === 'true' && document.activeElement?.textContent)) === 'Requirements');
+  const screenText = (await page.locator('main').textContent()) || '';
+  const banned = ['multi-tenant SaaS', 'offline mode', 'WhatsApp Business API integration', 'Google Calendar sync', 'single sign-on', 'two-factor', 'OpenAI', 'Gemini', 'DeepSeek', 'testimonial'].filter((w) => screenText.toLowerCase().includes(w.toLowerCase()));
+  test('ATS page: no unsupported claims or AI provider names in visible copy', banned.length === 0, banned);
+  test('ATS page: demo section shows info@prifabit.com and +91 78800 97779', (await page.locator('#demo a[href="mailto:info@prifabit.com"]').count()) === 1 && (await page.locator('#demo a[href="tel:+917880097779"]').count()) === 1);
   await page.goto(BASE + '/solutions', { waitUntil: 'networkidle' });
   const solutionIds = await page.$$eval('main section[id]', (ss) => ss.map((x) => x.id));
   const EXPECTED_SOLUTIONS = ['business-automation', 'enterprise-workflow', 'digital-platforms', 'sales-distribution', 'hr-operations', 'data-ai', 'education'];

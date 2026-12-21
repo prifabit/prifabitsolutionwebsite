@@ -49,7 +49,7 @@ import Picture from '../components/visual/Picture';
 import ProductScreenshot from '../components/products/ProductScreenshot';
 import useReveal from '../hooks/useReveal';
 import { ATTRIBUTION_LABELS, CASE_STUDIES, getCaseStudy, type CaseStudy } from '../data/caseStudies';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS, productHref } from '../data/products';
 import { PILLARS } from '../data/pillars';
 import { TECH_GROUPS } from '../data/technologies';
 import { PHOTOS } from '../data/images';
@@ -591,7 +591,7 @@ export default function Home() {
             <ul className="mt-4 flex flex-wrap gap-2">
               {otherProducts.map((p) => (
                 <li key={p.id}>
-                  <Link to="/products#more-products" className="inline-flex rounded-full border border-white/15 px-3.5 py-1.5 text-sm text-ink-300 transition-colors hover:border-white/50 hover:text-white">
+                  <Link to={productHref(p)} className="inline-flex rounded-full border border-white/15 px-3.5 py-1.5 text-sm text-ink-300 transition-colors hover:border-white/50 hover:text-white">
                     {p.name}
                   </Link>
                 </li>

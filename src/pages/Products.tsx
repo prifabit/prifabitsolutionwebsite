@@ -3,6 +3,7 @@ import PageHero from '../components/ui/PageHero';
 import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
+import ProductCard from '../components/products/ProductCard';
 import { MerchandisingPreview, ProductFamilyVisual } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
 
@@ -12,12 +13,14 @@ const PREVIEWS: Record<string, JSX.Element> = {
 
 export default function Products() {
   const lead = PRODUCTS.filter((p) => p.lead);
-  const rest = PRODUCTS.filter((p) => !p.lead);
+  // Cards at the top: the lead products and any product with a page of its own.
+  const featured = PRODUCTS.filter((p) => p.lead || p.page);
+  const rest = PRODUCTS.filter((p) => !p.lead && !p.page);
   return (
     <>
       <Seo
-        title="Software Products: VanSales, Merchandising Solution, HRMS, CRM, Billing"
-        description="PriFab's own business software: VanSales for field sales, the Merchandising Solution for retail execution, asset management, HRMS, CRM, billing and admissions."
+        title="Software Products: VanSales, Merchandising, Asset Management, PriFab ATS"
+        description="PriFab's own business software: VanSales, the Merchandising Solution, asset management, PriFab ATS for IT staffing, HRMS, CRM, billing and admissions."
         path="/products"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -31,7 +34,7 @@ export default function Products() {
           { label: 'Home', href: '/' },
           { label: 'Products', href: '/products' },
         ]}
-        lede={<p>Alongside client work, PriFab develops its own products. VanSales and the Merchandising Solution are our lead products for sales, distribution and retail execution. Each product can be configured for your organisation.</p>}
+        lede={<p>Alongside client work, PriFab develops its own products. VanSales and the Merchandising Solution are our lead products for sales, distribution and retail execution, and PriFab ATS manages recruitment for IT staffing businesses. Each product can be configured for your organisation.</p>}
         aside={<ProductFamilyVisual />}
       >
         <ButtonLink to="/contact?service=product-vansales" track="products-hero" arrow>
@@ -42,7 +45,23 @@ export default function Products() {
         </ButtonLink>
       </PageHero>
 
-      <nav aria-label="Products on this page" className="border-b border-line bg-white">
+      <section aria-labelledby="product-overview-h" className="section">
+        <div className="shell">
+          <div className="max-w-2xl">
+            <h2 id="product-overview-h" className="font-display text-display-md">
+              Our products
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">Software for field sales, retail execution, asset management and IT recruitment, each available for a demo.</p>
+          </div>
+          <div className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-2">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <nav aria-label="Products on this page" className="border-y border-line bg-white">
         <ul className="shell flex flex-wrap gap-x-6 gap-y-2 py-4 text-sm">
           {lead.map((p) => (
             <li key={p.id}>

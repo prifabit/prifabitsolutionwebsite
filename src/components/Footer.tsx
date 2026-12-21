@@ -25,6 +25,7 @@ const columns = [
       { label: 'VanSales', href: '/products#vansales' },
       { label: 'Merchandising Solution', href: '/products#merchandising' },
       { label: 'Asset Management Platform', href: '/products#asset-platform' },
+      { label: 'PriFab ATS', href: '/products/prifab-ats' },
       { label: 'All products', href: '/products' },
       { label: 'Solutions by problem', href: '/solutions' },
     ],
