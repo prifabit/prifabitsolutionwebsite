@@ -2,7 +2,7 @@
  * WebMCP tools for in-browser AI agents (agent readiness, December 2026).
  *
  * Registered once on page load through the WebMCP API
- * (document.modelContext.registerTool; older builds expose it on navigator).
+ * (window.toolManager, document.modelContext or navigator.modelContext).
  * Browsers without WebMCP skip this silently. Every tool is read-only or only
  * opens a page: nothing is submitted or stored for the visitor. The enquiry
  * tool opens the contact form with a topic chosen; the person still fills in
@@ -167,17 +167,33 @@ const TOOLS: WebMcpTool[] = [
   },
 ];
 
+type Registry = { registerTool?: ModelContext['registerTool'] };
+
+/**
+ * Register the tools with every WebMCP registry the browser offers:
+ * window.toolManager (the spec draft), document.modelContext (current Chrome)
+ * and navigator.modelContext (older builds and polyfills). Runs before React
+ * renders, and never throws, so a WebMCP problem cannot break the page.
+ */
 export function registerWebMcpTools() {
   if (typeof window === 'undefined') return;
-  const targets = [(document as unknown as { modelContext?: ModelContext }).modelContext, (navigator as unknown as { modelContext?: ModelContext }).modelContext];
-  const contexts = [...new Set(targets.filter((c): c is ModelContext => Boolean(c && typeof c.registerTool === 'function')))];
-  for (const context of contexts) {
+  const candidates: unknown[] = [];
+  try {
+    candidates.push((window as unknown as { toolManager?: Registry }).toolManager);
+    candidates.push((document as unknown as { modelContext?: Registry }).modelContext);
+    candidates.push((navigator as unknown as { modelContext?: Registry }).modelContext);
+  } catch {
+    return;
+  }
+  const registries = [...new Set(candidates)].filter((r): r is ModelContext => Boolean(r) && typeof (r as Registry).registerTool === 'function');
+  for (const registry of registries) {
     for (const tool of TOOLS) {
       try {
-        // registerTool may return a promise; a rejected registration must not break the page.
-        Promise.resolve(context.registerTool(tool)).catch(() => undefined);
+        const result = registry.registerTool(tool);
+        // registerTool may return a promise; a rejected registration must not surface as an error.
+        if (result && typeof (result as Promise<unknown>).then === 'function') (result as Promise<unknown>).then(undefined, () => undefined);
       } catch {
-        // Already registered or not allowed here: ignore.
+        // Already registered under another registry name, or not allowed here: ignore.
       }
     }
   }

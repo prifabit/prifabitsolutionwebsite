@@ -6,13 +6,29 @@
   "description": "Read-only facts about PriFab IT Solutions: services, products, case studies and contacts.",
   "websiteUrl": "https://prifabit.com/",
   "icons": [
-    { "src": "https://prifabit.com/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+    {
+      "src": "https://prifabit.com/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
   ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://prifabit.com/mcp",
-      "supportedProtocolVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]
+      "supportedProtocolVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26"
+      ]
     }
   ]
 }

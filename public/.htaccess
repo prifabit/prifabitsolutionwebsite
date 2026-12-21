@@ -92,8 +92,10 @@ AddCharset utf-8 .md .txt .json
     Header append Vary "Accept"
     Header set Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
   </FilesMatch>
+  # The Markdown homepage is also served at "/": keep it out of shared caches
+  # (the Hostinger CDN), so browsers asking for "/" never get the Markdown.
   <FilesMatch "^index\.md$">
-    Header set Cache-Control "public, max-age=0, must-revalidate"
+    Header set Cache-Control "private, no-store"
   </FilesMatch>
 
   # Agent discovery files: readable from any origin, cached for an hour.
