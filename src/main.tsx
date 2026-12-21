@@ -16,6 +16,10 @@ import './index.css';
 // (defence in depth and clean URLs; see lib/safePath.ts).
 normaliseCurrentUrl();
 
+// WebMCP tools for in-browser AI agents (src/lib/webmcp.ts), registered on
+// page load before React renders; a no-op in browsers without WebMCP.
+registerWebMcpTools();
+
 const container = document.getElementById('root')!;
 const app = (
   <StrictMode>
@@ -35,5 +39,3 @@ if (container.hasChildNodes() && window.location.pathname === '/') {
   createRoot(container).render(app);
 }
 
-// WebMCP tools for in-browser AI agents (src/lib/webmcp.ts); no-op elsewhere.
-registerWebMcpTools();
