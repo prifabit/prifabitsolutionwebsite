@@ -5,6 +5,16 @@
 export const SITE_URL = 'https://prifabit.com';
 export const COMPANY_NAME = 'PriFab IT Solutions';
 
+/**
+ * Pre-launch hosts (beta.prifabit.com and any other beta.* host) must not be
+ * indexed. Pages there get a noindex robots tag in the browser; the matching
+ * X-Robots-Tag response header is set in public/.htaccess. The production
+ * domain is never matched.
+ */
+export function isPreLaunchHost(hostname: string): boolean {
+  return /^beta\./i.test(hostname);
+}
+
 export const CONTACT = {
   email: 'info@prifabit.com', // CONFIRM: existing site also shows contact@prifabit.com
   careersEmail: 'hr@prifabit.com',
@@ -14,10 +24,9 @@ export const CONTACT = {
   hours: 'Monday to Friday, 10:00 to 19:00 IST',
 } as const;
 
-// CONFIRM: LinkedIn company URL is taken from the existing seed data and
-// structured data; it has not been verified against a live page.
+// LinkedIn company page, supplied by PriFab (December 2026).
 export const SOCIAL = {
-  linkedin: 'https://www.linkedin.com/company/prifab-it-solutions',
+  linkedin: 'https://in.linkedin.com/company/prifabitsolutions',
 } as const;
 
 export interface Office {
@@ -70,6 +79,8 @@ export interface NavLinkItem {
 
 export interface NavGroup {
   heading?: string;
+  /** Makes the group heading a link (the pillar page in the Services menu). */
+  href?: string;
   links: NavLinkItem[];
 }
 
@@ -86,15 +97,17 @@ export interface NavItem {
   mega?: boolean;
   /** Paths (prefixes) that mark this section as active. */
   match: string[];
+  /** Shown in the desktop bar only from 1280 px (the header CTA covers it below). */
+  wideOnly?: boolean;
 }
 
 /*
- * Primary navigation (V3.2). Five sections plus the "Book a consultation" CTA.
- * Information architecture benchmarked against orangebitsindia.com (menu
- * depth and grouping only; no labels, layout or styling copied). Every link
- * points to an existing page or section: no placeholder pages. Labels are
- * written here, not imported from src/data, so the header does not pull the
- * service and solution data into the main bundle.
+ * Primary navigation (four-pillar repositioning, December 2026). The Services
+ * menu shows the four pillars in the owner's order: AI Engineering, Staff
+ * Augmentation, Software Engineering, Data Services. Every link points to an
+ * existing page or section: no placeholder pages. Labels are written here, not
+ * imported from src/data, so the header does not pull page data into the
+ * main bundle.
  */
 export const PRIMARY_NAV: NavItem[] = [
   {
@@ -103,53 +116,47 @@ export const PRIMARY_NAV: NavItem[] = [
     href: '/services',
     allLabel: 'All services',
     mega: true,
-    match: ['/services', '/staff-augmentation', '/hire-developers'],
+    match: ['/services', '/hire-developers'],
     groups: [
       {
-        heading: 'Build software',
+        heading: 'AI Engineering',
+        href: '/services/ai-engineering',
+        links: [
+          { label: 'RAG chatbots and knowledge assistants', href: '/services/ai-engineering#offerings' },
+          { label: 'AI agents and workflow automation', href: '/services/ai-engineering#use-cases' },
+          { label: 'Security, data access and approvals', href: '/services/ai-engineering#governance' },
+          { label: 'Discuss an AI project', href: '/services/ai-engineering#enquiry' },
+        ],
+      },
+      {
+        heading: 'Staff Augmentation',
+        href: '/services/staff-augmentation',
+        links: [
+          { label: 'Hire developers', href: '/hire-developers', note: 'React, Node.js, Python, React Native and more' },
+          { label: 'Dedicated development teams', href: '/services/dedicated-development-teams' },
+          { label: 'Project and workstream delivery', href: '/services/it-outsourcing' },
+        ],
+      },
+      {
+        heading: 'Software Engineering',
+        href: '/services/software-engineering',
         links: [
           { label: 'Custom software development', href: '/services/custom-software-development' },
           { label: 'Web application development', href: '/services/web-application-development' },
           { label: 'Mobile app development', href: '/services/mobile-app-development' },
           { label: 'Enterprise software development', href: '/services/enterprise-application-development' },
-          { label: 'E-commerce development', href: '/services/ecommerce-development' },
-          { label: 'UI/UX and product engineering', href: '/services/ui-ux-product-engineering' },
+          { label: 'Cloud and modernisation', href: '/services/cloud-devops-modernisation' },
+          { label: 'Maintenance and support', href: '/services/application-maintenance-support' },
         ],
       },
       {
-        heading: 'Modernise and automate',
+        heading: 'Data Services',
+        href: '/services/data-services',
         links: [
-          { label: 'AI and data solutions', href: '/services/ai-and-machine-learning' },
-          { label: 'Digital transformation', href: '/services/digital-transformation' },
-          { label: 'Cloud and application modernisation', href: '/services/cloud-devops-modernisation' },
-        ],
-      },
-      {
-        heading: 'Support and extend',
-        links: [
-          { label: 'Application maintenance and support', href: '/services/application-maintenance-support' },
-          { label: 'Engineering support', href: '/staff-augmentation', note: 'Engineering capacity for your own team' },
-          { label: 'Hire a developer', href: '/hire-developers', note: 'Developers, dedicated teams or a project' },
-        ],
-      },
-    ],
-  },
-  {
-    key: 'solutions',
-    label: 'Solutions',
-    href: '/solutions',
-    allLabel: 'All solutions',
-    match: ['/solutions'],
-    groups: [
-      {
-        links: [
-          { label: 'Sales, distribution and retail execution', href: '/solutions#sales-distribution', note: 'With VanSales and Merchandising' },
-          { label: 'Business process automation', href: '/solutions#business-automation' },
-          { label: 'Enterprise and workflow applications', href: '/solutions#enterprise-workflow' },
-          { label: 'SaaS and digital platforms', href: '/solutions#digital-platforms' },
-          { label: 'HR and internal operations', href: '/solutions#hr-operations' },
-          { label: 'Data and AI-enabled solutions', href: '/solutions#data-ai' },
-          { label: 'Education management', href: '/solutions#education' },
+          { label: 'Image and video annotation', href: '/services/data-services#annotation' },
+          { label: 'Text, audio and document data', href: '/services/data-services#annotation' },
+          { label: 'Quality review process', href: '/services/data-services#quality' },
+          { label: 'Discuss a data project', href: '/services/data-services#enquiry' },
         ],
       },
     ],
@@ -165,6 +172,7 @@ export const PRIMARY_NAV: NavItem[] = [
         links: [
           { label: 'VanSales', href: '/products#vansales', note: 'Field and van sales, stock and routes' },
           { label: 'Merchandising Solution', href: '/products#merchandising', note: 'Retail execution and shelf compliance' },
+          { label: 'Asset Management Platform', href: '/products#asset-platform', note: 'Asset tagging, custody and scanning' },
           { label: 'PriFab ATS', href: '/products/prifab-ats', note: 'IT staffing and recruitment management' },
           { label: 'Business management tools', href: '/products#more-products', note: 'HRMS, CRM, billing, admissions' },
         ],
@@ -180,30 +188,34 @@ export const PRIMARY_NAV: NavItem[] = [
     ],
   },
   { key: 'industries', label: 'Industries', href: '/industries', match: ['/industries'] },
+  { key: 'case-studies', label: 'Case Studies', href: '/case-studies', match: ['/case-studies'] },
   {
     key: 'company',
-    label: 'Company',
+    label: 'About Us',
     href: '/about',
     allLabel: 'About PriFab',
-    match: ['/about', '/case-studies', '/technologies', '/careers', '/blog', '/contact'],
+    match: ['/about', '/technologies', '/careers', '/solutions'],
     groups: [
       {
         links: [
           { label: 'About us', href: '/about' },
-          { label: 'How we deliver', href: '/#approach' },
-          { label: 'Case studies', href: '/case-studies' },
+          { label: 'How we deliver', href: '/about#approach' },
           { label: 'Technology expertise', href: '/technologies' },
+          { label: 'Solutions by business problem', href: '/solutions' },
           { label: 'Careers', href: '/careers' },
-          { label: 'Insights', href: '/blog' },
-          { label: 'Contact', href: '/contact' },
         ],
       },
     ],
   },
+  { key: 'insights', label: 'Insights', href: '/blog', match: ['/blog', '/insights'] },
+  { key: 'contact', label: 'Contact', href: '/contact', match: ['/contact'], wideOnly: true },
 ];
 
 /** The site-wide call to action, used in the header and mobile menu. */
-export const PRIMARY_CTA = { label: 'Book a consultation', href: '/contact?service=consultation' };
+export const PRIMARY_CTA = { label: 'Discuss your project', href: '/contact?service=consultation' };
+
+/** Secondary header action (Staff Augmentation conversion page). */
+export const HIRE_CTA = { label: 'Hire developers', href: '/hire-developers' };
 
 /*
  * Standard calls to action (V3.2 brief, section 7). Use these labels and
@@ -216,5 +228,8 @@ export const CTAS = {
   /** The PriFab ATS demo form is on the product page itself. */
   atsDemo: { label: 'Request a PriFab ATS demo', href: '/products/prifab-ats#demo' },
   contact: { label: 'Contact PriFab', href: '/contact' },
-  softwareProject: { label: 'Discuss a software project', href: '/contact?service=custom-software-development' },
+  hire: HIRE_CTA,
+  aiProject: { label: 'Discuss an AI project', href: '/services/ai-engineering#enquiry' },
+  dataProject: { label: 'Discuss a data project', href: '/services/data-services#enquiry' },
+  softwareProject: { label: 'Discuss a software project', href: '/services/software-engineering#enquiry' },
 } as const;

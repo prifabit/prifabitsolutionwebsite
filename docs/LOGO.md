@@ -5,22 +5,84 @@ Since V3.2 every logo on the site is drawn by one component,
 `src/config/brand.ts`. To change the logo, add the files and edit that one
 config file. No page or layout file needs to change.
 
-Until an official logo is configured, the site shows a plain text wordmark,
-"PriFab IT Solutions", set in the site font. It is a placeholder, not a logo
-design.
+**Current status (December 2026):** the official logo supplied by PriFab
+(`PF_IT_Logo.png`, 4000 × 4000 transparent PNG) is configured. See "Official
+logo files" below. If `logo` in `brand.ts` is ever set back to `null`, the site
+falls back to a plain text wordmark.
+
+## Official logo files
+
+The supplied file had a large empty margin (artwork 3593 × 994 inside a
+4000 × 4000 square). Only the transparent margin was trimmed; the artwork was
+not redrawn, recoloured or stretched.
+
+| File | Size | Use |
+|---|---|---|
+| `assets/brand/prifab-logo-master-original.png` | 3593 × 994 | Trimmed master exactly as supplied (not served) |
+| `assets/brand/prifab-logo-dark-master-original.png` | 3593 × 994 | Same, wordmark in white (not served) |
+| `assets/brand/prifab-logo-master.png` | 3593 × 994 | Working master with the heavier "IT solutions" line, see below (not served) |
+| `assets/brand/prifab-logo-dark-master.png` | 3593 × 994 | Working master with the wordmark in white (not served) |
+| `public/brand/prifab-logo.svg` | vector | Header, admin sign-in (preferred) |
+| `public/brand/prifab-logo-dark.svg` | vector | Footer (preferred) |
+| `public/brand/prifab-logo.png`, `@2x` | 280 × 80, 559 × 160 | Header, admin sign-in (fallback) |
+| `public/brand/prifab-logo-dark.png`, `@2x` | 280 × 80, 559 × 160 | Footer (dark ink). PF symbol unchanged, wordmark white for contrast |
+| `public/brand/prifab-logo-square.png` | 512 × 512 | Structured data (`schemaLogo`). Full logo on white |
+| `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` | 16–48 | Full logo, transparent |
+| `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | Full logo on white (listed in `site.webmanifest`) |
+| `public/og-image.jpg` | 1200 × 630 | Social share card, with the full logo |
+
+**Always use the full logo** (PF symbol plus "PriFab IT solutions"), everywhere,
+including favicons and social images. The owner asked (December 2026) that the
+PF symbol is never used on its own, so no symbol-only files are kept.
+
+### Heavier "IT solutions" line (December 2026)
+
+In the supplied artwork the "IT solutions" line is a very light weight (strokes
+about 26 px on the 994 px master, about 1 px in the header), so it was hard to
+read on phones. In the working masters each of its letters was grown evenly
+(same letter shapes, about 1.6 times the stroke weight), the letters were
+re-spaced so the gaps between them stay as supplied, and the line was scaled to
+its original width so it still ends flush under "PriFab". The PF symbol and
+"PriFab" are untouched. The originals are kept as `*-original.png`.
+
+`public/brand/prifab-logo.svg` and `prifab-logo-dark.svg` (viewBox 3641 × 1042,
+which is the 3593 × 994 artwork plus a 24-unit clear-space margin on every side,
+about 16 KB each) are traced from the working masters with
+`scripts/brand/vectorize-logo.py`: every letter and the PF symbol are vector
+paths, and the symbol's green gradient is sampled from the artwork. They match
+the master to 99.7 % (pixel overlap at full size), are self-contained (no fonts
+or linked images) and stay sharp at any size or screen density. The site uses
+the SVG and keeps the PNGs as the fallback. If PriFab's designer later supplies
+an original vector file, it can replace these.
 
 ## Where the logo appears
 
 | Place | Background | Variant used | Displayed height |
 |---|---|---|---|
-| Header (all pages) | White | `light` | 32 px on mobile, 36 px on tablet, 40 px on desktop |
-| Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 36 px |
+| Header (all pages) | White | `light` | 42 px below 640 px wide, 46 px from 640 px (artwork 40 and 44 px, about 55–60 % of the 72 px header; the files include a clear-space margin) |
+| Footer (all pages) | Dark ink | `dark`. If there is no `dark`, `light` is shown on a white plate | 44 px |
 | Admin sign-in | White | `light` | 40 px |
 
 The slot height is fixed, and the width follows the artwork's own proportions.
 Very wide logos are capped at 200–240 px wide, so a logo can never push the
 navigation over. The header stays 72 px tall whatever the logo is, so swapping
 it does not move anything else on the page.
+
+### Header spacing around the logo (December 2026)
+
+The logo size above is correct and should not be changed to "fit" the header.
+From 1280 px the header row (logo, seven nav items, two buttons) shares a
+1200 px content width, so its spacing is set to fit that width:
+
+- Nav items are 24 px apart from 1280 px (`xl:gap-6`) and 20 px below that.
+- The header buttons use 16 px side padding from 1024 px (`!px-4` on
+  "Hire developers", `lg:!px-4` on "Discuss your project").
+- Result: the logo artwork ends about 39.5 px before the first nav item (more
+  than the 24 px between items), and the right button sits on the same 40 px
+  margin as the logo on the left.
+
+If a nav item or a header button is added, re-check that the row still fits at
+1280 px rather than shrinking the logo (logo responsive audit, December 2026).
 
 ## Files to ask for
 

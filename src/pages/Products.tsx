@@ -4,11 +4,10 @@ import ButtonLink from '../components/ui/ButtonLink';
 import CtaBand from '../components/ui/CtaBand';
 import ProductShowcase from '../components/products/ProductShowcase';
 import ProductCard from '../components/products/ProductCard';
-import { MerchandisingPreview, ProductFamilyVisual, VanSalesPreview } from '../components/products/ProductPreviews';
+import { MerchandisingPreview, ProductFamilyVisual } from '../components/products/ProductPreviews';
 import { PRODUCTS } from '../data/products';
 
 const PREVIEWS: Record<string, JSX.Element> = {
-  vansales: <VanSalesPreview />,
   merchandising: <MerchandisingPreview />,
 };
 
@@ -20,8 +19,8 @@ export default function Products() {
   return (
     <>
       <Seo
-        title="Software Products: VanSales, Merchandising Solution, PriFab ATS, HRMS, CRM"
-        description="PriFab's own business software: VanSales, the Merchandising Solution, PriFab ATS for IT staffing and recruitment, HRMS, CRM, billing and admissions."
+        title="Software Products: VanSales, Merchandising, Asset Management, PriFab ATS"
+        description="PriFab's own business software: VanSales, the Merchandising Solution, asset management, PriFab ATS for IT staffing, HRMS, CRM, billing and admissions."
         path="/products"
         breadcrumbs={[
           { label: 'Home', href: '/' },
@@ -52,9 +51,9 @@ export default function Products() {
             <h2 id="product-overview-h" className="font-display text-display-md">
               Our products
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-600">Software for field sales, retail execution and IT recruitment, each available for a demo.</p>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">Software for field sales, retail execution, asset management and IT recruitment, each available for a demo.</p>
           </div>
-          <div className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-2">
             {featured.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -83,7 +82,7 @@ export default function Products() {
         <ProductShowcase key={p.id} product={p} preview={PREVIEWS[p.id]} shaded={i % 2 === 1} />
       ))}
 
-      <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20">
+      <section id="more-products" aria-labelledby="more-products-h" className="section scroll-mt-20 border-t border-line">
         <div className="shell">
           <div className="max-w-2xl">
             <h2 id="more-products-h" className="font-display text-display-md">

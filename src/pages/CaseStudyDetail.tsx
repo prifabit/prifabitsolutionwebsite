@@ -4,7 +4,6 @@ import { ArrowRight, Check } from 'lucide-react';
 import Seo from '../components/Seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import CtaBand from '../components/ui/CtaBand';
-import CaseVisual from '../components/CaseVisual';
 import NotFound from './NotFound';
 import { ATTRIBUTION_LABELS, ATTRIBUTION_NOTE, getCaseStudy, getRelatedCaseStudies } from '../data/caseStudies';
 import { trackEvent } from '../lib/analytics';
@@ -129,10 +128,6 @@ export default function CaseStudyDetail() {
         </div>
       </header>
 
-      <div className="shell">
-        <CaseVisual kind={study.visual} className="-mt-px aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]" />
-      </div>
-
       <article className="shell py-section">
         <div className="mx-auto max-w-5xl">
           <Block id="overview" title="Project overview">
@@ -191,8 +186,7 @@ export default function CaseStudyDetail() {
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {related.map((r) => (
               <li key={r.slug}>
-                <Link to={`/case-studies/${r.slug}`} className="group block bg-white">
-                  <CaseVisual kind={r.visual} className="aspect-[16/10]" label={false} />
+                <Link to={`/case-studies/${r.slug}`} className="group block h-full border border-line bg-white">
                   <div className="p-6">
                     <p className="meta">{r.industry}</p>
                     <p className="mt-2 text-lg font-medium leading-snug text-ink-900 group-hover:text-brand-700">{r.title}</p>

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { normaliseCurrentUrl } from './lib/safePath';
+import { registerWebMcpTools } from './lib/webmcp';
 // IBM Plex Sans is self-hosted (OFL licence) instead of loaded from Google Fonts:
 // no render-blocking third-party stylesheet, and visitor IP addresses are not
 // sent to a third party just to render text. Latin subset, the four weights used.
@@ -14,6 +15,10 @@ import './index.css';
 // Collapse repeated slashes and cap the path length before the router runs
 // (defence in depth and clean URLs; see lib/safePath.ts).
 normaliseCurrentUrl();
+
+// WebMCP tools for in-browser AI agents (src/lib/webmcp.ts), registered on
+// page load before React renders; a no-op in browsers without WebMCP.
+registerWebMcpTools();
 
 const container = document.getElementById('root')!;
 const app = (
@@ -33,3 +38,4 @@ if (container.hasChildNodes() && window.location.pathname === '/') {
   container.textContent = '';
   createRoot(container).render(app);
 }
+

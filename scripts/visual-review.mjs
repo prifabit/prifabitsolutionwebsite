@@ -9,7 +9,7 @@
  * Writes PNGs to screenshots/visual-review/ (override with VR_OUT):
  *   - Home, Services, Solutions, Products, About, Industries, Hire a
  *     developer, Case studies, Contact, full page at 1440px (desktop), 768px (tablet) and 390px (mobile)
- *   - Hero slides 1-4 at each width
+ *   - Hero section at each width
  *   - Desktop menus open (Services mega-menu, Solutions, Products, Company)
  *     at 1440px
  *   - Mobile navigation open, and with the Services section expanded, at 390px
@@ -108,14 +108,10 @@ for (const width of WIDTHS) {
     await shot(page, `${name}-${width}`, { fullPage: true });
   }
 
-  // Hero slides, captured as the hero section (H1 + carousel).
+  // Hero section (static since PR 5: H1 beside four service areas).
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await settle(page);
-  for (let i = 1; i <= 4; i++) {
-    await page.click(`button:has-text("Show slide ${i}")`);
-    await page.waitForTimeout(150);
-    await shotEl(page, 'section[aria-labelledby="home-h1"]', `hero-slide-${i}-${width}`);
-  }
+  await shotEl(page, 'section[aria-labelledby="home-h1"]', `hero-${width}`);
 
   // Product showcases and the featured solution area.
   await page.goto(BASE + '/products', { waitUntil: 'networkidle' });

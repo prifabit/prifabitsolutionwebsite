@@ -6,6 +6,8 @@ import Footer from './components/Footer';
 import SEOHead from './components/SEOHead';
 import { startAnalytics, trackPageView } from './lib/analytics';
 import CookieConsent from './components/privacy/CookieConsent';
+import RedirectTo from './components/RedirectTo';
+import AdminRoute from './components/admin/AdminRoute';
 
 // Route-level code splitting
 const Home = React.lazy(() => import('./pages/Home'));
@@ -25,7 +27,10 @@ const BlogPost = React.lazy(() => import('./pages/BlogPost'));
 const Contact = React.lazy(() => import('./pages/Contact'));
 const Admin = React.lazy(() => import('./pages/Admin'));
 const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
-const StaffAugmentation = React.lazy(() => import('./pages/StaffAugmentation'));
+const AiEngineering = React.lazy(() => import('./pages/pillars/AiEngineering'));
+const StaffAugmentation = React.lazy(() => import('./pages/pillars/StaffAugmentation'));
+const SoftwareEngineering = React.lazy(() => import('./pages/pillars/SoftwareEngineering'));
+const DataServices = React.lazy(() => import('./pages/pillars/DataServices'));
 const HireDevelopers = React.lazy(() => import('./pages/HireDevelopers'));
 const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
 const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
@@ -93,8 +98,15 @@ export function AppContent() {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/services" element={<Services />} />
+                {/* The four service pillars, in the owner's order. Static paths outrank /services/:slug. */}
+                <Route path="/services/ai-engineering" element={<AiEngineering />} />
+                <Route path="/services/staff-augmentation" element={<StaffAugmentation />} />
+                <Route path="/services/software-engineering" element={<SoftwareEngineering />} />
+                <Route path="/services/data-services" element={<DataServices />} />
                 <Route path="/services/:slug" element={<ServiceDetail />} />
-                <Route path="/staff-augmentation" element={<StaffAugmentation />} />
+                {/* Moved in the four-pillar repositioning (301s in public/.htaccess and _redirects). */}
+                <Route path="/staff-augmentation" element={<RedirectTo to="/services/staff-augmentation" />} />
+                <Route path="/insights" element={<RedirectTo to="/blog" />} />
                 <Route path="/hire-developers" element={<HireDevelopers />} />
                 <Route path="/solutions" element={<Solutions />} />
                 <Route path="/products" element={<Products />} />
@@ -110,8 +122,8 @@ export function AppContent() {
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
                 <Route path="/terms" element={<Terms />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
+                <Route path="/admin/login" element={<AdminRoute><AdminLogin /></AdminRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

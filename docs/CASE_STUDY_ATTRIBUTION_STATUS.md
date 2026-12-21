@@ -10,7 +10,7 @@ This file is public-safe: it contains no end-customer, partner or project names.
 | `partner` | "Delivered through a technology partner. End customer not named." | The source names a delivery or technology partner. The partner is never shown as the end customer |
 | `withheld` | "Individual engineer contribution. Client identity withheld." | The source documents a PriFab engineer's role, but not the contracting route |
 
-Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. The visuals are labelled "Illustrative".
+Every study also states that it covers the engineer's documented contribution, not ownership of the wider platform. Since PR 5 (December 2026) no drawn visuals are shown for case studies; they are text-led. On the owner's instruction, the closing clause of the shared attribution note ("and the visuals are illustrative rather than screenshots of client systems") was removed; the rest of the note is unchanged.
 
 ## Status by study
 
@@ -29,8 +29,25 @@ Every study also states that it covers the engineer's documented contribution, n
 | CS-11 | AI-enabled fashion e-commerce storefront | **partner** | Front-End Developer | none | Same partner as CS-10 | Pending |
 | CS-12 | Simplified trade management dashboard for a pension fund | withheld | Front-End Developer | none | **Discontinued by the client after a change in priorities.** Shown as engineering work, not as a launched product | Pending |
 | CS-13 | Backend services for a B2C vehicle insurance platform | withheld | Backend Developer | none | | Pending |
+| CS-14 | Order management and portfolio tracking for a trading platform | withheld | Full Stack Developer | none | Added December 2026 (portfolio C) | Pending |
+| CS-15 | Reliability and observability for a multi-model AI chatbot platform | withheld | AI Developer | 40% fewer system failures | Portfolio C | Pending |
+| CS-16 | AI patient assistant grounded in verified medical documents | withheld | AI Engineer | none | Portfolio C | Pending |
+| CS-17 | AI stock analysis assistant with sentiment and trend prediction | withheld | AI Full Stack Developer | 90% less stock analysis time | Portfolio C | Pending |
+| CS-18 | AI research assistant for equity analysis and options strategies | withheld | AI Engineer | none | Portfolio C | Pending |
+| CS-19 | AI knowledge assistant for enterprise employee support | withheld | Senior Mobile Consultant / Lead React Dev | none | Updated portfolio A | Pending |
+| CS-20 | Real-time bus tracking app for daily commuters | withheld | Senior Mobile Consultant / Lead React Dev | none | Updated portfolio A | Pending |
 
 ## Verification performed
+
+### December 2026 update
+- Two further documents were supplied: an updated portfolio A (10 studies, one of them listed twice) and a new portfolio C (5 studies).
+- Duplicates skipped: the updated portfolio A repeats CS-01 to CS-08 (the property owner app appears twice in the document). These were not added again. Its two new studies became CS-19 and CS-20.
+- Portfolio C had no overlap with existing studies. Its five studies became CS-14 to CS-18.
+- New figures, both in portfolio C: 40% fewer system failures (CS-15) and 90% less stock analysis time (CS-17). No other numbers were added.
+- No product, client or partner names from the new documents were added to `src/`.
+- Case study cards for the two new sectors (enterprise AI, transport) use the existing neutral software and AI photos until dedicated photos are chosen.
+
+### Earlier verification
 
 - Every number in `src/data/caseStudies.ts` was matched against the two source documents. Only 40s, 5s and 30% occur in the data, and all three are in the source.
 - Removed "through a dedicated engineering engagement", which is not in the source, from 10 studies.

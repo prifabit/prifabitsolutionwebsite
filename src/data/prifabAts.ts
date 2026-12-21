@@ -8,7 +8,7 @@
 // operation; no automated WhatsApp Business API; no Google or Outlook
 // calendar sync; no ERP, payment or SMS integrations; no shared multi-tenant
 // SaaS; no metrics, customer counts or certifications. AI providers are not
-// named (open-questions.md, item 4). See register section L in
+// named (open-questions.md, item 4). See register section M in
 // docs/CONTENT_VERIFICATION_REGISTER.md.
 
 export const ATS_PATH = '/products/prifab-ats';

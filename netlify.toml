@@ -8,12 +8,27 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# "/" is the prerendered homepage (index.html); every other route gets the
-# SPA shell (app.html). Existing files are served first.
+# "/" is the prerendered homepage (index.html); real routes get the SPA shell
+# (app.html) and every other URL a 404. The route rules are in
+# public/_redirects, completed at build time by scripts/agent-files.mjs
+# (_redirects is read before this file). Existing files are served first.
+# Pages moved in the four-pillar repositioning (December 2026).
 [[redirects]]
-  from = "/*"
-  to = "/app.html"
-  status = 200
+  from = "/staff-augmentation"
+  to = "/services/staff-augmentation"
+  status = 301
+[[redirects]]
+  from = "/services/ai-and-machine-learning"
+  to = "/services/ai-engineering"
+  status = 301
+[[redirects]]
+  from = "/services/data-engineering-and-annotation"
+  to = "/services/data-services"
+  status = 301
+[[redirects]]
+  from = "/insights"
+  to = "/blog"
+  status = 301
 
 [context.production]
   environment = { NODE_ENV = "production" }
@@ -50,3 +65,30 @@
   for = "/app.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Agent readiness: advertise the Markdown homepage and llms.txt.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Link = "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+
+[[headers]]
+  for = "/index.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
+  for = "/.well-known/mcp/server-card.json"
+  [headers.values]
+    Content-Type = "application/mcp-server-card+json"
+
+[[headers]]
+  for = "/.well-known/ai-catalog.json"
+  [headers.values]
+    Content-Type = "application/ai-catalog+json"
+
+[[headers]]
+  for = "/.well-known/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"

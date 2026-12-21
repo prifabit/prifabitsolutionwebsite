@@ -25,3 +25,16 @@ export function createApp(url: string) {
   );
   return { app, helmetContext };
 }
+
+/**
+ * Public site facts for the agent files written after the prerender
+ * (scripts/agent-files.mjs: llms.txt, index.md and the MCP server's data).
+ * Everything here is already published on the site. This file is never
+ * hot-reloaded, so the Fast Refresh export rule does not apply.
+ */
+/* eslint-disable react-refresh/only-export-components */
+export { COMPANY_NAME, SITE_URL, CONTACT, OFFICES, SOCIAL } from './lib/site';
+export { PILLARS } from './data/pillars';
+export { SERVICES } from './data/services';
+export { PRODUCTS } from './data/products';
+export { CASE_STUDIES, ATTRIBUTION_LABELS } from './data/caseStudies';

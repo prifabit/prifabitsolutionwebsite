@@ -15,11 +15,13 @@ const SEOHead = () => {
   const organisation = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: COMPANY_NAME,
     url: SITE_URL,
     logo: BRAND.schemaLogo,
     description:
-      'IT services and software development company building custom software, enterprise applications, digital products and business software such as VanSales.',
+      'India-based technology and engineering company providing AI engineering, IT staff augmentation, software engineering and data annotation services to clients in India and internationally, and building business software such as VanSales.',
+    knowsAbout: ['AI engineering', 'RAG chatbot development', 'AI agent development', 'IT staff augmentation', 'Dedicated development teams', 'Custom software development', 'Web application development', 'Mobile app development', 'Data annotation'],
     email: CONTACT.email,
     telephone: '+91-78800-97779',
     address: {
@@ -30,7 +32,18 @@ const SEOHead = () => {
       postalCode: '431603',
       addressCountry: 'IN',
     },
-    sameAs: [SOCIAL.linkedin],
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: CONTACT.email,
+        telephone: '+91-78800-97779',
+        url: `${SITE_URL}/contact`,
+        availableLanguage: ['English'],
+      },
+    ],
+    // Add further verified profiles (for example Clutch or Crunchbase) to SOCIAL in src/lib/site.ts.
+    sameAs: Object.values(SOCIAL),
   };
 
   return (

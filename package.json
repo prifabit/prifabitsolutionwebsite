@@ -9,12 +9,14 @@
   "scripts": {
     "dev": "vite",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "build": "node scripts/generate-sitemap.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/generate-sitemap.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/agent-files.mjs",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "lint": "eslint .",
     "preview": "vite preview",
     "qa": "node scripts/qa.mjs",
     "visual-review": "node scripts/visual-review.mjs",
+    "test:blog": "node --test scripts/tests/blog-admin.test.mjs scripts/tests/sitemap.test.mjs",
+    "qa:blog": "node scripts/blog-qa.mjs",
     "test:db": "node supabase/tests/hardening.test.mjs",
     "test:db:concurrency": "bash supabase/tests/local-postgres.test.sh"
   },

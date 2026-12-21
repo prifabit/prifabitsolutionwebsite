@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut, Plus, Edit, Trash2, Briefcase, FileText, Users, Globe, Settings, Inbox } from 'lucide-react';
 import { signOut, supabase, type ContactSubmission } from '../lib/supabase';
 import JobForm from './JobForm';
-import BlogForm from './BlogForm';
+import BlogManager from './admin/BlogManager';
 import ClientForm from './ClientForm';
 import SocialMediaForm from './SocialMediaForm';
 import EmailConfigForm from './EmailConfigForm';
@@ -21,18 +21,6 @@ interface Job {
   salary: string;
   description: string;
   requirements: string[];
-  createdAt: string;
-}
-
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  author: string;
-  category: string;
-  image: string;
-  slug: string;
   createdAt: string;
 }
 
@@ -65,18 +53,17 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'enquiries' | 'jobs' | 'blog' | 'clients' | 'social' | 'email'>('enquiries');
   const [showJobForm, setShowJobForm] = useState(false);
-  const [showBlogForm, setShowBlogForm] = useState(false);
   const [showClientForm, setShowClientForm] = useState(false);
   const [showSocialForm, setShowSocialForm] = useState(false);
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [editingSocial, setEditingSocial] = useState<SocialMedia | null>(null);
   const [loading, setLoading] = useState(true);
 
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
+  // Count reported by the Blog tab (BlogManager loads its own data).
+  const [blogCount, setBlogCount] = useState(0);
   const [clients, setClients] = useState<Client[]>([]);
   const [socialMedia, setSocialMedia] = useState<SocialMedia[]>([]);
   const [enquiries, setEnquiries] = useState<ContactSubmission[]>([]);
@@ -99,7 +86,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
       setLoading(true);
       await Promise.all([
         loadJobs(),
-        loadBlogPosts(),
         loadClients(),
         loadSocialMedia(),
         loadEnquiries()
@@ -153,66 +139,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
     } catch (error) {
       console.error('Error loading jobs:', error);
     }
-  };
-
-  const loadBlogPosts = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        const formattedPosts = data.map(post => ({
-          id: post.id,
-          title: post.title,
-          excerpt: post.excerpt,
-          content: post.content,
-          author: post.author,
-          category: post.category,
-          image: post.image,
-          slug: post.slug,
-          createdAt: new Date(post.created_at).toLocaleDateString()
-        }));
-        setBlogPosts(formattedPosts);
-        // Sync to localStorage for website pages
-        localStorage.setItem('adminBlogPosts', JSON.stringify(formattedPosts));
-        return;
-      }
-    } catch (error) {
-      console.error('Error loading blog posts from Supabase:', error);
-    }
-
-    // Fall back to localStorage
-    try {
-      const savedPosts = localStorage.getItem('adminBlogPosts');
-      if (savedPosts) {
-        const parsedPosts = JSON.parse(savedPosts);
-        if (Array.isArray(parsedPosts) && parsedPosts.length > 0) {
-          // Format the posts from localStorage to match expected structure
-          const formattedPosts = parsedPosts.map(post => ({
-            id: post.id || Math.random().toString(),
-            title: post.title || '',
-            excerpt: post.excerpt || '',
-            content: post.content || '',
-            author: post.author || '',
-            category: post.category || '',
-            image: post.image || '',
-            slug: post.slug || '',
-            createdAt: post.createdAt || new Date().toLocaleDateString()
-          }));
-          setBlogPosts(formattedPosts);
-          return;
-        }
-      }
-    } catch (error) {
-      console.error('Error loading blog posts from localStorage:', error);
-    }
-
-    // If nothing in Supabase or localStorage, set empty
-    setBlogPosts([]);
   };
 
   const loadClients = async () => {
@@ -304,99 +230,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
     } catch (error) {
       console.error('Error saving job:', error);
       alert('Error saving job posting');
-    }
-  };
-
-  const handleBlogSubmit = async (blogData: Omit<BlogPost, 'id' | 'createdAt'>) => {
-    try {
-      if (editingBlog) {
-        const { error } = await supabase
-          .from('blog_posts')
-          .update({
-            title: blogData.title,
-            excerpt: blogData.excerpt,
-            content: blogData.content,
-            author: blogData.author,
-            category: blogData.category,
-            image: blogData.image,
-            slug: blogData.slug,
-            published: true
-          })
-          .eq('id', editingBlog.id);
-
-        if (error) throw error;
-        setEditingBlog(null);
-      } else {
-        const { error } = await supabase
-          .from('blog_posts')
-          .insert([{
-            title: blogData.title,
-            excerpt: blogData.excerpt,
-            content: blogData.content,
-            author: blogData.author,
-            category: blogData.category,
-            image: blogData.image,
-            slug: blogData.slug,
-            published: true
-          }]);
-
-        if (error) throw error;
-      }
-
-      await loadBlogPosts();
-      setShowBlogForm(false);
-      // Sync blog posts to localStorage for website
-      const { data: allPosts } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (allPosts) {
-        localStorage.setItem('adminBlogPosts', JSON.stringify(allPosts.map(post => ({
-          id: post.id,
-          title: post.title,
-          excerpt: post.excerpt,
-          content: post.content,
-          author: post.author,
-          category: post.category,
-          image: post.image,
-          slug: post.slug,
-          createdAt: new Date(post.created_at).toLocaleDateString()
-        }))));
-      }
-      alert('Blog post saved successfully!');
-    } catch (error) {
-      console.error('Error saving blog to Supabase:', error);
-      // Fallback: Save to localStorage directly if Supabase fails
-      try {
-        const existingPosts = localStorage.getItem('adminBlogPosts');
-        let posts = existingPosts ? JSON.parse(existingPosts) : [];
-        
-        if (editingBlog) {
-          // Update existing post in localStorage
-          posts = posts.map((post: BlogPost) => 
-            post.id === editingBlog.id 
-              ? { ...post, ...blogData, createdAt: post.createdAt }
-              : post
-          );
-        } else {
-          // Add new post to localStorage
-          const newPost = {
-            id: Date.now().toString(),
-            ...blogData,
-            createdAt: new Date().toLocaleDateString()
-          };
-          posts.unshift(newPost);
-        }
-        
-        localStorage.setItem('adminBlogPosts', JSON.stringify(posts));
-        await loadBlogPosts();
-        setShowBlogForm(false);
-        setEditingBlog(null);
-        alert('Blog post saved to local storage!');
-      } catch (localError) {
-        console.error('Error saving blog to localStorage:', localError);
-        alert('Error saving blog post');
-      }
     }
   };
 
@@ -508,41 +341,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
     }
   };
 
-  const handleDeleteBlog = async (id: string) => {
-    if (confirm('Are you sure you want to delete this blog post?')) {
-      try {
-        const { error } = await supabase
-          .from('blog_posts')
-          .delete()
-          .eq('id', id);
-
-        if (error) throw error;
-        await loadBlogPosts();
-        // Sync blog posts to localStorage for website
-        const { data: allPosts } = await supabase
-          .from('blog_posts')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (allPosts) {
-          localStorage.setItem('adminBlogPosts', JSON.stringify(allPosts.map(post => ({
-            id: post.id,
-            title: post.title,
-            excerpt: post.excerpt,
-            content: post.content,
-            author: post.author,
-            category: post.category,
-            image: post.image,
-            slug: post.slug,
-            createdAt: new Date(post.created_at).toLocaleDateString()
-          }))));
-        }
-      } catch (error) {
-        console.error('Error deleting blog:', error);
-        alert('Error deleting blog post');
-      }
-    }
-  };
-
   const handleDeleteClient = async (id: string) => {
     if (confirm('Are you sure you want to delete this client?')) {
       try {
@@ -595,11 +393,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const handleEditJob = (job: Job) => {
     setEditingJob(job);
     setShowJobForm(true);
-  };
-
-  const handleEditBlog = (post: BlogPost) => {
-    setEditingBlog(post);
-    setShowBlogForm(true);
   };
 
   const handleEditClient = (client: Client) => {
@@ -657,7 +450,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
           {[
             { tab: 'enquiries' as const, icon: Inbox, label: `Enquiries (${enquiries.length})` },
             { tab: 'jobs' as const, icon: Briefcase, label: `Jobs (${jobs.length})` },
-            { tab: 'blog' as const, icon: FileText, label: `Blog (${blogPosts.length})` },
+            { tab: 'blog' as const, icon: FileText, label: `Blog (${blogCount})` },
             { tab: 'clients' as const, icon: Users, label: `Clients (${clients.length})` },
             { tab: 'social' as const, icon: Globe, label: `Social (${socialMedia.length})` },
             { tab: 'email' as const, icon: Settings, label: 'Email Config' }
@@ -764,55 +557,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             </div>
           )}
 
-          {activeTab === 'blog' && (
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-gray-900">Blog Posts</h2>
-                <button
-                  onClick={() => {
-                    setEditingBlog(null);
-                    setShowBlogForm(true);
-                  }}
-                  className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Blog</span>
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {blogPosts.length === 0 ? (
-                  <p className="text-gray-500">No blog posts available</p>
-                ) : (
-                  blogPosts.map(post => (
-                    <div key={post.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900">{post.title}</h3>
-                          <p className="text-sm text-gray-600 mt-1">{post.author} • {post.category}</p>
-                          <p className="text-sm text-gray-500 mt-1 line-clamp-2">{post.excerpt}</p>
-                        </div>
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={() => handleEditBlog(post)}
-                            className="text-blue-600 hover:text-blue-800"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteBlog(post.id)}
-                            className="text-red-600 hover:text-red-800"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
+          {/* Always mounted so the tab count is known; hidden when another tab is open. */}
+          <div hidden={activeTab !== 'blog'}>
+            <BlogManager onCountChange={setBlogCount} />
+          </div>
 
           {activeTab === 'clients' && (
             <div className="p-6">
@@ -967,16 +715,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         />
       )}
 
-      {showBlogForm && (
-        <BlogForm
-          blog={editingBlog}
-          onSubmit={handleBlogSubmit}
-          onCancel={() => {
-            setShowBlogForm(false);
-            setEditingBlog(null);
-          }}
-        />
-      )}
 
       {showClientForm && (
         <ClientForm
