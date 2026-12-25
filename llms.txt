@@ -1,0 +1,82 @@
+# PriFab IT Solutions
+
+> PriFab IT Solutions is an India-based technology and engineering company. It offers four services (AI engineering, staff augmentation, software engineering and data services) to clients in India and internationally, and builds its own business software, such as VanSales and the Merchandising Solution.
+
+Contact: info@prifabit.com, +91 78800 97779 (Monday to Friday, 10:00 to 19:00 IST). Enquiries: https://prifabit.com/contact. A Markdown version of the homepage is at https://prifabit.com/index.md.
+
+## Services
+
+- [All services](https://prifabit.com/services): the four service pillars and specialist services
+- [AI Engineering](https://prifabit.com/services/ai-engineering): Assistants that answer from your own documents, agents that act under controlled permissions, and automation that removes repetitive work.
+- [Staff Augmentation](https://prifabit.com/services/staff-augmentation): Individual developers, dedicated teams or a defined workstream, sourced to your requirement and supported through onboarding and beyond.
+- [Software Engineering](https://prifabit.com/services/software-engineering): Web and mobile applications, enterprise platforms, APIs and integrations, from the first workshop to long-term maintenance.
+- [Data Services](https://prifabit.com/services/data-services): Image, video, text, audio and document annotation to your guidelines, with review and rework cycles before delivery.
+- [Custom Software Development](https://prifabit.com/services/custom-software-development): Software designed around how your business works: internal platforms, customer portals, integrations and workflow automation.
+- [Web Application Development](https://prifabit.com/services/web-application-development): Fast, maintainable web applications in React, Next.js and Angular, from dashboards and portals to customer-facing storefronts.
+- [Mobile Application Development](https://prifabit.com/services/mobile-app-development): Cross-platform and native apps for iOS and Android, with secure payments, offline support, CI/CD and automated testing.
+- [Enterprise Application Development](https://prifabit.com/services/enterprise-application-development): Systems for large organisations: internal platforms, integrations and modernisation work that has to fit existing security and governance.
+- [E-commerce Development](https://prifabit.com/services/ecommerce-development): Storefronts and shopping apps built for traffic peaks, large catalogues, secure checkout and personalisation.
+- [UI/UX and Product Engineering](https://prifabit.com/services/ui-ux-product-engineering): Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.
+- [Application Maintenance and Support](https://prifabit.com/services/application-maintenance-support): Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.
+- [Project and Workstream Delivery](https://prifabit.com/services/it-outsourcing): Hand over a defined project or workstream, such as a product module, QA or maintenance, with agreed scope, reporting and accountability.
+- [Digital Transformation](https://prifabit.com/services/digital-transformation): Replacing manual, paper-based or fragmented processes with connected digital systems, one workflow at a time.
+- [Cloud and Application Modernisation](https://prifabit.com/services/cloud-devops-modernisation): CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.
+- [Dedicated Development Teams](https://prifabit.com/services/dedicated-development-teams): A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.
+- [Hire developers](https://prifabit.com/hire-developers): individual developers, dedicated development teams and project-based engagements
+
+## Products
+
+- [Products](https://prifabit.com/products): PriFab's own business software
+- [VanSales](https://prifabit.com/products): Field sales and van distribution management. A web back office and an offline-capable mobile app for distributors that run delivery vans. VanSales connects warehouse stock, van loads, order capture, VAT invoicing, collections and the end-of-day settlement in one system.
+- [Merchandising Solution](https://prifabit.com/products): Retail execution and visual merchandising. For retail chains and brands that need to check shelf compliance, manage planograms and run in-store tasks across many locations.
+- [Asset Management Platform](https://prifabit.com/products): Physical and software asset tracking. A web application and a mobile scanner app for organisations that need to know where their equipment is and who holds it. Assets are tagged with barcodes, QR codes or RFID, then tracked through custody, transfers between branches, maintenance and physical verification.
+- [PriFab ATS](https://prifabit.com/products/prifab-ats): IT staffing and recruitment management. An applicant tracking and recruitment operations platform that connects administrators, managers, sales teams, HR screeners and external staffing vendors in one workflow.
+- [HRMS](https://prifabit.com/products): Human resource management. Employee lifecycle management covering onboarding, payroll, attendance, leave and performance.
+- [Admission and Fees Management](https://prifabit.com/products): Education institution management. Admissions, fee collection and student information for schools and colleges, with bot-based answers to common enquiries.
+- [CRM](https://prifabit.com/products): Customer relationship management. Lead, pipeline and customer communication management for sales teams.
+- [Billing Software](https://prifabit.com/products): Invoicing and billing. Invoicing, payment tracking and financial reporting with tax calculation and multi-currency support.
+
+## Case studies
+
+- [All case studies](https://prifabit.com/case-studies)
+- [Recovering performance on an enterprise analytics platform](https://prifabit.com/case-studies/enterprise-analytics-performance): Automotive. An internal analytics platform where embedded Tableau dashboards took up to 40 seconds to load. The PriFab front-end lead profiled the application, reworked rendering and data loading, and brought load time down to around 5 seconds.
+- [Property owner app for a UAE real estate developer](https://prifabit.com/case-studies/real-estate-property-platform): Real Estate. A single mobile app for property owners to manage ownership, payments, documents, appointments, NOC requests and amenities. A PriFab senior mobile consultant worked on the app architecture, GraphQL integration, payments and CI/CD.
+- [AI shopping assistant with agentic purchasing](https://prifabit.com/case-studies/ai-shopping-platform): E-commerce. A shopping chatbot that recommends products and can act on instructions such as "buy this when the price drops to a set amount". A PriFab engineer led the module: the interaction flow, recommendation integration and the automated purchasing workflows.
+- [Backend services for a B2C vehicle insurance platform](https://prifabit.com/case-studies/vehicle-insurance-platform): Insurance. A digital platform covering the vehicle insurance lifecycle, from buying a policy to receiving a claim payout. A PriFab backend developer built REST APIs and serverless services for policy onboarding, claims and payouts.
+- [AI-enabled fashion e-commerce storefront](https://prifabit.com/case-studies/ai-ecommerce-platform): E-commerce. A clothing e-commerce platform combining standard shopping flows with AI recommendations and agent-based buying. A PriFab front-end developer built the front-end application from the ground up and connected the shopping assistant.
+- [Simplified trade management dashboard for a pension fund](https://prifabit.com/case-studies/trade-management-dashboard): Financial Services. An internal dashboard that turned complex, infrastructure-level trade data into views non-technical staff could use. A PriFab front-end developer built the dashboard from scratch. The client later discontinued the project after a change in priorities.
+- [High-traffic fashion e-commerce app for a retail group](https://prifabit.com/case-studies/fashion-ecommerce-mobile-app): E-commerce and Retail. A large-scale shopping app for fashion and lifestyle products with a complex catalogue and high traffic. A PriFab mobile consultant worked on the app's modular architecture, performance and secure payments.
+- [Multi-role rental management app](https://prifabit.com/case-studies/rental-management-platform): Real Estate / PropTech. A rental platform for owners, tenants and brokers covering payments, documents and communication. A PriFab React Native lead worked on the cross-platform app, and load time improved by 30%.
+- [Appointment and patient management app](https://prifabit.com/case-studies/healthcare-appointment-platform): Healthcare. A healthcare app for managing appointments and patient records, with a dashboard kept in sync with mobile. A PriFab React Native lead built the mobile app, the patient records module and the sync with the dashboard.
+- [OTT video streaming app for Android](https://prifabit.com/case-studies/ott-streaming-android-app): Media and Entertainment. A streaming app for movies and shows with offline playback and analytics. A PriFab Android developer built the app on an MVVM architecture with ExoPlayer, caching and CI/CD.
+- [Food ordering app with multiple delivery modes](https://prifabit.com/case-studies/food-ordering-delivery-app): Food and Hospitality. A food delivery app with real-time tracking, multiple delivery modes and secure payments. A PriFab React Native lead built the ordering flow, tracking and payment integration.
+- [Membership-based dining and rewards app](https://prifabit.com/case-studies/membership-dining-rewards-app): Food and Hospitality. A membership dining app giving members curated restaurant deals and discounts. A PriFab React Native developer built the cross-platform app, its API integrations and the iOS native integration.
+- [Live order tracking for food delivery](https://prifabit.com/case-studies/live-delivery-tracking-app): Food and Logistics. A real-time tracking system for a food delivery platform that previously had no live order visibility. A PriFab React Native developer built live GPS tracking with WebSocket updates.
+- [Order management and portfolio tracking for a trading platform](https://prifabit.com/case-studies/trading-order-management-platform): Financial Services. A trading platform where investors place orders, track positions and holdings, and follow their portfolios in real time. A PriFab full stack developer built the order APIs, live quote streaming, end-of-day background jobs and the React dashboards.
+- [Reliability and observability for a multi-model AI chatbot platform](https://prifabit.com/case-studies/multi-model-ai-chatbot-platform): Enterprise Software / AI. An agentic chatbot platform that serves chat, question answering and retrieval-augmented generation across several large language models. A PriFab AI developer built inference pipelines, agent tool-calling, CI/CD and tracing, and production failures fell by 40%.
+- [AI patient assistant grounded in verified medical documents](https://prifabit.com/case-studies/ai-healthcare-assistant): Healthcare. An AI assistant that helps patients resolve queries and get appointment guidance by chat and voice, with answers grounded in verified medical documents. A PriFab AI engineer built the retrieval pipeline, voice and entity recognition, patient intake workflows and policy-based access control.
+- [AI stock analysis assistant with sentiment and trend prediction](https://prifabit.com/case-studies/ai-stock-analysis-assistant): Financial Services. An AI stock assistant that combines generative AI, machine learning and real-time market and sentiment data. A PriFab AI full stack developer built the agentic analysis pipeline, data ingestion and prediction models, and stock analysis time fell by 90%.
+- [AI research assistant for equity analysis and options strategies](https://prifabit.com/case-studies/ai-trading-research-assistant): Financial Services. An AI assistant for equity analysis, futures and options (F&O) strategy generation and financial report summarisation, with citation-backed insights. A PriFab AI engineer built the retrieval pipeline, the strategy engine, report generation and graph-based market relationship mapping.
+- [AI knowledge assistant for enterprise employee support](https://prifabit.com/case-studies/enterprise-knowledge-assistant): Enterprise Software / AI. A conversational assistant that helps employees search internal documents and get answers in context. A PriFab lead React developer built the chat and search interfaces and integrated LLM, RAG and semantic search capabilities with role-based access.
+- [Real-time bus tracking app for daily commuters](https://prifabit.com/case-studies/bus-tracking-mobility-app): Transport and Mobility. A mobility app that lets passengers track buses live, see routes and stops, and check estimated arrival times. A PriFab lead React developer built GPS tracking, interactive route maps, arrival estimates and push alerts.
+
+## Company
+
+- [About PriFab](https://prifabit.com/about)
+- [Contact](https://prifabit.com/contact): enquiry form, email, phone and office addresses
+- [Solutions](https://prifabit.com/solutions): business problems PriFab helps with
+- [Industries](https://prifabit.com/industries)
+- [Technologies](https://prifabit.com/technologies)
+- [Careers](https://prifabit.com/careers)
+- [Blog](https://prifabit.com/blog)
+
+## Legal
+
+- [Terms](https://prifabit.com/terms)
+- [Privacy policy](https://prifabit.com/privacy-policy)
+- [Cookie policy](https://prifabit.com/cookie-policy)
+
+## Optional
+
+- [MCP server card](https://prifabit.com/.well-known/mcp/server-card.json): read-only MCP server at https://prifabit.com/mcp with company, service, product, case study and contact tools
+- [Sitemap](https://prifabit.com/sitemap.xml)

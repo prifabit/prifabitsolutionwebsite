@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:prifabit.com:mcp:site",
+      "type": "application/mcp-server-card+json",
+      "url": "https://prifabit.com/.well-known/mcp/server-card.json"
+    }
+  ]
+}

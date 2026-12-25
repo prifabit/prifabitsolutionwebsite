@@ -1,0 +1,106 @@
+# ----------------------------------------------------------------------
+# Rewrite rules for Single Page Application (React Router / Vite)
+# "/" is served by index.html, the prerendered homepage. Every real route is
+# served the empty SPA shell, app.html (V3.2). Any other URL that is not a
+# file gets a real 404 status, with app.html (the app's "not found" page) as
+# the body (agent readiness, December 2026).
+# ----------------------------------------------------------------------
+Options -Indexes
+# Let the route rules below handle /products (a page and an image folder)
+# instead of redirecting it to /products/.
+DirectorySlash Off
+DirectoryIndex index.html index.php
+ErrorDocument 404 /app.html
+
+# Agent-readiness file types.
+AddType text/markdown .md
+AddType text/plain .txt
+AddCharset utf-8 .md .txt .json
+<Files "server-card.json">
+  ForceType application/mcp-server-card+json
+</Files>
+<Files "ai-catalog.json">
+  ForceType application/ai-catalog+json
+</Files>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  # Pre-launch hosts (beta.*): flag every response so the X-Robots-Tag header
+  # below keeps them out of search results. prifabit.com is not matched.
+  RewriteCond %{HTTP_HOST} ^beta\. [NC]
+  RewriteRule ^ - [E=PRIFAB_NOINDEX:1]
+  # Agents that ask for Markdown (Accept: text/markdown) get the Markdown
+  # version of the homepage, written at build time (scripts/agent-files.mjs).
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ /index.md [L]
+  RewriteRule ^(index|app)\.html$ - [L]
+  # Read-only MCP server (public/mcp/index.php; card in /.well-known/mcp/).
+  RewriteRule ^mcp/server-card$ /.well-known/mcp/server-card.json [L]
+  RewriteRule ^mcp/?$ /mcp/index.php [L]
+  RewriteRule ^mcp/site-data\.json$ - [F]
+  # Pages moved in the four-pillar repositioning (December 2026).
+  RewriteRule ^staff-augmentation/?$ /services/staff-augmentation [R=301,L]
+  RewriteRule ^services/ai-and-machine-learning/?$ /services/ai-engineering [R=301,L]
+  RewriteRule ^services/data-engineering-and-annotation/?$ /services/data-services [R=301,L]
+  RewriteRule ^insights/?$ /blog [R=301,L]
+  # Real routes only. scripts/agent-files.mjs replaces the next line with the
+  # route list from src/App.tsx and the data files at build time. Everything
+  # else that is not a file falls through to "ErrorDocument 404" above.
+  RewriteRule ^(about|admin|admin/login|blog|careers|case-studies|case-studies/ai-ecommerce-platform|case-studies/ai-healthcare-assistant|case-studies/ai-shopping-platform|case-studies/ai-stock-analysis-assistant|case-studies/ai-trading-research-assistant|case-studies/bus-tracking-mobility-app|case-studies/enterprise-analytics-performance|case-studies/enterprise-knowledge-assistant|case-studies/fashion-ecommerce-mobile-app|case-studies/food-ordering-delivery-app|case-studies/healthcare-appointment-platform|case-studies/live-delivery-tracking-app|case-studies/membership-dining-rewards-app|case-studies/multi-model-ai-chatbot-platform|case-studies/ott-streaming-android-app|case-studies/real-estate-property-platform|case-studies/rental-management-platform|case-studies/trade-management-dashboard|case-studies/trading-order-management-platform|case-studies/vehicle-insurance-platform|contact|cookie-policy|hire-developers|industries|insights|privacy-policy|products|products/prifab-ats|services|services/ai-engineering|services/application-maintenance-support|services/cloud-devops-modernisation|services/custom-software-development|services/data-services|services/dedicated-development-teams|services/digital-transformation|services/ecommerce-development|services/enterprise-application-development|services/it-outsourcing|services/mobile-app-development|services/software-engineering|services/staff-augmentation|services/ui-ux-product-engineering|services/web-application-development|solutions|staff-augmentation|technologies|terms|blog/[a-z0-9]+(-[a-z0-9]+)*)/?$ /app.html [L]
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security Headers
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Beta / pre-launch only (flag set above). After an internal rewrite Apache
+  # renames the variable REDIRECT_PRIFAB_NOINDEX, so both are checked.
+  # Verify after deploying: curl -sI https://beta.prifabit.com/blog | grep -i x-robots-tag
+  # (expect "noindex, nofollow" on beta and no such header on prifabit.com).
+  Header always set X-Robots-Tag "noindex, nofollow" env=PRIFAB_NOINDEX
+  Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_PRIFAB_NOINDEX
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # Report-only first: switch to Content-Security-Policy after checking the
+  # browser console on staging shows no violations.
+  Header set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Performance: Cache-Control Headers for Vite builds (immutable assets)
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Cache Vite JS and CSS files (which contain hashes in filenames) for 1 year
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Revalidate the two HTML entry points so updates are immediate: index.html
+  # (prerendered homepage) and app.html (SPA shell for every other route,
+  # added in V3.2.4; it previously had no Cache-Control header).
+  <FilesMatch "^(index|app)\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # The homepage and its Markdown version vary with the Accept header, and the
+  # homepage advertises its Markdown version and llms.txt (RFC 8288 Link).
+  <FilesMatch "^index\.(html|md)$">
+    Header append Vary "Accept"
+    Header set Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  </FilesMatch>
+  # The Markdown homepage is also served at "/": keep it out of shared caches
+  # (the Hostinger CDN), so browsers asking for "/" never get the Markdown.
+  <FilesMatch "^index\.md$">
+    Header set Cache-Control "private, no-store"
+  </FilesMatch>
+
+  # Agent discovery files: readable from any origin, cached for an hour.
+  <FilesMatch "^(server-card\.json|ai-catalog\.json|llms\.txt)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>

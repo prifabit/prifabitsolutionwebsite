@@ -1,0 +1,602 @@
+{
+  "company": {
+    "name": "PriFab IT Solutions",
+    "url": "https://prifabit.com/",
+    "summary": "PriFab IT Solutions is an India-based technology and engineering company. It offers four services (AI engineering, staff augmentation, software engineering and data services) to clients in India and internationally, and builds its own business software, such as VanSales and the Merchandising Solution.",
+    "email": "info@prifabit.com",
+    "careersEmail": "hr@prifabit.com",
+    "phone": "+91 78800 97779",
+    "whatsapp": "https://wa.me/917880097779",
+    "hours": "Monday to Friday, 10:00 to 19:00 IST",
+    "enquiryForm": "https://prifabit.com/contact",
+    "offices": [
+      {
+        "label": "Corporate office",
+        "city": "Indore, India",
+        "address": "Office 202-B, Radhika Premier, Mahalaxmi Nagar Main Road, Indore 452010",
+        "phone": "+91 731 2999008"
+      },
+      {
+        "label": "Registered office",
+        "city": "Nanded, India",
+        "address": "G-01, Freedom Fighter Nagar, Near Water Tank, Nanded, Maharashtra 431603",
+        "phone": "+91 78800 97779"
+      },
+      {
+        "label": "Dubai",
+        "city": "Dubai, UAE",
+        "address": "Office 1304, The One Tower, Barsha Heights, Dubai, United Arab Emirates"
+      },
+      {
+        "label": "United Kingdom",
+        "city": "Coventry, UK",
+        "address": "Coventry, United Kingdom. Contact by phone or email.",
+        "phone": "+44 7799 517086"
+      }
+    ],
+    "profiles": [
+      "https://in.linkedin.com/company/prifabitsolutions"
+    ],
+    "pages": {
+      "about": "https://prifabit.com/about",
+      "contact": "https://prifabit.com/contact",
+      "terms": "https://prifabit.com/terms",
+      "privacy": "https://prifabit.com/privacy-policy",
+      "llms": "https://prifabit.com/llms.txt"
+    }
+  },
+  "services": [
+    {
+      "id": "ai-engineering",
+      "name": "AI Engineering",
+      "url": "https://prifabit.com/services/ai-engineering",
+      "summary": "Assistants that answer from your own documents, agents that act under controlled permissions, and automation that removes repetitive work.",
+      "capabilities": [
+        "RAG chatbots and knowledge assistants",
+        "AI agents and agentic workflows",
+        "Document intelligence",
+        "AI in ERP, CRM and business apps"
+      ]
+    },
+    {
+      "id": "staff-augmentation",
+      "name": "Staff Augmentation",
+      "url": "https://prifabit.com/services/staff-augmentation",
+      "summary": "Individual developers, dedicated teams or a defined workstream, sourced to your requirement and supported through onboarding and beyond.",
+      "capabilities": [
+        "Individual developers",
+        "Dedicated development teams",
+        "Defined engineering workstreams",
+        "Long-term engineering support"
+      ]
+    },
+    {
+      "id": "software-engineering",
+      "name": "Software Engineering",
+      "url": "https://prifabit.com/services/software-engineering",
+      "summary": "Web and mobile applications, enterprise platforms, APIs and integrations, from the first workshop to long-term maintenance.",
+      "capabilities": [
+        "Custom web and mobile applications",
+        "Enterprise and SaaS platforms",
+        "APIs, integrations and ERP/CRM extensions",
+        "Modernisation and maintenance"
+      ]
+    },
+    {
+      "id": "data-services",
+      "name": "Data Services",
+      "url": "https://prifabit.com/services/data-services",
+      "summary": "Image, video, text, audio and document annotation to your guidelines, with review and rework cycles before delivery.",
+      "capabilities": [
+        "Image and video annotation",
+        "Text and audio annotation",
+        "Document data and OCR validation",
+        "Quality review and rework"
+      ]
+    },
+    {
+      "id": "custom-software-development",
+      "name": "Custom Software Development",
+      "url": "https://prifabit.com/services/custom-software-development",
+      "summary": "Software designed around how your business works: internal platforms, customer portals, integrations and workflow automation.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "Angular",
+        "Node.js",
+        "NestJS",
+        "Python",
+        "Django",
+        "PHP",
+        "Laravel",
+        ".NET",
+        "PostgreSQL",
+        "MySQL"
+      ]
+    },
+    {
+      "id": "web-application-development",
+      "name": "Web Application Development",
+      "url": "https://prifabit.com/services/web-application-development",
+      "summary": "Fast, maintainable web applications in React, Next.js and Angular, from dashboards and portals to customer-facing storefronts.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "Next.js",
+        "Angular",
+        "Vue.js",
+        "TypeScript",
+        "Node.js",
+        "GraphQL",
+        "Tableau embedding"
+      ]
+    },
+    {
+      "id": "mobile-app-development",
+      "name": "Mobile Application Development",
+      "url": "https://prifabit.com/services/mobile-app-development",
+      "summary": "Cross-platform and native apps for iOS and Android, with secure payments, offline support, CI/CD and automated testing.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React Native",
+        "Expo",
+        "Flutter",
+        "Kotlin",
+        "Java",
+        "Swift",
+        "Redux Toolkit",
+        "GraphQL",
+        "Firebase"
+      ]
+    },
+    {
+      "id": "enterprise-application-development",
+      "name": "Enterprise Application Development",
+      "url": "https://prifabit.com/services/enterprise-application-development",
+      "summary": "Systems for large organisations: internal platforms, integrations and modernisation work that has to fit existing security and governance.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "Angular",
+        "TypeScript",
+        "Node.js",
+        ".NET",
+        "AWS Lambda",
+        "Azure",
+        "REST APIs"
+      ]
+    },
+    {
+      "id": "ecommerce-development",
+      "name": "E-commerce Development",
+      "url": "https://prifabit.com/services/ecommerce-development",
+      "summary": "Storefronts and shopping apps built for traffic peaks, large catalogues, secure checkout and personalisation.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "Next.js",
+        "React Native",
+        "GraphQL",
+        "Node.js",
+        "AWS"
+      ]
+    },
+    {
+      "id": "ui-ux-product-engineering",
+      "name": "UI/UX and Product Engineering",
+      "url": "https://prifabit.com/services/ui-ux-product-engineering",
+      "summary": "Turning a product idea into something people can use: user research, interface design, prototypes and the engineering to ship them.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "Figma",
+        "React",
+        "Next.js",
+        "React Native",
+        "TypeScript",
+        "Storybook"
+      ]
+    },
+    {
+      "id": "application-maintenance-support",
+      "name": "Application Maintenance and Support",
+      "url": "https://prifabit.com/services/application-maintenance-support",
+      "summary": "Keeping existing web and mobile applications healthy: bug fixes, dependency and security updates, monitoring and small enhancements.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "React Native",
+        "Node.js",
+        "PHP",
+        "Laravel",
+        "Python",
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "id": "it-outsourcing",
+      "name": "Project and Workstream Delivery",
+      "url": "https://prifabit.com/services/it-outsourcing",
+      "summary": "Hand over a defined project or workstream, such as a product module, QA or maintenance, with agreed scope, reporting and accountability.",
+      "pillar": "staff-augmentation",
+      "technologies": [
+        "React",
+        "Node.js",
+        "PHP",
+        "Laravel",
+        "Python",
+        "QA automation",
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "id": "digital-transformation",
+      "name": "Digital Transformation",
+      "url": "https://prifabit.com/services/digital-transformation",
+      "summary": "Replacing manual, paper-based or fragmented processes with connected digital systems, one workflow at a time.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "React",
+        "React Native",
+        "Node.js",
+        "Python",
+        "PostgreSQL",
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "id": "cloud-devops-modernisation",
+      "name": "Cloud and Application Modernisation",
+      "url": "https://prifabit.com/services/cloud-devops-modernisation",
+      "summary": "CI/CD pipelines, containerisation, cloud infrastructure and the gradual modernisation of applications that have become hard to change.",
+      "pillar": "software-engineering",
+      "technologies": [
+        "AWS",
+        "Azure",
+        "Docker",
+        "Kubernetes",
+        "GitHub Actions",
+        "Azure DevOps",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "dedicated-development-teams",
+      "name": "Dedicated Development Teams",
+      "url": "https://prifabit.com/services/dedicated-development-teams",
+      "summary": "A stable, long-term team built around your product: engineers, QA and a delivery lead, working to your roadmap and priorities.",
+      "pillar": "staff-augmentation",
+      "technologies": [
+        "React",
+        "Next.js",
+        "Node.js",
+        "NestJS",
+        "React Native",
+        "Python",
+        "PostgreSQL",
+        "AWS"
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "vansales",
+      "name": "VanSales",
+      "tagline": "Field sales and van distribution management",
+      "description": "A web back office and an offline-capable mobile app for distributors that run delivery vans. VanSales connects warehouse stock, van loads, order capture, VAT invoicing, collections and the end-of-day settlement in one system.",
+      "audience": "FMCG distributors and wholesalers with van and field sales teams",
+      "features": [
+        "Orders and VAT invoices, with English and Arabic print layouts",
+        "Van stock, load requests and van-to-van transfers",
+        "Beat plans and journey plans with GPS and geofence check-in",
+        "Collections by cash, cheque, card and bank transfer",
+        "Sales returns with photo evidence",
+        "End-of-day cash and stock settlement",
+        "Offline order capture on Android and iOS, with sync",
+        "Operational reports with CSV export"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "merchandising",
+      "name": "Merchandising Solution",
+      "tagline": "Retail execution and visual merchandising",
+      "description": "For retail chains and brands that need to check shelf compliance, manage planograms and run in-store tasks across many locations.",
+      "audience": "Consumer brands, retail chains and merchandising agencies",
+      "features": [
+        "Planogram management",
+        "Visual compliance monitoring",
+        "Photo verification",
+        "Brand consistency tracking",
+        "Task management",
+        "Performance dashboard",
+        "Multi-location support"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "asset-platform",
+      "name": "Asset Management Platform",
+      "tagline": "Physical and software asset tracking",
+      "description": "A web application and a mobile scanner app for organisations that need to know where their equipment is and who holds it. Assets are tagged with barcodes, QR codes or RFID, then tracked through custody, transfers between branches, maintenance and physical verification.",
+      "audience": "Organisations with equipment spread across branches, warehouses and field teams",
+      "features": [
+        "Asset register with barcode, QR, serial and RFID identifiers",
+        "Custody allocations and returns",
+        "Transfers between branches",
+        "Maintenance work orders",
+        "Physical verification campaigns",
+        "Mobile scanning with an offline queue",
+        "Software licence and seat tracking",
+        "Reports with CSV export"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "prifab-ats",
+      "name": "PriFab ATS",
+      "tagline": "IT staffing and recruitment management",
+      "description": "An applicant tracking and recruitment operations platform that connects administrators, managers, sales teams, HR screeners and external staffing vendors in one workflow.",
+      "audience": "IT staffing companies, recruitment agencies and staff augmentation businesses",
+      "features": [
+        "Job requirements and approvals",
+        "Vendor portal and candidate submissions",
+        "Duplicate candidate detection",
+        "Screening slots and interview rounds",
+        "Client candidate sharing",
+        "AI-assisted screening",
+        "Recruitment reports and SLA ageing"
+      ],
+      "url": "https://prifabit.com/products/prifab-ats"
+    },
+    {
+      "id": "hrms",
+      "name": "HRMS",
+      "tagline": "Human resource management",
+      "description": "Employee lifecycle management covering onboarding, payroll, attendance, leave and performance.",
+      "audience": "Small and mid-sized organisations managing HR processes in-house",
+      "features": [
+        "Onboarding workflows",
+        "Payroll management",
+        "Biometric attendance integration",
+        "Performance evaluation",
+        "Leave management",
+        "Document portal",
+        "Compliance reporting"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "admission-fees",
+      "name": "Admission and Fees Management",
+      "tagline": "Education institution management",
+      "description": "Admissions, fee collection and student information for schools and colleges, with bot-based answers to common enquiries.",
+      "audience": "Schools, colleges and training institutes",
+      "features": [
+        "Online admission portal",
+        "Automated fee collection and reminders",
+        "Student information system",
+        "Parent communication",
+        "Examination management",
+        "Bot support for enquiries"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "crm",
+      "name": "CRM",
+      "tagline": "Customer relationship management",
+      "description": "Lead, pipeline and customer communication management for sales teams.",
+      "audience": "Sales teams that need a simple shared pipeline",
+      "features": [
+        "Lead management",
+        "Sales pipeline tracking",
+        "Customer communication hub",
+        "Task automation",
+        "Sales forecasting",
+        "Mobile access"
+      ],
+      "url": "https://prifabit.com/products"
+    },
+    {
+      "id": "billing",
+      "name": "Billing Software",
+      "tagline": "Invoicing and billing",
+      "description": "Invoicing, payment tracking and financial reporting with tax calculation and multi-currency support.",
+      "audience": "Businesses that invoice customers in one or more currencies",
+      "features": [
+        "Invoice generation",
+        "Payment tracking",
+        "Customer management",
+        "Financial reporting",
+        "Multi-currency support",
+        "Tax calculation"
+      ],
+      "url": "https://prifabit.com/products"
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "enterprise-analytics-performance",
+      "title": "Recovering performance on an enterprise analytics platform",
+      "industry": "Automotive",
+      "solutionType": "Data visualisation and analytics web platform",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An internal analytics platform where embedded Tableau dashboards took up to 40 seconds to load. The PriFab front-end lead profiled the application, reworked rendering and data loading, and brought load time down to around 5 seconds.",
+      "url": "https://prifabit.com/case-studies/enterprise-analytics-performance"
+    },
+    {
+      "slug": "real-estate-property-platform",
+      "title": "Property owner app for a UAE real estate developer",
+      "industry": "Real Estate",
+      "solutionType": "Property management mobile application",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A single mobile app for property owners to manage ownership, payments, documents, appointments, NOC requests and amenities. A PriFab senior mobile consultant worked on the app architecture, GraphQL integration, payments and CI/CD.",
+      "url": "https://prifabit.com/case-studies/real-estate-property-platform"
+    },
+    {
+      "slug": "ai-shopping-platform",
+      "title": "AI shopping assistant with agentic purchasing",
+      "industry": "E-commerce",
+      "solutionType": "Conversational commerce and AI recommendations",
+      "attribution": "Delivered through a technology partner. End customer not named.",
+      "summary": "A shopping chatbot that recommends products and can act on instructions such as \"buy this when the price drops to a set amount\". A PriFab engineer led the module: the interaction flow, recommendation integration and the automated purchasing workflows.",
+      "url": "https://prifabit.com/case-studies/ai-shopping-platform"
+    },
+    {
+      "slug": "vehicle-insurance-platform",
+      "title": "Backend services for a B2C vehicle insurance platform",
+      "industry": "Insurance",
+      "solutionType": "Serverless backend for policy, claims and payouts",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A digital platform covering the vehicle insurance lifecycle, from buying a policy to receiving a claim payout. A PriFab backend developer built REST APIs and serverless services for policy onboarding, claims and payouts.",
+      "url": "https://prifabit.com/case-studies/vehicle-insurance-platform"
+    },
+    {
+      "slug": "ai-ecommerce-platform",
+      "title": "AI-enabled fashion e-commerce storefront",
+      "industry": "E-commerce",
+      "solutionType": "E-commerce web application with AI recommendations",
+      "attribution": "Delivered through a technology partner. End customer not named.",
+      "summary": "A clothing e-commerce platform combining standard shopping flows with AI recommendations and agent-based buying. A PriFab front-end developer built the front-end application from the ground up and connected the shopping assistant.",
+      "url": "https://prifabit.com/case-studies/ai-ecommerce-platform"
+    },
+    {
+      "slug": "trade-management-dashboard",
+      "title": "Simplified trade management dashboard for a pension fund",
+      "industry": "Financial Services",
+      "solutionType": "Internal data dashboard",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An internal dashboard that turned complex, infrastructure-level trade data into views non-technical staff could use. A PriFab front-end developer built the dashboard from scratch. The client later discontinued the project after a change in priorities.",
+      "url": "https://prifabit.com/case-studies/trade-management-dashboard"
+    },
+    {
+      "slug": "fashion-ecommerce-mobile-app",
+      "title": "High-traffic fashion e-commerce app for a retail group",
+      "industry": "E-commerce and Retail",
+      "solutionType": "E-commerce mobile application",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A large-scale shopping app for fashion and lifestyle products with a complex catalogue and high traffic. A PriFab mobile consultant worked on the app's modular architecture, performance and secure payments.",
+      "url": "https://prifabit.com/case-studies/fashion-ecommerce-mobile-app"
+    },
+    {
+      "slug": "rental-management-platform",
+      "title": "Multi-role rental management app",
+      "industry": "Real Estate / PropTech",
+      "solutionType": "Cross-platform rental management application",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A rental platform for owners, tenants and brokers covering payments, documents and communication. A PriFab React Native lead worked on the cross-platform app, and load time improved by 30%.",
+      "url": "https://prifabit.com/case-studies/rental-management-platform"
+    },
+    {
+      "slug": "healthcare-appointment-platform",
+      "title": "Appointment and patient management app",
+      "industry": "Healthcare",
+      "solutionType": "Patient and appointment management (mobile and dashboard)",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A healthcare app for managing appointments and patient records, with a dashboard kept in sync with mobile. A PriFab React Native lead built the mobile app, the patient records module and the sync with the dashboard.",
+      "url": "https://prifabit.com/case-studies/healthcare-appointment-platform"
+    },
+    {
+      "slug": "ott-streaming-android-app",
+      "title": "OTT video streaming app for Android",
+      "industry": "Media and Entertainment",
+      "solutionType": "Video streaming application",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A streaming app for movies and shows with offline playback and analytics. A PriFab Android developer built the app on an MVVM architecture with ExoPlayer, caching and CI/CD.",
+      "url": "https://prifabit.com/case-studies/ott-streaming-android-app"
+    },
+    {
+      "slug": "food-ordering-delivery-app",
+      "title": "Food ordering app with multiple delivery modes",
+      "industry": "Food and Hospitality",
+      "solutionType": "Ordering and delivery mobile application",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A food delivery app with real-time tracking, multiple delivery modes and secure payments. A PriFab React Native lead built the ordering flow, tracking and payment integration.",
+      "url": "https://prifabit.com/case-studies/food-ordering-delivery-app"
+    },
+    {
+      "slug": "membership-dining-rewards-app",
+      "title": "Membership-based dining and rewards app",
+      "industry": "Food and Hospitality",
+      "solutionType": "Membership and offers mobile application",
+      "attribution": "Delivered through a technology partner. End customer not named.",
+      "summary": "A membership dining app giving members curated restaurant deals and discounts. A PriFab React Native developer built the cross-platform app, its API integrations and the iOS native integration.",
+      "url": "https://prifabit.com/case-studies/membership-dining-rewards-app"
+    },
+    {
+      "slug": "live-delivery-tracking-app",
+      "title": "Live order tracking for food delivery",
+      "industry": "Food and Logistics",
+      "solutionType": "Real-time GPS tracking",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A real-time tracking system for a food delivery platform that previously had no live order visibility. A PriFab React Native developer built live GPS tracking with WebSocket updates.",
+      "url": "https://prifabit.com/case-studies/live-delivery-tracking-app"
+    },
+    {
+      "slug": "trading-order-management-platform",
+      "title": "Order management and portfolio tracking for a trading platform",
+      "industry": "Financial Services",
+      "solutionType": "Full stack trading and portfolio platform",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A trading platform where investors place orders, track positions and holdings, and follow their portfolios in real time. A PriFab full stack developer built the order APIs, live quote streaming, end-of-day background jobs and the React dashboards.",
+      "url": "https://prifabit.com/case-studies/trading-order-management-platform"
+    },
+    {
+      "slug": "multi-model-ai-chatbot-platform",
+      "title": "Reliability and observability for a multi-model AI chatbot platform",
+      "industry": "Enterprise Software / AI",
+      "solutionType": "Agentic AI chat, question answering and retrieval platform",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An agentic chatbot platform that serves chat, question answering and retrieval-augmented generation across several large language models. A PriFab AI developer built inference pipelines, agent tool-calling, CI/CD and tracing, and production failures fell by 40%.",
+      "url": "https://prifabit.com/case-studies/multi-model-ai-chatbot-platform"
+    },
+    {
+      "slug": "ai-healthcare-assistant",
+      "title": "AI patient assistant grounded in verified medical documents",
+      "industry": "Healthcare",
+      "solutionType": "Agentic AI chat and voice assistant",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An AI assistant that helps patients resolve queries and get appointment guidance by chat and voice, with answers grounded in verified medical documents. A PriFab AI engineer built the retrieval pipeline, voice and entity recognition, patient intake workflows and policy-based access control.",
+      "url": "https://prifabit.com/case-studies/ai-healthcare-assistant"
+    },
+    {
+      "slug": "ai-stock-analysis-assistant",
+      "title": "AI stock analysis assistant with sentiment and trend prediction",
+      "industry": "Financial Services",
+      "solutionType": "Generative AI and machine learning stock assistant",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An AI stock assistant that combines generative AI, machine learning and real-time market and sentiment data. A PriFab AI full stack developer built the agentic analysis pipeline, data ingestion and prediction models, and stock analysis time fell by 90%.",
+      "url": "https://prifabit.com/case-studies/ai-stock-analysis-assistant"
+    },
+    {
+      "slug": "ai-trading-research-assistant",
+      "title": "AI research assistant for equity analysis and options strategies",
+      "industry": "Financial Services",
+      "solutionType": "Agentic AI research and reporting assistant",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "An AI assistant for equity analysis, futures and options (F&O) strategy generation and financial report summarisation, with citation-backed insights. A PriFab AI engineer built the retrieval pipeline, the strategy engine, report generation and graph-based market relationship mapping.",
+      "url": "https://prifabit.com/case-studies/ai-trading-research-assistant"
+    },
+    {
+      "slug": "enterprise-knowledge-assistant",
+      "title": "AI knowledge assistant for enterprise employee support",
+      "industry": "Enterprise Software / AI",
+      "solutionType": "AI-powered enterprise search and question answering",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A conversational assistant that helps employees search internal documents and get answers in context. A PriFab lead React developer built the chat and search interfaces and integrated LLM, RAG and semantic search capabilities with role-based access.",
+      "url": "https://prifabit.com/case-studies/enterprise-knowledge-assistant"
+    },
+    {
+      "slug": "bus-tracking-mobility-app",
+      "title": "Real-time bus tracking app for daily commuters",
+      "industry": "Transport and Mobility",
+      "solutionType": "Real-time vehicle tracking and passenger information app",
+      "attribution": "Individual engineer contribution. Client identity withheld.",
+      "summary": "A mobility app that lets passengers track buses live, see routes and stops, and check estimated arrival times. A PriFab lead React developer built GPS tracking, interactive route maps, arrival estimates and push alerts.",
+      "url": "https://prifabit.com/case-studies/bus-tracking-mobility-app"
+    }
+  ]
+}
